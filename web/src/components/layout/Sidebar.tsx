@@ -31,6 +31,7 @@ import { buildShareLink } from "@/lib/share";
 import { isMacPlatform } from "@/lib/selection";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
+import { formatVersion } from "@/lib/format";
 
 interface NavItem {
   to: string;
@@ -291,8 +292,11 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
             : ""}
         </span>
         {version.data && (
-          <span className="flex shrink-0 items-center gap-1">
-            v{version.data.version}
+          <span
+            className="flex shrink-0 items-center gap-1"
+            title={version.data.version}
+          >
+            {formatVersion(version.data.version)}
             {version.data.update && (
               <ArrowUpCircle
                 className="text-signal size-4"

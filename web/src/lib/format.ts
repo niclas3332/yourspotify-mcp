@@ -104,3 +104,13 @@ export function imageFromUrl(
 ): SpotifyImage[] | null {
   return url ? [{ url, width: null, height: null }] : null;
 }
+
+/**
+ * Version label of the sidebar: a git commit hash (CI build) is shortened to
+ * 7 characters ("Build a7037fb"), a version number gets a "v" ("v1.2.0").
+ */
+export function formatVersion(version: string): string {
+  if (/^[0-9a-f]{40}$/.test(version)) return `Build ${version.slice(0, 7)}`;
+  if (version === "dev") return "dev";
+  return `v${version}`;
+}

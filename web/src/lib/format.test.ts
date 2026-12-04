@@ -3,6 +3,7 @@ import {
   formatDuration,
   formatSpan,
   formatTrackLength,
+  formatVersion,
   pickImage,
 } from "./format";
 
@@ -37,5 +38,17 @@ describe("format", () => {
     expect(pickImage(images, 1000)).toBe("l");
     expect(pickImage([{ url: "x", width: null, height: null }], 48)).toBe("x");
     expect(pickImage([], 48)).toBeUndefined();
+  });
+});
+
+describe("formatVersion", () => {
+  it("shortens a commit hash", () => {
+    expect(formatVersion("a7037fb859810b4cc00f6f39b58af4afd9c84349")).toBe(
+      "Build a7037fb",
+    );
+  });
+  it("keeps version numbers and dev", () => {
+    expect(formatVersion("1.2.0")).toBe("v1.2.0");
+    expect(formatVersion("dev")).toBe("dev");
   });
 });

@@ -33,3 +33,10 @@ Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
   - Alle Lieblingssongs-Kontexte zählen als eine Quelle `collection`, auch die generierte Playlist „Liked Songs“/„Lieblingssongs“ (`37i9dQZF…`).
   - „Unbekannt“ (kein Kontext gespeichert, z. B. vor dem Start oder importiert) ist etwas anderes als „keine Quelle“ (`none`: Suche, Einzelsong, Radio).
   - Skips zählen immer pro Quelle, in der sie passiert sind.
+
+## Versionen und Releases
+
+- Semantic Versioning, Git-Tags `vX.Y.Z`, dazu ein GitHub-Release (`gh release create vX.Y.Z --verify-tag`).
+- CI (`.github/workflows/image.yml`): Push auf `main` baut `:latest` und `:<commit>` (Anzeige „Build abc1234“); Tag `vX.Y.Z` baut `:X.Y.Z`, `:X.Y` und `:latest` (Anzeige „vX.Y.Z“).
+- Tag erst pushen, wenn der Build für `main` fertig ist, sonst schreiben beide Läufe gleichzeitig `:latest`.
+- Unraid nutzt `:latest`; nach dem Build `update_container yourspotify-mcp`.

@@ -104,6 +104,17 @@ Summen der vollen Tracklängen.
 | `listening_sources` | Woher gehört wird (Lieblingssongs, Playlists, Alben, Suche); mit `track_id` Plays und Skips eines Songs pro Quelle plus Skips aus dem Datenexport |
 | `spotify_top_history` | Spotifys eigene Top-Songs/-Künstler im Verlauf (täglich gespeichert): Platz, Vorplatz, bester Platz, Neueinsteiger, Rausgefallene |
 
+### Wrapped
+
+| Tool | Inhalt |
+|---|---|
+| `save_wrapped` | Wrapped anlegen oder mit `id` ersetzen (Link bleibt gleich): Titel, Zusammenfassung, Zeitraum, Titelbild, Dateien (`text` oder `base64`, max. 200 Dateien, 15 MB). `index.html` ist Pflicht. |
+| `list_wrapped` | Alle Wrapped des Users |
+| `get_wrapped` | Ein Wrapped mit Dateiliste, optional mit Inhalt der Textdateien |
+
+Löschen geht nur in der Web-UI. Die Statistik-Tools liefern `image_url`
+(Albumcover bzw. Künstlerfoto, ca. 300 px) für die Gestaltung.
+
 ### Spotify (über die Spotify-API des Users)
 
 | Tool | Inhalt |

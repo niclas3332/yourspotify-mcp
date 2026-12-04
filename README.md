@@ -11,6 +11,7 @@ Nachbau von [your_spotify](https://github.com/Yooooomi/your_spotify) in Go mit P
 - **Hörquellen**: Zu jedem Play wird gespeichert, woher er gestartet wurde (Lieblingssongs, Playlist, Album, Suche). Skips werden immer pro Quelle ausgewertet: ein Song, der beim Runterhören der Lieblingssongs übersprungen, in einer Mood-Playlist aber gehört wird, gilt nicht als „mag ich nicht“.
 - **Spotify-Top-Listen im Verlauf**: Spotify zeigt nur die aktuellen Top-Songs/-Künstler (4 Wochen, 6 Monate, 1 Jahr). Der Server speichert sie täglich (neuer Schnappschuss nur bei Änderung) und zeigt Auf-/Absteiger, Neueinsteiger und Rausgefallene.
 - **Alles speichern**: jede recently-played-Antwort roh (`recent_plays_raw`), beim Skip-Tracker der komplette Player-Zustand (Gerät, Lautstärke, Repeat, Pausen, Startgrund, Podcasts), beim Import jeder Eintrag des Datenexports mit allen Feldern (`streaming_history`, auch < 30 s, Podcasts, `skipped`, `reason_start/end`), bei Playlist-Backups auch Beschreibung, Sichtbarkeit, Bild, `added_by` und lokale Dateien.
+- **Wrapped**: Eine KI baut über MCP (`save_wrapped`) einen eigenen Jahresrückblick als Website (HTML, JS, CSS, SVG, Bilder) und legt ihn in der App ab; alternativ ZIP-Upload in der Seite „Wrapped“. Jedes Wrapped lässt sich einzeln mit einem öffentlichen Link teilen (`/w/<token>`). Der Inhalt läuft in einer Sandbox auf eigener Domain (`WRAPPED_URL`), ohne Zugriff auf App, Cookies oder API.
 - Admins können andere Accounts schreibgeschützt ansehen (Settings > Admin > Ansehen).
 - Web-UI (React/Vite) mit allen Seiten von your_spotify und einer Seite „Skips“.
 - API der neuen Funktionen: `docs/api-aufraeumen-backup.md`.
@@ -27,6 +28,7 @@ Nachbau von [your_spotify](https://github.com/Yooooomi/your_spotify) in Go mit P
 | `internal/oauth`, `internal/mcpserver` | OAuth-Server und MCP-Tools |
 | `internal/importer` | Import der Spotify-Datenexporte (privacy, full-privacy) |
 | `internal/playlists` | Playlist-Backup (Versionen) und Aufräumen (Ablage, Rückgängig) |
+| `internal/wrapped` | Wrapped-Seiten: Speicher, ZIP-Upload, signierte View-Tokens |
 | `internal/mongoimport` | Übernahme der Daten aus der your_spotify-MongoDB |
 | `web/` | React-SPA, wird ins Binary eingebettet |
 | `docs/your_spotify-inventar.md` | Funktionsinventar des Originals |
@@ -34,6 +36,8 @@ Nachbau von [your_spotify](https://github.com/Yooooomi/your_spotify) in Go mit P
 ## Konfiguration
 
 Siehe `.env.example`. Pflicht: `DATABASE_URL`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SESSION_KEY` (≥ 32 Zeichen), `BASE_URL`.
+Optional `WRAPPED_URL` (z. B. `https://music-wrapped.example.com`): eigene Domain für Wrapped-Inhalte, die auf denselben Container zeigt. Dort liefert der Server nur `/wrapped-view/…` aus, die Seiten behalten ihren eigenen Ursprung (`allow-same-origin`), damit eingebettete Spotify-Player abspielen. Ohne `WRAPPED_URL` laufen die Inhalte unter `BASE_URL` mit undurchsichtigem Ursprung; Chromium spielt dann keine Spotify-Player ab.
+Schreibende API-Anfragen (`POST`, `PUT`, `PATCH`, `DELETE` unter `/api/`) von einem fremden Ursprung lehnt der Server mit 403 ab (`Sec-Fetch-Site`/`Origin`), weil das Session-Cookie `SameSite=Lax` auch von anderen Subdomains mitgeschickt würde.
 Im Spotify Developer Dashboard muss `BASE_URL + /api/oauth/spotify/callback` als Redirect-URI eingetragen sein (gleicher Pfad wie bei your_spotify).
 
 ## Lokal entwickeln

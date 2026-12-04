@@ -16,6 +16,7 @@
   <CPUset/>
   <DateInstalled>1796361196</DateInstalled>
   <Config Name="BASE_URL" Target="BASE_URL" Default="" Mode="" Description="Oeffentliche URL ohne Slash am Ende (Spotify-Redirect und OAuth-Issuer)" Type="Variable" Display="always" Required="true" Mask="false">https://music.example.com</Config>
+  <Config Name="WRAPPED_URL" Target="WRAPPED_URL" Default="" Mode="" Description="Eigene Domain fuer Wrapped-Inhalte (Spotify-Player im Wrapped). Leer = Inhalte unter BASE_URL ohne Player" Type="Variable" Display="always" Required="false" Mask="false">https://music-wrapped.example.com</Config>
   <Config Name="TIMEZONE" Target="TIMEZONE" Default="Europe/Paris" Mode="" Description="Standard-Zeitzone fuer Statistiken (wie your_spotify)" Type="Variable" Display="always" Required="false" Mask="false">Europe/Paris</Config>
   <Config Name="TZ" Target="TZ" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
   <Config Name="SKIP_TRACKER" Target="SKIP_TRACKER" Default="true" Mode="" Description="Skip-Tracker (fragt alle 10 s den Player-Status ab)" Type="Variable" Display="always" Required="false" Mask="false">true</Config>

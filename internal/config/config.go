@@ -18,6 +18,13 @@ type Config struct {
 	BaseURL     string // BASE_URL, public URL without trailing slash, e.g. https://music.example.com
 	DatabaseURL string // DATABASE_URL
 
+	// WrappedURL is a separate origin for the content of Wrapped pages
+	// (WRAPPED_URL, e.g. https://music-wrapped.example.com). There the pages
+	// may keep their own origin (sandbox with allow-same-origin), so embedded
+	// players like Spotify work. Empty: content under BASE_URL with an
+	// opaque origin.
+	WrappedURL string
+
 	SpotifyClientID     string // SPOTIFY_CLIENT_ID
 	SpotifyClientSecret string // SPOTIFY_CLIENT_SECRET
 
@@ -48,6 +55,7 @@ func Load() (*Config, error) {
 		HTTPAddr:            env("HTTP_ADDR", ":8080"),
 		BaseURL:             strings.TrimRight(env("BASE_URL", "http://localhost:8080"), "/"),
 		DatabaseURL:         os.Getenv("DATABASE_URL"),
+		WrappedURL:          strings.TrimRight(os.Getenv("WRAPPED_URL"), "/"),
 		SpotifyClientID:     os.Getenv("SPOTIFY_CLIENT_ID"),
 		SpotifyClientSecret: os.Getenv("SPOTIFY_CLIENT_SECRET"),
 		SessionKey:          os.Getenv("SESSION_KEY"),
@@ -76,6 +84,16 @@ func Load() (*Config, error) {
 	if u, err := url.Parse(c.BaseURL); err != nil || u.Scheme == "" || u.Host == "" {
 		errs = append(errs, fmt.Errorf("BASE_URL: absolute URL expected, got %q", c.BaseURL))
 	}
+	if c.WrappedURL != "" {
+		w, err := url.Parse(c.WrappedURL)
+		b, _ := url.Parse(c.BaseURL)
+		switch {
+		case err != nil || w.Scheme == "" || w.Host == "" || (w.Path != "" && w.Path != "/"):
+			errs = append(errs, fmt.Errorf("WRAPPED_URL: absolute URL without path expected, got %q", c.WrappedURL))
+		case b != nil && strings.EqualFold(w.Host, b.Host):
+			errs = append(errs, errors.New("WRAPPED_URL must use another host than BASE_URL"))
+		}
+	}
 	c.SecureCookies = strings.HasPrefix(c.BaseURL, "https://")
 	return c, errors.Join(errs...)
 }
@@ -93,6 +111,18 @@ func (c *Config) ValidateServe() error {
 		errs = append(errs, errors.New("SESSION_KEY must have at least 32 characters"))
 	}
 	return errors.Join(errs...)
+}
+
+// WrappedHost is the host (with port) of WRAPPED_URL, "" when not set.
+func (c *Config) WrappedHost() string {
+	if c.WrappedURL == "" {
+		return ""
+	}
+	u, err := url.Parse(c.WrappedURL)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(u.Host)
 }
 
 // SpotifyRedirectURI is the callback registered in the Spotify dashboard.

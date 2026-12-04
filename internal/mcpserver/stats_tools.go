@@ -22,33 +22,40 @@ func artistNames(col string) string {
 		JOIN artists a ON a.id = x.id), '')`, col)
 }
 
+// imageURL returns the SQL expression for the URL of the image closest to
+// 300 px width from an images jsonb column (Spotify image list), or an empty string.
+func imageURL(col string) string {
+	return fmt.Sprintf(`coalesce((SELECT i->>'url' FROM jsonb_array_elements(%s) AS i
+		ORDER BY abs(coalesce((i->>'width')::int, 300) - 300) LIMIT 1), '')`, col)
+}
+
 // baseWhere filters the plays of the user ($1) in [$2, $3), without blacklisted artists.
 const baseWhere = `p.user_id = $1 AND NOT p.blacklisted AND p.played_at >= $2 AND p.played_at < $3`
 
 func (t *tools) registerStats(s *mcp.Server) {
 	addTool(s, t, &mcp.Tool{Name: "listening_summary", Annotations: readLocal("Listening summary"),
-		Description: "Overview of a period: number of plays, listening minutes (sum of track lengths), distinct tracks/artists/albums, top 5 tracks/artists/albums by play count, and the same totals for the previous period of equal length with change in percent (not for period=all). Default period last30."},
+		Description: "Overview of a period: number of plays, listening minutes (sum of track lengths), distinct tracks/artists/albums, top 5 tracks/artists/albums by play count (with image_url), and the same totals for the previous period of equal length with change in percent (not for period=all). Default period last30."},
 		t.listeningSummary)
 	addTool(s, t, &mcp.Tool{Name: "top_tracks", Annotations: readLocal("Top tracks"),
-		Description: "Most played tracks of a period, ranked by play count (metric=count, default) or by listening minutes (metric=duration). Each entry: rank, track_id, uri, name, artists, album, plays, minutes, share_percent of all plays (or minutes) in the period. limit 1-100 (default 20), offset for paging. Default period last30."},
+		Description: "Most played tracks of a period, ranked by play count (metric=count, default) or by listening minutes (metric=duration). Each entry: rank, track_id, uri, name, artists, album, image_url (album cover), plays, minutes, share_percent of all plays (or minutes) in the period. limit 1-100 (default 20), offset for paging. Default period last30."},
 		t.topTracks)
 	addTool(s, t, &mcp.Tool{Name: "top_artists", Annotations: readLocal("Top artists"),
-		Description: "Most played artists of a period (by primary artist of each track), ranked by play count (metric=count, default) or listening minutes (metric=duration). Each entry: rank, artist_id, uri, name, genres, plays, minutes, distinct_tracks, share_percent. limit 1-100 (default 20), offset for paging. Default period last30."},
+		Description: "Most played artists of a period (by primary artist of each track), ranked by play count (metric=count, default) or listening minutes (metric=duration). Each entry: rank, artist_id, uri, name, genres, image_url (artist photo), plays, minutes, distinct_tracks, share_percent. limit 1-100 (default 20), offset for paging. Default period last30."},
 		t.topArtists)
 	addTool(s, t, &mcp.Tool{Name: "top_albums", Annotations: readLocal("Top albums"),
-		Description: "Most played albums of a period, ranked by play count (metric=count, default) or listening minutes (metric=duration). Each entry: rank, album_id, uri, name, artists, release_date, plays, minutes, distinct_tracks, share_percent. limit 1-100 (default 20), offset for paging. Default period last30."},
+		Description: "Most played albums of a period, ranked by play count (metric=count, default) or listening minutes (metric=duration). Each entry: rank, album_id, uri, name, artists, release_date, image_url (cover), plays, minutes, distinct_tracks, share_percent. limit 1-100 (default 20), offset for paging. Default period last30."},
 		t.topAlbums)
 	addTool(s, t, &mcp.Tool{Name: "listening_history", Annotations: readLocal("Listening history"),
 		Description: "Plays newest first: played_at (end of the play, user timezone), track, artists, album, track uri, track length. Optional filters: period (default all), artist (id/URI, any artist of the track), track (id/URI). limit 1-200 (default 50), offset for paging; has_more tells whether more plays exist."},
 		t.listeningHistory)
 	addTool(s, t, &mcp.Tool{Name: "track_stats", Annotations: readLocal("Track stats"),
-		Description: "All-time statistics of one track (Spotify id, URI or URL): total plays and minutes, first and last play, best 3 months, plays per hour of day (array of 24 counts, index = hour in user timezone), rank among all tracks by play count, last 5 plays."},
+		Description: "All-time statistics of one track (Spotify id, URI or URL): total plays and minutes, first and last play, best 3 months, plays per hour of day (array of 24 counts, index = hour in user timezone), rank among all tracks by play count, last 5 plays; track.image_url is the album cover."},
 		t.trackStats)
 	addTool(s, t, &mcp.Tool{Name: "artist_stats", Annotations: readLocal("Artist stats"),
-		Description: "All-time statistics of one artist (Spotify id, URI or URL), counting plays where the artist is the primary (first) artist: plays, minutes, distinct tracks, first and last play, best 3 months, plays per hour of day (24 counts), rank among all artists, top 10 tracks and top 5 albums. plays_including_features also counts tracks where the artist is featured."},
+		Description: "All-time statistics of one artist (Spotify id, URI or URL), counting plays where the artist is the primary (first) artist: plays, minutes, distinct tracks, first and last play, best 3 months, plays per hour of day (24 counts), rank among all artists, top 10 tracks and top 5 albums (each with image_url), artist.image_url. plays_including_features also counts tracks where the artist is featured."},
 		t.artistStats)
 	addTool(s, t, &mcp.Tool{Name: "album_stats", Annotations: readLocal("Album stats"),
-		Description: "All-time statistics of one album (Spotify id, URI or URL): plays, minutes, distinct tracks, first and last play, best 3 months, plays per hour of day (24 counts), rank among all albums, and the album's tracks with their play counts."},
+		Description: "All-time statistics of one album (Spotify id, URI or URL): plays, minutes, distinct tracks, first and last play, best 3 months, plays per hour of day (24 counts), rank among all albums, and the album's tracks with their play counts; album.image_url is the cover."},
 		t.albumStats)
 	addTool(s, t, &mcp.Tool{Name: "time_patterns", Annotations: readLocal("Time patterns"),
 		Description: "When the user listens in a period: plays and minutes per hour of day (0-23) and per weekday (Monday-Sunday), in the user's timezone, by end time of the play. Optional timeline with plays and minutes per day, week (starting Monday) or month. Default period last30."},
@@ -60,10 +67,10 @@ func (t *tools) registerStats(s *mcp.Server) {
 		Description: "Skips in a period, in two clearly separated parts. measured: from the skip tracker (only since it started, see tracker_since): playback events, skips, skip rate, average listened ms, per track and in total. estimated: from stored plays for any period: a play counts as an estimated early end when the time since the previous play ended is below 80% of the track length and more than 20 s shorter than the track. Plays under 30 s are never stored, so real skips are under-counted there. limit 1-100 tracks per part (default 20), min_events = minimum events/plays for a track to be listed (default 2). Default period last30."},
 		t.skipReport)
 	addTool(s, t, &mcp.Tool{Name: "rediscover", Annotations: readLocal("Rediscover tracks"),
-		Description: "Tracks the user played often in the past (at least min_plays, default 5) but not in the last days (default 90). Sorted by play count. Each entry: track, artists, uri, plays, first and last play. limit 1-100 (default 20)."},
+		Description: "Tracks the user played often in the past (at least min_plays, default 5) but not in the last days (default 90). Sorted by play count. Each entry: track, artists, uri, image_url, plays, first and last play. limit 1-100 (default 20)."},
 		t.rediscover)
 	addTool(s, t, &mcp.Tool{Name: "search_my_library", Annotations: readLocal("Search listening history"),
-		Description: "Find tracks, artists or albums the user has listened to, by name (case-insensitive substring). Returns ids, URIs, play counts and last play. Use it to get ids for the *_stats tools. type: all (default), track, artist, album. limit 1-50 per type (default 10)."},
+		Description: "Find tracks, artists or albums the user has listened to, by name (case-insensitive substring). Returns ids, URIs, image_url, play counts and last play. Use it to get ids for the *_stats tools. type: all (default), track, artist, album. limit 1-50 per type (default 10)."},
 		t.searchMyLibrary)
 	addTool(s, t, &mcp.Tool{Name: "listening_sources", Annotations: readLocal("Listening sources"),
 		Description: "Where the user listens from: liked songs (type collection), playlists, albums, artists, or none (search, single tracks, radio). Stored only since context_since; older and imported plays count as unknown. Without track_id: totals, plays per type, top sources (name, plays, share, skip tracker events and skips in that source) and a monthly timeline for the period (default last30). With track_id: per source the plays, playbacks and skips of that track (a track skipped while running the liked songs in the background can be liked in a mood playlist), plus skips from the imported Spotify data export (chosen = started by click, passive = started automatically). limit 1-100 sources (default 20)."},
@@ -147,6 +154,7 @@ type topTrack struct {
 	Name     string  `json:"name"`
 	Artists  string  `json:"artists"`
 	Album    string  `json:"album"`
+	ImageURL string  `json:"image_url,omitempty"`
 	Plays    int64   `json:"plays"`
 	Minutes  float64 `json:"minutes"`
 	SharePct float64 `json:"share_percent"`
@@ -158,7 +166,7 @@ func (t *tools) queryTopTracks(ctx context.Context, c *caller, p period, order s
 			SELECT p.track_id, count(*) AS n, sum(p.duration_ms)::bigint AS ms FROM plays p WHERE `+baseWhere+`
 			GROUP BY p.track_id ORDER BY `+order+`, p.track_id LIMIT $4 OFFSET $5)
 		SELECT agg.track_id, agg.n, agg.ms, coalesce(t.name, ''), coalesce(nullif(t.uri, ''), 'spotify:track:' || agg.track_id),
-			`+artistNames("t.artist_ids")+`, coalesce(al.name, '')
+			`+artistNames("t.artist_ids")+`, coalesce(al.name, ''), `+imageURL("al.images")+`
 		FROM agg LEFT JOIN tracks t ON t.id = agg.track_id LEFT JOIN albums al ON al.id = t.album_id
 		ORDER BY `+order+`, agg.track_id`, c.user.ID, p.Start, p.End, limit, offset)
 	if err != nil {
@@ -168,7 +176,7 @@ func (t *tools) queryTopTracks(ctx context.Context, c *caller, p period, order s
 	out := []topTrack{}
 	for rows.Next() {
 		x := topTrack{Rank: offset + len(out) + 1}
-		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.Name, &x.URI, &x.Artists, &x.Album); err != nil {
+		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.Name, &x.URI, &x.Artists, &x.Album, &x.ImageURL); err != nil {
 			return nil, err
 		}
 		x.Minutes = minutes(x.ms)
@@ -183,6 +191,7 @@ type topArtist struct {
 	URI            string  `json:"uri"`
 	Name           string  `json:"name"`
 	Genres         string  `json:"genres,omitempty"`
+	ImageURL       string  `json:"image_url,omitempty"`
 	Plays          int64   `json:"plays"`
 	Minutes        float64 `json:"minutes"`
 	DistinctTracks int64   `json:"distinct_tracks"`
@@ -196,7 +205,7 @@ func (t *tools) queryTopArtists(ctx context.Context, c *caller, p period, order 
 			FROM plays p WHERE `+baseWhere+`
 			GROUP BY p.primary_artist_id ORDER BY `+order+`, p.primary_artist_id LIMIT $4 OFFSET $5)
 		SELECT agg.id, agg.n, agg.ms, agg.dt, coalesce(a.name, ''), coalesce(nullif(a.uri, ''), 'spotify:artist:' || agg.id),
-			coalesce(array_to_string(a.genres[1:3], ', '), '')
+			coalesce(array_to_string(a.genres[1:3], ', '), ''), `+imageURL("a.images")+`
 		FROM agg LEFT JOIN artists a ON a.id = agg.id
 		ORDER BY `+order+`, agg.id`, c.user.ID, p.Start, p.End, limit, offset)
 	if err != nil {
@@ -206,7 +215,7 @@ func (t *tools) queryTopArtists(ctx context.Context, c *caller, p period, order 
 	out := []topArtist{}
 	for rows.Next() {
 		x := topArtist{Rank: offset + len(out) + 1}
-		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.DistinctTracks, &x.Name, &x.URI, &x.Genres); err != nil {
+		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.DistinctTracks, &x.Name, &x.URI, &x.Genres, &x.ImageURL); err != nil {
 			return nil, err
 		}
 		x.Minutes = minutes(x.ms)
@@ -222,6 +231,7 @@ type topAlbum struct {
 	Name           string  `json:"name"`
 	Artists        string  `json:"artists"`
 	ReleaseDate    string  `json:"release_date,omitempty"`
+	ImageURL       string  `json:"image_url,omitempty"`
 	Plays          int64   `json:"plays"`
 	Minutes        float64 `json:"minutes"`
 	DistinctTracks int64   `json:"distinct_tracks"`
@@ -235,7 +245,7 @@ func (t *tools) queryTopAlbums(ctx context.Context, c *caller, p period, order s
 			FROM plays p WHERE `+baseWhere+`
 			GROUP BY p.album_id ORDER BY `+order+`, p.album_id LIMIT $4 OFFSET $5)
 		SELECT agg.id, agg.n, agg.ms, agg.dt, coalesce(al.name, ''), coalesce(nullif(al.uri, ''), 'spotify:album:' || agg.id),
-			`+artistNames("al.artist_ids")+`, coalesce(al.release_date, '')
+			`+artistNames("al.artist_ids")+`, coalesce(al.release_date, ''), `+imageURL("al.images")+`
 		FROM agg LEFT JOIN albums al ON al.id = agg.id
 		ORDER BY `+order+`, agg.id`, c.user.ID, p.Start, p.End, limit, offset)
 	if err != nil {
@@ -245,7 +255,7 @@ func (t *tools) queryTopAlbums(ctx context.Context, c *caller, p period, order s
 	out := []topAlbum{}
 	for rows.Next() {
 		x := topAlbum{Rank: offset + len(out) + 1}
-		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.DistinctTracks, &x.Name, &x.URI, &x.Artists, &x.ReleaseDate); err != nil {
+		if err := rows.Scan(&x.ID, &x.Plays, &x.ms, &x.DistinctTracks, &x.Name, &x.URI, &x.Artists, &x.ReleaseDate, &x.ImageURL); err != nil {
 			return nil, err
 		}
 		x.Minutes = minutes(x.ms)
@@ -580,11 +590,12 @@ func (t *tools) trackStats(ctx context.Context, c *caller, in itemIn) (any, erro
 	if err != nil {
 		return nil, err
 	}
-	var name, uri, artists, album, albumID string
+	var name, uri, artists, album, albumID, image string
 	var length int
 	err = t.d.Pool.QueryRow(ctx, `SELECT t.name, coalesce(nullif(t.uri, ''), 'spotify:track:' || t.id), `+artistNames("t.artist_ids")+`,
-		coalesce(al.name, ''), t.album_id, t.duration_ms FROM tracks t LEFT JOIN albums al ON al.id = t.album_id WHERE t.id = $1`, id).
-		Scan(&name, &uri, &artists, &album, &albumID, &length)
+		coalesce(al.name, ''), t.album_id, t.duration_ms, `+imageURL("al.images")+`
+		FROM tracks t LEFT JOIN albums al ON al.id = t.album_id WHERE t.id = $1`, id).
+		Scan(&name, &uri, &artists, &album, &albumID, &length, &image)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, userErrorf("track %s is not in the listening history; use search_my_library to find track ids", id)
 	}
@@ -596,7 +607,8 @@ func (t *tools) trackStats(ctx context.Context, c *caller, in itemIn) (any, erro
 		return nil, err
 	}
 	out := map[string]any{
-		"track": map[string]any{"id": id, "uri": uri, "name": name, "artists": artists, "album": album, "album_id": albumID, "length": duration(length)},
+		"track": map[string]any{"id": id, "uri": uri, "name": name, "artists": artists, "album": album, "album_id": albumID, "length": duration(length),
+			"image_url": image},
 		"stats": st,
 	}
 	if st.Plays == 0 {
@@ -625,10 +637,10 @@ func (t *tools) artistStats(ctx context.Context, c *caller, in itemIn) (any, err
 	if err != nil {
 		return nil, err
 	}
-	var name, uri string
+	var name, uri, image string
 	var genres []string
-	err = t.d.Pool.QueryRow(ctx, `SELECT name, coalesce(nullif(uri, ''), 'spotify:artist:' || id), genres FROM artists WHERE id = $1`, id).
-		Scan(&name, &uri, &genres)
+	err = t.d.Pool.QueryRow(ctx, `SELECT name, coalesce(nullif(uri, ''), 'spotify:artist:' || id), genres, `+imageURL("images")+`
+		FROM artists WHERE id = $1`, id).Scan(&name, &uri, &genres, &image)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, userErrorf("artist %s is not in the listening history; use search_my_library to find artist ids", id)
 	}
@@ -645,7 +657,7 @@ func (t *tools) artistStats(ctx context.Context, c *caller, in itemIn) (any, err
 		return nil, err
 	}
 	out := map[string]any{
-		"artist":                   map[string]any{"id": id, "uri": uri, "name": name, "genres": genres},
+		"artist":                   map[string]any{"id": id, "uri": uri, "name": name, "genres": genres, "image_url": image},
 		"stats":                    st,
 		"plays_including_features": withFeat,
 	}
@@ -671,10 +683,10 @@ func (t *tools) albumStats(ctx context.Context, c *caller, in itemIn) (any, erro
 	if err != nil {
 		return nil, err
 	}
-	var name, uri, artists, release string
+	var name, uri, artists, release, image string
 	var total *int
 	err = t.d.Pool.QueryRow(ctx, `SELECT name, coalesce(nullif(uri, ''), 'spotify:album:' || id), `+artistNames("artist_ids")+`,
-		release_date, total_tracks FROM albums WHERE id = $1`, id).Scan(&name, &uri, &artists, &release, &total)
+		release_date, total_tracks, `+imageURL("images")+` FROM albums WHERE id = $1`, id).Scan(&name, &uri, &artists, &release, &total, &image)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, userErrorf("album %s is not in the listening history; use search_my_library to find album ids", id)
 	}
@@ -686,7 +698,8 @@ func (t *tools) albumStats(ctx context.Context, c *caller, in itemIn) (any, erro
 		return nil, err
 	}
 	out := map[string]any{
-		"album": map[string]any{"id": id, "uri": uri, "name": name, "artists": artists, "release_date": release, "total_tracks": total},
+		"album": map[string]any{"id": id, "uri": uri, "name": name, "artists": artists, "release_date": release, "total_tracks": total,
+			"image_url": image},
 		"stats": st,
 	}
 	if st.Plays == 0 {
@@ -703,23 +716,25 @@ func (t *tools) albumStats(ctx context.Context, c *caller, in itemIn) (any, erro
 }
 
 type subEntry struct {
-	ID      string  `json:"id"`
-	URI     string  `json:"uri"`
-	Name    string  `json:"name"`
-	Plays   int64   `json:"plays"`
-	Minutes float64 `json:"minutes"`
+	ID       string  `json:"id"`
+	URI      string  `json:"uri"`
+	Name     string  `json:"name"`
+	ImageURL string  `json:"image_url,omitempty"`
+	Plays    int64   `json:"plays"`
+	Minutes  float64 `json:"minutes"`
 }
 
 // subTop lists the top tracks or albums within plays filtered by col = id.
 func (t *tools) subTop(ctx context.Context, c *caller, p period, col, id, kind string, limit int) ([]subEntry, error) {
-	group, join, nameCol, uriPrefix := "p.track_id", "LEFT JOIN tracks m ON m.id = agg.id", "m.name", "spotify:track:"
+	group, join, nameCol, uriPrefix, img := "p.track_id", "LEFT JOIN tracks m ON m.id = agg.id LEFT JOIN albums mi ON mi.id = m.album_id",
+		"m.name", "spotify:track:", imageURL("mi.images")
 	if kind == "album" {
-		group, join, uriPrefix = "p.album_id", "LEFT JOIN albums m ON m.id = agg.id", "spotify:album:"
+		group, join, uriPrefix, img = "p.album_id", "LEFT JOIN albums m ON m.id = agg.id", "spotify:album:", imageURL("m.images")
 	}
 	rows, err := t.d.Pool.Query(ctx, `WITH agg AS (
 			SELECT `+group+` AS id, count(*) AS n, sum(p.duration_ms)::bigint AS ms FROM plays p
 			WHERE `+baseWhere+` AND p.`+col+` = $4 GROUP BY `+group+` ORDER BY n DESC, ms DESC, `+group+` LIMIT $5)
-		SELECT agg.id, coalesce(nullif(m.uri, ''), '`+uriPrefix+`' || agg.id), coalesce(`+nameCol+`, ''), agg.n, agg.ms
+		SELECT agg.id, coalesce(nullif(m.uri, ''), '`+uriPrefix+`' || agg.id), coalesce(`+nameCol+`, ''), agg.n, agg.ms, `+img+`
 		FROM agg `+join+` ORDER BY agg.n DESC, agg.ms DESC, agg.id`, c.user.ID, p.Start, p.End, id, limit)
 	if err != nil {
 		return nil, err
@@ -727,7 +742,7 @@ func (t *tools) subTop(ctx context.Context, c *caller, p period, col, id, kind s
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (subEntry, error) {
 		var e subEntry
 		var ms int64
-		err := r.Scan(&e.ID, &e.URI, &e.Name, &e.Plays, &ms)
+		err := r.Scan(&e.ID, &e.URI, &e.Name, &e.Plays, &ms, &e.ImageURL)
 		e.Minutes = minutes(ms)
 		return e, err
 	})
@@ -1100,8 +1115,8 @@ func (t *tools) rediscover(ctx context.Context, c *caller, in rediscoverIn) (any
 			FROM plays p WHERE p.user_id = $1 AND NOT p.blacklisted GROUP BY p.track_id
 			HAVING count(*) >= $2 AND max(p.played_at) < $3 ORDER BY n DESC, last DESC, p.track_id LIMIT $4)
 		SELECT coalesce(nullif(t.uri, ''), 'spotify:track:' || agg.track_id), coalesce(t.name, ''), `+artistNames("t.artist_ids")+`,
-			agg.n, agg.first, agg.last
-		FROM agg LEFT JOIN tracks t ON t.id = agg.track_id ORDER BY agg.n DESC, agg.last DESC, agg.track_id`,
+			agg.n, agg.first, agg.last, `+imageURL("al.images")+`
+		FROM agg LEFT JOIN tracks t ON t.id = agg.track_id LEFT JOIN albums al ON al.id = t.album_id ORDER BY agg.n DESC, agg.last DESC, agg.track_id`,
 		c.user.ID, minPlays, cutoff, limit)
 	if err != nil {
 		return nil, err
@@ -1110,6 +1125,7 @@ func (t *tools) rediscover(ctx context.Context, c *caller, in rediscoverIn) (any
 		URI       string `json:"uri"`
 		Name      string `json:"name"`
 		Artists   string `json:"artists"`
+		ImageURL  string `json:"image_url,omitempty"`
 		Plays     int64  `json:"plays"`
 		FirstPlay string `json:"first_play"`
 		LastPlay  string `json:"last_play"`
@@ -1117,7 +1133,7 @@ func (t *tools) rediscover(ctx context.Context, c *caller, in rediscoverIn) (any
 	list, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (entry, error) {
 		var e entry
 		var first, last time.Time
-		err := r.Scan(&e.URI, &e.Name, &e.Artists, &e.Plays, &first, &last)
+		err := r.Scan(&e.URI, &e.Name, &e.Artists, &e.Plays, &first, &last, &e.ImageURL)
 		e.FirstPlay, e.LastPlay = c.ts(first), c.ts(last)
 		return e, err
 	})
@@ -1141,6 +1157,7 @@ type libHit struct {
 	Name     string `json:"name"`
 	Artists  string `json:"artists,omitempty"`
 	Album    string `json:"album,omitempty"`
+	ImageURL string `json:"image_url,omitempty"`
 	Plays    int64  `json:"plays"`
 	LastPlay string `json:"last_play"`
 }
@@ -1166,7 +1183,7 @@ func (t *tools) searchMyLibrary(ctx context.Context, c *caller, in searchLibIn) 
 	scan := func(r pgx.CollectableRow) (libHit, error) {
 		var h libHit
 		var last time.Time
-		err := r.Scan(&h.ID, &h.URI, &h.Name, &h.Artists, &h.Album, &h.Plays, &last)
+		err := r.Scan(&h.ID, &h.URI, &h.Name, &h.Artists, &h.Album, &h.Plays, &last, &h.ImageURL)
 		h.LastPlay = c.ts(last)
 		return h, err
 	}
@@ -1175,7 +1192,7 @@ func (t *tools) searchMyLibrary(ctx context.Context, c *caller, in searchLibIn) 
 			agg AS (SELECT p.track_id AS id, count(*) AS n, max(p.played_at) AS last FROM plays p JOIN m ON m.id = p.track_id
 				WHERE p.user_id = $1 AND NOT p.blacklisted GROUP BY p.track_id ORDER BY n DESC, p.track_id LIMIT $3)
 			SELECT agg.id, coalesce(nullif(t.uri, ''), 'spotify:track:' || agg.id), t.name, `+artistNames("t.artist_ids")+`,
-				coalesce(al.name, ''), agg.n, agg.last
+				coalesce(al.name, ''), agg.n, agg.last, `+imageURL("al.images")+`
 			FROM agg JOIN tracks t ON t.id = agg.id LEFT JOIN albums al ON al.id = t.album_id ORDER BY agg.n DESC, agg.id`,
 			c.user.ID, pattern, limit)
 		if err != nil {
@@ -1189,7 +1206,7 @@ func (t *tools) searchMyLibrary(ctx context.Context, c *caller, in searchLibIn) 
 		rows, err := t.d.Pool.Query(ctx, `WITH m AS (SELECT id FROM artists WHERE name ILIKE $2),
 			agg AS (SELECT p.primary_artist_id AS id, count(*) AS n, max(p.played_at) AS last FROM plays p JOIN m ON m.id = p.primary_artist_id
 				WHERE p.user_id = $1 AND NOT p.blacklisted GROUP BY p.primary_artist_id ORDER BY n DESC, p.primary_artist_id LIMIT $3)
-			SELECT agg.id, coalesce(nullif(a.uri, ''), 'spotify:artist:' || agg.id), a.name, '', '', agg.n, agg.last
+			SELECT agg.id, coalesce(nullif(a.uri, ''), 'spotify:artist:' || agg.id), a.name, '', '', agg.n, agg.last, `+imageURL("a.images")+`
 			FROM agg JOIN artists a ON a.id = agg.id ORDER BY agg.n DESC, agg.id`,
 			c.user.ID, pattern, limit)
 		if err != nil {
@@ -1203,7 +1220,7 @@ func (t *tools) searchMyLibrary(ctx context.Context, c *caller, in searchLibIn) 
 		rows, err := t.d.Pool.Query(ctx, `WITH m AS (SELECT id FROM albums WHERE name ILIKE $2),
 			agg AS (SELECT p.album_id AS id, count(*) AS n, max(p.played_at) AS last FROM plays p JOIN m ON m.id = p.album_id
 				WHERE p.user_id = $1 AND NOT p.blacklisted GROUP BY p.album_id ORDER BY n DESC, p.album_id LIMIT $3)
-			SELECT agg.id, coalesce(nullif(al.uri, ''), 'spotify:album:' || agg.id), al.name, `+artistNames("al.artist_ids")+`, '', agg.n, agg.last
+			SELECT agg.id, coalesce(nullif(al.uri, ''), 'spotify:album:' || agg.id), al.name, `+artistNames("al.artist_ids")+`, '', agg.n, agg.last, `+imageURL("al.images")+`
 			FROM agg JOIN albums al ON al.id = agg.id ORDER BY agg.n DESC, agg.id`,
 			c.user.ID, pattern, limit)
 		if err != nil {

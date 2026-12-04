@@ -17,6 +17,7 @@ import {
   Search,
   Settings,
   Share2,
+  Sparkles,
   Timer,
   Users,
   Waypoints,
@@ -48,6 +49,17 @@ function useNavGroups(): { label: string; items: NavItem[] }[] {
       label: "Allgemein",
       items: [
         { to: "/", label: "Start", icon: Home },
+        // Wrapped pages are private (shared one by one with their own link).
+        ...(guest
+          ? []
+          : [
+              {
+                to: "/wrapped",
+                label: "Wrapped",
+                icon: Sparkles,
+                prefix: "/wrapped",
+              },
+            ]),
         { to: "/sessions", label: "Längste Sessions", icon: Timer },
         { to: "/all", label: "Alle Statistiken", icon: BarChart3 },
         { to: "/calendar", label: "Hör-Kalender", icon: CalendarDays },

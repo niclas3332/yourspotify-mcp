@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"strings"
@@ -25,6 +26,7 @@ import (
 	"yourspotify-mcp/internal/spotify"
 	"yourspotify-mcp/internal/stats"
 	"yourspotify-mcp/internal/tracker"
+	"yourspotify-mcp/internal/wrapped"
 	"yourspotify-mcp/web"
 )
 
@@ -50,15 +52,16 @@ func serve(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	authSvc.OnLogin = trk.Kick
 	pls := playlists.New(pool, sp, log, cfg.PlaylistBackupInterval)
 	oauthSrv := oauth.New(cfg, pool, authSvc, log)
+	wrp := wrapped.New(pool, cfg.SessionKey, cfg.BaseURL)
 
 	mux := http.NewServeMux()
 	rt := &httpapi.Router{Mux: mux, Auth: authSvc, Pool: pool, Log: log}
-	api := &httpapi.API{Router: rt, Cfg: cfg, Pool: pool, Spotify: sp, Auth: authSvc, Stats: statsSvc, Importer: imp, Tracker: trk, Playlists: pls, Log: log}
+	api := &httpapi.API{Router: rt, Cfg: cfg, Pool: pool, Spotify: sp, Auth: authSvc, Stats: statsSvc, Importer: imp, Tracker: trk, Playlists: pls, Wrapped: wrp, Log: log}
 	api.Register()
 	oauthSrv.Register(mux)
 	oauthSrv.RegisterAPI(rt)
 
-	mcpHandler := mcpserver.New(mcpserver.Deps{Cfg: cfg, Pool: pool, Spotify: sp, Stats: statsSvc, Playlists: pls, Log: log})
+	mcpHandler := mcpserver.New(mcpserver.Deps{Cfg: cfg, Pool: pool, Spotify: sp, Stats: statsSvc, Playlists: pls, Wrapped: wrp, Log: log})
 	mux.Handle("/mcp", oauthSrv.Protect(mcpHandler))
 
 	mux.Handle("GET /metrics", metrics.Handler(cfg.MetricsToken))
@@ -78,7 +81,7 @@ func serve(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           securityHeaders(mux),
+		Handler:           securityHeaders(wrappedHostOnly(cfg.WrappedHost(), blockCrossOriginWrites(mux))),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
@@ -101,7 +104,7 @@ func serve(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 
 	errc := make(chan error, 1)
 	go func() {
-		log.Info("listening", "addr", cfg.HTTPAddr, "base_url", cfg.BaseURL)
+		log.Info("listening", "addr", cfg.HTTPAddr, "base_url", cfg.BaseURL, "wrapped_url", cfg.WrappedURL)
 		errc <- srv.ListenAndServe()
 	}()
 	select {
@@ -126,11 +129,60 @@ func securityHeaders(next http.Handler) http.Handler {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		if !strings.HasPrefix(r.URL.Path, "/mcp") && !strings.HasPrefix(r.URL.Path, "/.well-known/") {
+		// Wrapped content is shown in an iframe of the app (CSP frame-ancestors 'self').
+		if !strings.HasPrefix(r.URL.Path, "/mcp") && !strings.HasPrefix(r.URL.Path, "/.well-known/") &&
+			!strings.HasPrefix(r.URL.Path, "/wrapped-view/") {
 			h.Set("X-Frame-Options", "DENY")
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// wrappedHostOnly answers only Wrapped content on the Wrapped host
+// (WRAPPED_URL): no web UI, API, MCP or OAuth on that origin.
+func wrappedHostOnly(host string, next http.Handler) http.Handler {
+	if host == "" {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.EqualFold(r.Host, host) && !strings.HasPrefix(r.URL.Path, "/wrapped-view/") {
+			http.NotFound(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// blockCrossOriginWrites rejects changing API requests (POST, PUT, PATCH,
+// DELETE) that a browser sends from another origin. The session cookie is
+// SameSite=Lax, so a page on another subdomain of the same site (e.g. the
+// Wrapped host) would otherwise send it along.
+func blockCrossOriginWrites(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet, http.MethodHead, http.MethodOptions:
+		default:
+			if strings.HasPrefix(r.URL.Path, "/api/") && !sameOriginRequest(r) {
+				httpapi.WriteJSON(w, http.StatusForbidden, &httpapi.Error{Code: "CROSS_ORIGIN", Message: "request from another origin blocked"})
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// sameOriginRequest: Sec-Fetch-Site (all current browsers), else the Origin
+// header against the requested host. Requests without both headers come
+// from no browser (curl, scripts) and are allowed.
+func sameOriginRequest(r *http.Request) bool {
+	if s := r.Header.Get("Sec-Fetch-Site"); s != "" {
+		return s == "same-origin" || s == "none"
+	}
+	if o := r.Header.Get("Origin"); o != "" {
+		u, err := url.Parse(o)
+		return err == nil && u.Host != "" && strings.EqualFold(u.Host, r.Host)
+	}
+	return true
 }
 
 // spaHandler serves the built web UI; unknown paths get index.html

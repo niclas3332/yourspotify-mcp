@@ -25,6 +25,8 @@ export default defineConfig({
       '/mcp': backend,
       '/oauth': backend,
       '/.well-known': backend,
+      '/wrapped-view': backend,
+      '/w/': backend,
     },
   },
   test: {

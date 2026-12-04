@@ -27,6 +27,7 @@ import (
 	"yourspotify-mcp/internal/playlists"
 	"yourspotify-mcp/internal/spotify"
 	"yourspotify-mcp/internal/stats"
+	"yourspotify-mcp/internal/wrapped"
 )
 
 // Version is reported in the MCP initialize answer.
@@ -45,7 +46,15 @@ Usage:
 - Stats periods: period = today|week|month|year|all|last7|last30|last365, or from/to dates (YYYY-MM-DD, inclusive). Default last30.
 - Before adding tracks to a playlist, the queue or the library, get real URIs with search (Spotify catalog) or search_my_library / top_tracks (own history). Never guess URIs.
 - Ask the user before destructive actions (remove_from_playlist, remove_saved_tracks) and before changing a playlist the user did not name.
-- Playback control needs Spotify Premium and an active device (see devices).`
+- Playback control needs Spotify Premium and an active device (see devices).
+- Images: image_url fields are Spotify image URLs (album cover for tracks and albums, artist photo for artists), usable directly in HTML.
+
+Wrapped (save_wrapped, list_wrapped, get_wrapped):
+- A Wrapped is a static website (index.html plus optional JS, CSS, SVG, images, fonts) that tells the story of the user's listening in a period, e.g. "Wrapped 2026". It is stored in the app, shown in the web UI and can be shared by the user with a public link. Be creative: slides, animations, charts, SVG art, own analysis and interpretation instead of plain lists.
+- Collect the data first with the stats tools (listening_summary, top_*, time_patterns, sessions, skip_report, listening_sources, rediscover, artist_stats ...) and embed it in the files. The page cannot call this server or the app API.
+- The page runs in a sandboxed iframe, separate from the app: no access to the app, its cookies or its API. Do not rely on localStorage/sessionStorage/IndexedDB (may be unavailable, wrap in try/catch). Scripts, styles and images from https URLs (e.g. CDNs, Google Fonts, the image_url values) work. Reference own files with relative paths (e.g. "app.js", "img/cover.svg").
+- It is shown full screen in an iframe on phones and desktops: design responsive (mobile first) and readable without interaction.
+- Updating: pass the id from save_wrapped/list_wrapped; the share link stays the same. get_wrapped returns the current files.`
 
 // Deps are the dependencies of the MCP tools.
 type Deps struct {
@@ -55,7 +64,9 @@ type Deps struct {
 	Stats   *stats.Service
 	// Playlists: Spotify top list history (created from Pool/Spotify when nil).
 	Playlists *playlists.Service
-	Log       *slog.Logger
+	// Wrapped stores Wrapped pages (created from Pool/Cfg when nil).
+	Wrapped *wrapped.Service
+	Log     *slog.Logger
 }
 
 type tools struct {
@@ -89,12 +100,25 @@ func NewServer(d Deps) *mcp.Server {
 	if d.Playlists == nil {
 		d.Playlists = playlists.New(d.Pool, d.Spotify, d.Log, time.Hour)
 	}
+	if d.Wrapped == nil {
+		d.Wrapped = wrapped.New(d.Pool, d.Cfg.SessionKey, d.Cfg.BaseURL)
+	}
 	s := mcp.NewServer(&mcp.Implementation{Name: "yourspotify", Title: "Your Spotify", Version: Version},
-		&mcp.ServerOptions{Instructions: instructions})
+		&mcp.ServerOptions{Instructions: instructions + embedHint(d.Cfg)})
 	t := &tools{d: d}
 	t.registerStats(s)
 	t.registerSpotify(s)
+	t.registerWrapped(s)
 	return s
+}
+
+// embedHint tells whether Spotify players work inside a Wrapped: only with a
+// separate Wrapped origin (WRAPPED_URL), see httpapi.wrappedSandboxFlags.
+func embedHint(cfg *config.Config) string {
+	if cfg != nil && cfg.WrappedURL != "" {
+		return "\n- Spotify players work in a Wrapped: <iframe src=\"https://open.spotify.com/embed/track/<id>\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\">, also /embed/album/, /embed/artist/, /embed/playlist/."
+	}
+	return "\n- Spotify players (open.spotify.com/embed) do not play inside a Wrapped on this server; link to open.spotify.com instead."
 }
 
 // caller is the user of a tool call.
@@ -102,6 +126,8 @@ type caller struct {
 	user *db.User
 	tz   string
 	loc  *time.Location
+	// grantID is the OAuth grant of the access token ("" without token info).
+	grantID string
 }
 
 // caller resolves the user of the request. The token info of the JSON-RPC
@@ -109,6 +135,7 @@ type caller struct {
 // fallback (it is the identity of the HTTP request that created the session).
 func (t *tools) caller(ctx context.Context, req *mcp.CallToolRequest) (*caller, error) {
 	var u *db.User
+	var grantID string
 	if req != nil && req.Extra != nil && req.Extra.TokenInfo != nil && req.Extra.TokenInfo.UserID != "" {
 		var err error
 		u, err = db.GetUser(ctx, t.d.Pool, req.Extra.TokenInfo.UserID)
@@ -118,6 +145,7 @@ func (t *tools) caller(ctx context.Context, req *mcp.CallToolRequest) (*caller, 
 		if err != nil {
 			return nil, err
 		}
+		grantID, _ = req.Extra.TokenInfo.Extra["grant_id"].(string)
 	} else if id := auth.FromContext(ctx); id != nil && id.User != nil {
 		u = id.User
 	} else {
@@ -134,7 +162,7 @@ func (t *tools) caller(ctx context.Context, req *mcp.CallToolRequest) (*caller, 
 			tz, loc = "UTC", time.UTC
 		}
 	}
-	return &caller{user: u, tz: tz, loc: loc}, nil
+	return &caller{user: u, tz: tz, loc: loc, grantID: grantID}, nil
 }
 
 // userError is a tool error whose message is shown to the model as is.

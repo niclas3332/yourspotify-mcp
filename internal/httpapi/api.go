@@ -12,6 +12,7 @@ import (
 	"yourspotify-mcp/internal/spotify"
 	"yourspotify-mcp/internal/stats"
 	"yourspotify-mcp/internal/tracker"
+	"yourspotify-mcp/internal/wrapped"
 )
 
 // API holds the dependencies of all REST routes.
@@ -26,7 +27,9 @@ type API struct {
 	Tracker  *tracker.Tracker
 	// Playlists runs playlist backups and cleanups.
 	Playlists *playlists.Service
-	Log       *slog.Logger
+	// Wrapped stores the AI-made Wrapped pages.
+	Wrapped *wrapped.Service
+	Log     *slog.Logger
 }
 
 // Register adds all REST routes to the router.
@@ -37,4 +40,5 @@ func (a *API) Register() {
 	a.registerCatalog() // catalog_routes.go: artist/album/track pages, search, blacklist
 	a.registerSkips()   // skips_routes.go: skip report (new)
 	a.registerLibrary() // library_routes.go: backups, cleanup, rediscover, calendar (new)
+	a.registerWrapped() // wrapped_routes.go: Wrapped pages, sandboxed content, share page (new)
 }

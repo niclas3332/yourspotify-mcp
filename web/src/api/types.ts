@@ -750,3 +750,36 @@ export interface McpConnection {
   createdAt: string;
   lastUsedAt: string | null;
 }
+
+// ---------- new: Wrapped (AI-made pages, /api/wrapped) ----------
+
+export interface WrappedEntry {
+  id: string;
+  title: string;
+  summary: string;
+  /** YYYY-MM-DD */
+  periodFrom: string | null;
+  /** YYYY-MM-DD */
+  periodTo: string | null;
+  coverUrl: string;
+  /** MCP client name or "ZIP-Upload" */
+  createdBy: string;
+  shared: boolean;
+  shareUrl?: string;
+  fileCount: number;
+  sizeBytes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WrappedFile {
+  path: string;
+  contentType: string;
+  size: number;
+}
+
+export interface WrappedDetail extends WrappedEntry {
+  /** Sandboxed content (signed, valid for 24 hours). */
+  viewUrl: string;
+  files: WrappedFile[];
+}

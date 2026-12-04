@@ -35,6 +35,8 @@ const Calendar = lazy(() => import("@/pages/Calendar"));
 const Sources = lazy(() => import("@/pages/Sources"));
 const SourceDetail = lazy(() => import("@/pages/SourceDetail"));
 const SpotifyTop = lazy(() => import("@/pages/SpotifyTop"));
+const Wrapped = lazy(() => import("@/pages/Wrapped"));
+const WrappedView = lazy(() => import("@/pages/WrappedView"));
 
 function Private({
   children,
@@ -126,6 +128,22 @@ export default function App() {
             element={
               <Private>
                 <SpotifyTop />
+              </Private>
+            }
+          />
+          <Route
+            path="/wrapped"
+            element={
+              <Private owner>
+                <Wrapped />
+              </Private>
+            }
+          />
+          <Route
+            path="/wrapped/:id"
+            element={
+              <Private owner>
+                <WrappedView />
               </Private>
             }
           />

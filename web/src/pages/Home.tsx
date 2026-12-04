@@ -2,6 +2,7 @@ import { api } from "@/api/endpoints";
 import { IntervalLineCard } from "@/components/charts/IntervalLineCard";
 import { History } from "@/components/History";
 import { BestArtistCard, BestSongCard } from "@/components/home/BestCards";
+import { LatestWrapped } from "@/components/home/LatestWrapped";
 import { ListeningByHour } from "@/components/home/ListeningByHour";
 import {
   ArtistsListenedTile,
@@ -34,6 +35,7 @@ export default function Home() {
         }
       />
       <div className="grid gap-4 lg:gap-5">
+        {!guest && <LatestWrapped />}
         <div className="grid gap-4 sm:grid-cols-3 lg:gap-5">
           <SongsListenedTile />
           <TimeListenedTile />

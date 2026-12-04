@@ -34,7 +34,17 @@ Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
   - „Unbekannt“ (kein Kontext gespeichert, z. B. vor dem Start oder importiert) ist etwas anderes als „keine Quelle“ (`none`: Suche, Einzelsong, Radio).
   - Skips zählen immer pro Quelle, in der sie passiert sind.
 
+## Wrapped
+
+- KI-gebaute Seiten (HTML/JS/Assets) aus `save_wrapped` oder ZIP-Upload. Inhalt nur unter `/wrapped-view/<signierter View-Token>/…` (24 h gültig), öffentlich nur über `/w/<share_token>`.
+- Inhalt immer in Sandbox (CSP `sandbox` plus iframe-`sandbox`). `allow-same-origin` nur auf der eigenen Domain `WRAPPED_URL`, nie unter `BASE_URL`. Auf dem Wrapped-Host liefert der Server nur `/wrapped-view/` aus.
+- Schreibende `/api/`-Anfragen von fremden Ursprüngen blockt `blockCrossOriginWrites` (`cmd/app/serve.go`); nicht entfernen, sonst kann ein Wrapped auf `music-wrapped` mit dem Lax-Cookie Aktionen auslösen.
+- Löschen von Wrapped nur in der App, nicht per MCP.
+- Jedes neue MCP-Tool gehört in `allTools` in `internal/mcpserver/e2e_test.go`.
+
 ## Versionen und Releases
+
+- Fertige Arbeit immer committen und auf `main` pushen, ohne Rückfrage. Der Push startet den Build, also erst pushen, wenn alles fertig und geprüft ist.
 
 - Semantic Versioning, Git-Tags `vX.Y.Z`, dazu ein GitHub-Release (`gh release create vX.Y.Z --verify-tag`).
 - CI (`.github/workflows/image.yml`): Push auf `main` baut `:latest` und `:<commit>` (Anzeige „Build abc1234“); Tag `vX.Y.Z` baut `:X.Y.Z`, `:X.Y` und `:latest` (Anzeige „vX.Y.Z“).

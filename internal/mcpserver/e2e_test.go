@@ -310,6 +310,7 @@ var allTools = []string{
 	"search", "list_playlists", "get_playlist", "create_playlist", "update_playlist", "add_to_playlist",
 	"remove_from_playlist", "reorder_playlist", "liked_songs", "save_tracks", "remove_saved_tracks",
 	"now_playing", "devices", "play", "pause", "next", "previous", "queue_add",
+	"save_wrapped", "list_wrapped", "get_wrapped",
 }
 
 func TestOAuthAndMCPEndToEnd(t *testing.T) {

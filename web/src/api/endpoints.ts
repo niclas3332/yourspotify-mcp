@@ -58,6 +58,8 @@ import type {
   TrackStats,
   UserSettings,
   VersionResponse,
+  WrappedDetail,
+  WrappedEntry,
 } from "./types";
 
 /** Page size of all infinite lists (DEFAULT_ITEMS_TO_LOAD in your_spotify). */
@@ -334,6 +336,24 @@ export const api = {
     range: SpotifyTopRange,
     snapshot?: number,
   ) => http.get<SpotifyTopResponse>("/spotify-top", { kind, range, snapshot }),
+
+  // ---------- new: Wrapped ----------
+  wrappedList: () => http.get<WrappedEntry[]>("/wrapped"),
+  wrapped: (id: string) =>
+    http.get<WrappedDetail>(`/wrapped/${encodeURIComponent(id)}`),
+  setWrappedShared: (id: string, enabled: boolean) =>
+    http.post<WrappedEntry>(`/wrapped/${encodeURIComponent(id)}/share`, {
+      enabled,
+    }),
+  deleteWrapped: (id: string) =>
+    http.delete<void>(`/wrapped/${encodeURIComponent(id)}`),
+  /** New Wrapped from a ZIP file, or replaces the files of id. */
+  uploadWrapped: (file: File, id?: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (id) form.append("id", id);
+    return http.post<WrappedEntry>("/wrapped/upload", form);
+  },
 };
 
 export function isNeverListened(value: unknown): value is NeverListened {

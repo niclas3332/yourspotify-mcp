@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Theme before the first paint (last known settings.darkMode, see context/app-context.tsx). -->
+    <script>
+      (function () {
+        var m = 'follow';
+        try { m = localStorage.getItem('ys-dark-mode') || 'follow'; } catch (e) {}
+        if (m === 'dark' || (m === 'follow' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <style>
+      html { background-color: #f3f2f7; }
+      html.dark { background-color: #100f18; }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#100f18" />
+    <title>Your Spotify</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

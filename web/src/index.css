@@ -1,0 +1,231 @@
+/*
+  Design tokens (docs/frontend.md):
+  - Ink-indigo surfaces, one "VU meter" amber accent for actions and the active state.
+  - Bricolage Grotesque (variable, optical sizes) for everything; tabular figures only in columns.
+  - Chart colors: validated categorical palette (dataviz reference), light and dark steps.
+*/
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans:
+    "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Amber used as text/icon color (darker in light mode for contrast). */
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-series-other: var(--series-other);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+}
+
+:root {
+  color-scheme: light;
+  --background: #f3f2f7;
+  --foreground: #1b1a2e;
+  --card: #ffffff;
+  --card-foreground: #1b1a2e;
+  --popover: #ffffff;
+  --popover-foreground: #1b1a2e;
+  --primary: #f0a500;
+  --primary-foreground: #1b1a2e;
+  --secondary: #ebe9f2;
+  --secondary-foreground: #1b1a2e;
+  --muted: #ebe9f2;
+  --muted-foreground: #5f5c72;
+  --accent: #ebe9f2;
+  --accent-foreground: #1b1a2e;
+  --destructive: #c62f30;
+  --destructive-foreground: #b42324;
+  --border: #e2e0ea;
+  --input: #d9d6e3;
+  --ring: #b97a00;
+  --signal: #8f5a00;
+  --signal-soft: #fdf1d6;
+  --good: #006c10;
+  --bad: #b42324;
+  --radius: 0.625rem;
+
+  --sidebar: #ebe9f2;
+  --sidebar-foreground: #1b1a2e;
+  --sidebar-accent: #ffffff;
+  --sidebar-border: #dedbe7;
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-other: #b4b1c2;
+  --grid: #ecebf1;
+  --axis: #c4c1cf;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #100f18;
+  --foreground: #ecebf4;
+  --card: #191823;
+  --card-foreground: #ecebf4;
+  --popover: #201f2b;
+  --popover-foreground: #ecebf4;
+  --primary: #f5b323;
+  --primary-foreground: #19160a;
+  --secondary: #26252f;
+  --secondary-foreground: #ecebf4;
+  --muted: #26252f;
+  --muted-foreground: #9c99ae;
+  --accent: #2a2936;
+  --accent-foreground: #ecebf4;
+  --destructive: #dc3c3d;
+  --destructive-foreground: #f07272;
+  --border: #2b2a38;
+  --input: #363545;
+  --ring: #f5b323;
+  --signal: #f5b323;
+  --signal-soft: #2e2512;
+  --good: #53c556;
+  --bad: #f07272;
+
+  --sidebar: #14131d;
+  --sidebar-foreground: #ecebf4;
+  --sidebar-accent: #23222e;
+  --sidebar-border: #24232f;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --series-other: #55536a;
+  --grid: #25242f;
+  --axis: #45445a;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-optical-sizing: auto;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "ss01" on;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"],
+  a[href],
+  label[for],
+  select,
+  summary,
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="tab"],
+  [role="switch"],
+  [role="checkbox"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Display type: tight tracking at large optical sizes. */
+@utility display {
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+/* Recharts: no focus box around the whole SVG when clicked. */
+.recharts-wrapper svg:focus,
+.recharts-surface:focus {
+  outline: none;
+}

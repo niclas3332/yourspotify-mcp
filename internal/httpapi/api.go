@@ -1,0 +1,40 @@
+package httpapi
+
+import (
+	"log/slog"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"yourspotify-mcp/internal/auth"
+	"yourspotify-mcp/internal/config"
+	"yourspotify-mcp/internal/importer"
+	"yourspotify-mcp/internal/playlists"
+	"yourspotify-mcp/internal/spotify"
+	"yourspotify-mcp/internal/stats"
+	"yourspotify-mcp/internal/tracker"
+)
+
+// API holds the dependencies of all REST routes.
+type API struct {
+	Router   *Router
+	Cfg      *config.Config
+	Pool     *pgxpool.Pool
+	Spotify  *spotify.Client
+	Auth     *auth.Service
+	Stats    *stats.Service
+	Importer *importer.Service
+	Tracker  *tracker.Tracker
+	// Playlists runs playlist backups and cleanups.
+	Playlists *playlists.Service
+	Log       *slog.Logger
+}
+
+// Register adds all REST routes to the router.
+func (a *API) Register() {
+	a.registerUser()    // user_routes.go: login, me, settings, accounts, admin, preferences
+	a.registerImport()  // import_routes.go: data export imports
+	a.registerStats()   // stats_routes.go: /api/spotify/* (stats, play, playlists)
+	a.registerCatalog() // catalog_routes.go: artist/album/track pages, search, blacklist
+	a.registerSkips()   // skips_routes.go: skip report (new)
+	a.registerLibrary() // library_routes.go: backups, cleanup, rediscover, calendar (new)
+}

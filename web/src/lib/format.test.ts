@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import {
+  formatDuration,
+  formatSpan,
+  formatTrackLength,
+  pickImage,
+} from "./format";
+
+describe("format", () => {
+  it("track length", () => {
+    expect(formatTrackLength(225000)).toBe("3:45");
+    expect(formatTrackLength(3725000)).toBe("1:02:05");
+    expect(formatTrackLength(0)).toBe("0:00");
+  });
+  it("listening duration", () => {
+    expect(formatDuration(0)).toBe("0 Min.");
+    expect(formatDuration(45000)).toBe("45 Sek.");
+    expect(formatDuration(3 * 3600000 + 12 * 60000)).toBe("3 Std. 12 Min.");
+    expect(formatDuration(2 * 86400000 + 5 * 3600000 + 59 * 60000)).toBe(
+      "2 T 5 Std.",
+    );
+  });
+  it("span between dates", () => {
+    expect(formatSpan(new Date(0), new Date(13 * 60000))).toBe("13 Min.");
+    expect(formatSpan(new Date(0), new Date(2 * 3600000 + 13 * 60000))).toBe(
+      "2 Std. 13 Min.",
+    );
+  });
+  it("picks the smallest image that is big enough", () => {
+    const images = [
+      { url: "l", width: 640, height: 640 },
+      { url: "m", width: 300, height: 300 },
+      { url: "s", width: 64, height: 64 },
+    ];
+    expect(pickImage(images, 48)).toBe("s");
+    expect(pickImage(images, 200)).toBe("m");
+    expect(pickImage(images, 1000)).toBe("l");
+    expect(pickImage([{ url: "x", width: null, height: null }], 48)).toBe("x");
+    expect(pickImage([], 48)).toBeUndefined();
+  });
+});

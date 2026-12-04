@@ -1,0 +1,11 @@
+.env
+*.env
+!.env.example
+/bin/
+.idea/
+.DS_Store
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+web/test-results/
+.playwright-mcp/

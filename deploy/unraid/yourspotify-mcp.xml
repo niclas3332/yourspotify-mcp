@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>yourspotify-mcp</Name>
+  <Repository>ghcr.io/niclas3332/yourspotify-mcp:latest</Repository>
+  <Registry>https://github.com/niclas3332/yourspotify-mcp/pkgs/container/yourspotify-mcp</Registry>
+  <Network>web_internal</Network>
+  <MyIP/>
+  <MyMAC/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/niclas3332/yourspotify-mcp</Project>
+  <Overview>your_spotify-Nachbau in Go mit Spotify-MCP-Server (OAuth fuer Claude/ChatGPT), Skip-Tracker und /metrics. Geheimnisse in /mnt/user/appdata/yourspotify-mcp/.env</Overview>
+  <WebUI>https://music.example.com</WebUI>
+  <ExtraParams>--env-file /mnt/user/appdata/yourspotify-mcp/.env --stop-timeout=30</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled>1796361196</DateInstalled>
+  <Config Name="BASE_URL" Target="BASE_URL" Default="" Mode="" Description="Oeffentliche URL ohne Slash am Ende (Spotify-Redirect und OAuth-Issuer)" Type="Variable" Display="always" Required="true" Mask="false">https://music.example.com</Config>
+  <Config Name="TIMEZONE" Target="TIMEZONE" Default="Europe/Paris" Mode="" Description="Standard-Zeitzone fuer Statistiken (wie your_spotify)" Type="Variable" Display="always" Required="false" Mask="false">Europe/Paris</Config>
+  <Config Name="TZ" Target="TZ" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
+  <Config Name="SKIP_TRACKER" Target="SKIP_TRACKER" Default="true" Mode="" Description="Skip-Tracker (fragt alle 10 s den Player-Status ab)" Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+</Container>

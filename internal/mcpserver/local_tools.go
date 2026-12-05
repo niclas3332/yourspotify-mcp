@@ -66,7 +66,15 @@ func (t *tools) superlike(ctx context.Context, c *caller, in localTrackIn) (any,
 	if err != nil {
 		return nil, err
 	}
-	if err = db.AddSuperlike(ctx, t.d.Pool, c.user.ID, id); err != nil {
+	// source: name of the OAuth client (e.g. "Claude", "ChatGPT"), like Wrapped's createdBy
+	source := ""
+	if t.d.Wrapped != nil {
+		source = t.d.Wrapped.ClientName(ctx, c.grantID)
+	}
+	if source == "" {
+		source = "MCP"
+	}
+	if err = db.AddSuperlike(ctx, t.d.Pool, c.user.ID, id, source); err != nil {
 		return nil, err
 	}
 	return map[string]any{"track_id": id, "ok": true}, nil

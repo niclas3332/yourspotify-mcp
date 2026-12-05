@@ -1,13 +1,20 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Heart } from "lucide-react";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Heart, Undo2 } from "lucide-react";
 import { api } from "@/api/endpoints";
 import type { SuperlikeItem } from "@/api/types";
+import { PlayCover } from "@/components/Cover";
 import { ArtistLinks, TrackLink } from "@/components/Links";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/Panel";
 import { EmptyState, ErrorState, Spinner } from "@/components/States";
 import { Button } from "@/components/ui/button";
+import { toastActionError } from "@/lib/action-errors";
 import { DateFormatter } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
 
@@ -121,6 +128,11 @@ export default function Superlikes() {
   );
 }
 
+/** Readable name of a superlike source ("" = saved before sources existed). */
+function sourceLabel(source: string): string {
+  return source || "Unbekannt";
+}
+
 function SongList({
   items,
   showCount,
@@ -128,10 +140,20 @@ function SongList({
   items: SuperlikeItem[];
   showCount: boolean;
 }) {
+  const qc = useQueryClient();
   const ids = items.map((i) => i.track_id);
   const tracks = useQuery({
     queryKey: ["tracks", ids],
     queryFn: () => api.tracks(ids),
+    staleTime: 10 * 60_000,
+  });
+  const albumIds = [
+    ...new Set(tracks.data?.map((t) => t.album).filter(Boolean) ?? []),
+  ].sort();
+  const albums = useQuery({
+    queryKey: ["albums", albumIds],
+    queryFn: () => api.albums(albumIds),
+    enabled: albumIds.length > 0,
     staleTime: 10 * 60_000,
   });
   const artistIds = [
@@ -143,15 +165,26 @@ function SongList({
     enabled: artistIds.length > 0,
     staleTime: 10 * 60_000,
   });
+  const undo = useMutation({
+    mutationFn: (id: string) => api.removeSuperlike(id),
+    onSuccess: (_, id) => {
+      void qc.invalidateQueries({ queryKey: ["superlikes"] });
+      void qc.invalidateQueries({ queryKey: ["track-local", id] });
+    },
+    onError: (e) => toastActionError(e, "Zurücknehmen fehlgeschlagen."),
+  });
 
   return (
     <ol className="grid gap-1">
       {items.map((it, i) => {
         const t = tracks.data?.find((x) => x.id === it.track_id);
+        const al = albums.data?.find((x) => x.id === t?.album);
         const as = (t?.artists ?? [])
           .map((a) => artists.data?.find((x) => x.id === a))
           .filter((a) => a !== undefined);
+        const name = it.name || t?.name || it.track_id;
         const date = new Date(it.last_liked_at);
+        const sources = it.sources ?? [];
         return (
           <li
             key={it.track_id}
@@ -160,15 +193,31 @@ function SongList({
             <span className="text-muted-foreground tabular w-6 text-right">
               {i + 1}
             </span>
+            <PlayCover
+              trackId={it.track_id}
+              trackName={name}
+              images={al?.images}
+              size={44}
+            />
             <div className="min-w-0 flex-1">
               <span className="block truncate font-medium">
-                <TrackLink
-                  track={{ id: it.track_id, name: it.name || it.track_id }}
-                />
+                <TrackLink track={{ id: it.track_id, name }} />
               </span>
               {as.length > 0 && (
                 <span className="text-muted-foreground block truncate text-xs">
                   <ArtistLinks artists={as} />
+                </span>
+              )}
+              {showCount && sources.length > 0 && (
+                <span className="text-muted-foreground block truncate text-xs">
+                  via{" "}
+                  {sources
+                    .map((s) =>
+                      sources.length > 1 || s.count > 1
+                        ? `${sourceLabel(s.source)} ×${s.count}`
+                        : sourceLabel(s.source),
+                    )
+                    .join(", ")}
                 </span>
               )}
             </div>
@@ -180,10 +229,23 @@ function SongList({
               {DateFormatter.dateTime(date)}
             </time>
             {showCount && (
-              <span className="tabular flex w-14 items-center justify-end gap-1 font-semibold">
-                <Heart className="text-primary size-3.5" />
-                {formatNumber(it.count)}
-              </span>
+              <>
+                <span className="tabular flex w-12 items-center justify-end gap-1 font-semibold">
+                  <Heart className="text-primary size-3.5" />
+                  {formatNumber(it.count)}
+                </span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-8"
+                  title="Neuesten Superlike zurücknehmen"
+                  aria-label={`Neuesten Superlike von ${name} zurücknehmen`}
+                  disabled={undo.isPending && undo.variables === it.track_id}
+                  onClick={() => undo.mutate(it.track_id)}
+                >
+                  <Undo2 className="size-4" />
+                </Button>
+              </>
             )}
           </li>
         );

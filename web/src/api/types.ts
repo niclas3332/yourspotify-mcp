@@ -794,6 +794,8 @@ export interface SuperlikeItem {
   last_liked_at: string;
   name: string;
   uri: string;
+  /** Superlikes per source in the period ("Web-UI", MCP client name, "" = unknown); ranking only. */
+  sources?: { source: string; count: number }[];
 }
 
 /** Local context (mood, situation); count = number of songs (0 per song). */

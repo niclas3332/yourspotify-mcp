@@ -127,10 +127,13 @@ Löschen geht nur in der Web-UI. Die Statistik-Tools liefern `image_url`
 | `get_track_contexts` | Mit `track`: Kontexte des Songs; ohne: alle Kontexte mit Anzahl Songs |
 | `get_tracks_by_context` | Songs eines Kontexts mit URIs (für Playlist oder Warteschlange) |
 
-Ohne `track` nehmen die Tools den gerade laufenden Song (Podcast-Folgen werden
+Jeder Superlike speichert seine Quelle: den Namen des MCP-Clients (z. B.
+„Claude“, „ChatGPT“) oder „Web-UI“. `get_superlikes` liefert die Anzahl pro
+Quelle in `sources`. Ohne `track` nehmen die Tools den gerade laufenden Song (Podcast-Folgen werden
 abgelehnt). Gespeichert wird die abspielbare Track-ID. Kontextnamen werden ohne
 Groß-/Kleinschreibung und ohne Leerzeichen am Rand verglichen. In der Web-UI:
-Karte „Superlikes & Kontexte“ auf der Songseite und Seite „Superlikes“.
+Karte „Superlikes & Kontexte“ auf der Songseite und Seite „Superlikes“ (Cover
+mit Play, Quellen, neuesten Superlike zurücknehmen).
 
 ### Spotify (über die Spotify-API des Users)
 

@@ -17,6 +17,15 @@ type Superlike struct {
 	LastLikedAt time.Time `json:"last_liked_at"`
 	Name        string    `json:"name"`
 	URI         string    `json:"uri"`
+	// Sources: superlikes per source in the period (ranking only).
+	Sources []SuperlikeSource `json:"sources,omitempty"`
+}
+
+// SuperlikeSource is the number of superlikes from one source ("Web-UI",
+// MCP client name, "" = unknown).
+type SuperlikeSource struct {
+	Source string `json:"source"`
+	Count  int    `json:"count"`
 }
 
 // TrackContext is a local context (mood, situation). Count is the number of
@@ -27,8 +36,9 @@ type TrackContext struct {
 	Count int    `json:"count"`
 }
 
-func AddSuperlike(ctx context.Context, q Querier, userID, trackID string) error {
-	_, err := q.Exec(ctx, `INSERT INTO superlikes (user_id, track_id) VALUES ($1,$2)`, userID, trackID)
+// AddSuperlike stores one superlike; source is "Web-UI" or the MCP client name.
+func AddSuperlike(ctx context.Context, q Querier, userID, trackID, source string) error {
+	_, err := q.Exec(ctx, `INSERT INTO superlikes (user_id, track_id, source) VALUES ($1,$2,$3)`, userID, trackID, source)
 	return err
 }
 
@@ -45,7 +55,10 @@ func CountSuperlikes(ctx context.Context, q Querier, userID, trackID string) (in
 }
 
 func ListSuperlikes(ctx context.Context, q Querier, userID string, start, end time.Time, limit int) ([]Superlike, error) {
-	rows, err := q.Query(ctx, `SELECT s.track_id, count(*)::int, max(s.created_at), coalesce(t.name,''), coalesce(nullif(t.uri,''),'spotify:track:'||s.track_id)
+	rows, err := q.Query(ctx, `SELECT s.track_id, count(*)::int, max(s.created_at), coalesce(t.name,''), coalesce(nullif(t.uri,''),'spotify:track:'||s.track_id),
+		(SELECT json_agg(json_build_object('source', x.source, 'count', x.n) ORDER BY x.n DESC, x.source)
+			FROM (SELECT s2.source, count(*)::int AS n FROM superlikes s2
+				WHERE s2.user_id=$1 AND s2.track_id=s.track_id AND s2.created_at >= $2 AND s2.created_at < $3 GROUP BY s2.source) x)
 		FROM superlikes s LEFT JOIN tracks t ON t.id=s.track_id WHERE s.user_id=$1 AND s.created_at >= $2 AND s.created_at < $3
 		GROUP BY s.track_id,t.name,t.uri ORDER BY count(*) DESC, max(s.created_at) DESC LIMIT $4`, userID, start, end, limit)
 	if err != nil {
@@ -54,7 +67,7 @@ func ListSuperlikes(ctx context.Context, q Querier, userID string, start, end ti
 	defer rows.Close()
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (Superlike, error) {
 		var s Superlike
-		err := row.Scan(&s.TrackID, &s.Count, &s.LastLikedAt, &s.Name, &s.URI)
+		err := row.Scan(&s.TrackID, &s.Count, &s.LastLikedAt, &s.Name, &s.URI, &s.Sources)
 		return s, err
 	})
 }

@@ -67,7 +67,7 @@ func (a *API) registerSuperlikes() {
 		return OK(w, rows)
 	})
 	a.Router.Handle("POST /api/track/{id}/superlike", Logged, func(w http.ResponseWriter, r *http.Request) error {
-		if e := db.AddSuperlike(r.Context(), a.Pool, Me(r).User.ID, r.PathValue("id")); e != nil {
+		if e := db.AddSuperlike(r.Context(), a.Pool, Me(r).User.ID, r.PathValue("id"), "Web-UI"); e != nil {
 			return e
 		}
 		return NoContent(w)

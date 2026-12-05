@@ -71,6 +71,10 @@ func TestLocalTools(t *testing.T) {
 	if first["track_id"] != "t1" || first["count"] != 2.0 || first["uri"] != "spotify:track:t1" {
 		t.Fatalf("ranking order: %v", res)
 	}
+	// source is the name of the OAuth client
+	if src := first["sources"].([]any); len(src) != 1 || src[0].(map[string]any)["source"] != "Test Client" || src[0].(map[string]any)["count"] != 2.0 {
+		t.Fatalf("sources: %v", first["sources"])
+	}
 	if _, isErr, _ := call(t, s, "get_superlikes", map[string]any{"limit": 101}); !isErr {
 		t.Fatal("limit 101 accepted")
 	}

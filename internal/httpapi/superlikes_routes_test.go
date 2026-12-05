@@ -91,7 +91,8 @@ func TestSuperlikeRoutes(t *testing.T) {
 
 	var ranking []db.Superlike
 	getJSON("/api/superlikes?start=2000-01-01T00:00:00.000Z", &ranking)
-	if len(ranking) != 1 || ranking[0].Count != 2 || ranking[0].Name != "Track One" {
+	if len(ranking) != 1 || ranking[0].Count != 2 || ranking[0].Name != "Track One" ||
+		len(ranking[0].Sources) != 1 || ranking[0].Sources[0] != (db.SuperlikeSource{Source: "Web-UI", Count: 2}) {
 		t.Fatalf("ranking: %+v", ranking)
 	}
 	var contexts []db.TrackContext

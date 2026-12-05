@@ -26,6 +26,7 @@ const ArtistPage = lazy(() => import("@/pages/ArtistPage"));
 const AlbumPage = lazy(() => import("@/pages/AlbumPage"));
 const SongPage = lazy(() => import("@/pages/SongPage"));
 const Skips = lazy(() => import("@/pages/Skips"));
+const Superlikes = lazy(() => import("@/pages/Superlikes"));
 const Settings = lazy(() => import("@/pages/settings/Settings"));
 const Cleanup = lazy(() => import("@/pages/Cleanup"));
 const Backups = lazy(() => import("@/pages/Backups"));
@@ -96,6 +97,14 @@ export default function App() {
             element={
               <Private>
                 <Skips />
+              </Private>
+            }
+          />
+          <Route
+            path="/superlikes"
+            element={
+              <Private>
+                <Superlikes />
               </Private>
             }
           />

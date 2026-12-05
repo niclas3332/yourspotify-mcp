@@ -8,6 +8,7 @@ import {
   Disc3,
   Eraser,
   FastForward,
+  Heart,
   Home,
   ListOrdered,
   LogOut,
@@ -74,6 +75,10 @@ function useNavGroups(): { label: string; items: NavItem[] }[] {
         { to: "/top/artists", label: "Top-Artists", icon: Mic2 },
         { to: "/top/albums", label: "Top-Alben", icon: Disc3 },
         { to: "/spotify-top", label: "Spotify-Top-Listen", icon: ListOrdered },
+        // Superlikes are personal and need a session (not in the guest view).
+        ...(guest
+          ? []
+          : [{ to: "/superlikes", label: "Superlikes", icon: Heart }]),
       ],
     },
     {

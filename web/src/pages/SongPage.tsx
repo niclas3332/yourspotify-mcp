@@ -7,6 +7,7 @@ import { BestPeriodCard } from "@/components/entity/BestPeriodCard";
 import { EntityHeader } from "@/components/entity/EntityHeader";
 import { FirstLastCard } from "@/components/entity/FirstLastCard";
 import { RankWidget } from "@/components/entity/RankWidget";
+import { TrackLocalCard } from "@/components/entity/TrackLocalCard";
 import { TrackSourcesCard } from "@/components/entity/TrackSourcesCard";
 import { AlbumLink, ArtistLink, ArtistLinks } from "@/components/Links";
 import { Panel } from "@/components/Panel";
@@ -165,6 +166,7 @@ export default function SongPage() {
       </div>
 
       <TrackSourcesCard trackId={s.track.id} />
+      {!guest && <TrackLocalCard trackId={s.track.id} />}
     </>
   );
 }
@@ -240,6 +242,7 @@ function NeverListenedSong({ id, guest }: { id: string; guest: boolean }) {
           Sobald du den Song hörst, erscheinen hier seine Statistiken.
         </EmptyState>
       </Panel>
+      {!guest && t && <TrackLocalCard trackId={t.id} />}
     </>
   );
 }

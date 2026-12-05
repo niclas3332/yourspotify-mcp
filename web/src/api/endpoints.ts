@@ -48,12 +48,15 @@ import type {
   SourcesResponse,
   SourceDetailResponse,
   SpotifyMe,
+  SuperlikeItem,
   TimePerItem,
   Timesplit,
   TopAlbum,
   TopArtist,
   TopSong,
   Track,
+  TrackContextItem,
+  TrackLocal,
   TrackSourcesResponse,
   TrackStats,
   UserSettings,
@@ -354,6 +357,27 @@ export const api = {
     if (id) form.append("id", id);
     return http.post<WrappedEntry>("/wrapped/upload", form);
   },
+
+  // ---------- new: superlikes and song contexts (local) ----------
+  superlikes: (start: Date, end: Date, limit: number) =>
+    http.get<SuperlikeItem[] | null>("/superlikes", { start, end, limit }),
+  trackLocal: (id: string) =>
+    http.get<TrackLocal>(`/track/${encodeURIComponent(id)}/local`),
+  superlike: (id: string) =>
+    http.post<void>(`/track/${encodeURIComponent(id)}/superlike`),
+  removeSuperlike: (id: string) =>
+    http.delete<void>(`/track/${encodeURIComponent(id)}/superlike`),
+  addContext: (id: string, name: string) =>
+    http.post<TrackContextItem>(`/track/${encodeURIComponent(id)}/context`, {
+      name,
+    }),
+  removeContext: (id: string, name: string) =>
+    http.delete<void>(
+      `/track/${encodeURIComponent(id)}/context?name=${encodeURIComponent(name)}`,
+    ),
+  contexts: () => http.get<TrackContextItem[] | null>("/contexts"),
+  contextTracks: (name: string) =>
+    http.get<SuperlikeItem[] | null>("/contexts/tracks", { name }),
 };
 
 export function isNeverListened(value: unknown): value is NeverListened {

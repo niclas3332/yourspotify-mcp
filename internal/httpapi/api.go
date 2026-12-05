@@ -34,11 +34,12 @@ type API struct {
 
 // Register adds all REST routes to the router.
 func (a *API) Register() {
-	a.registerUser()    // user_routes.go: login, me, settings, accounts, admin, preferences
-	a.registerImport()  // import_routes.go: data export imports
-	a.registerStats()   // stats_routes.go: /api/spotify/* (stats, play, playlists)
-	a.registerCatalog() // catalog_routes.go: artist/album/track pages, search, blacklist
-	a.registerSkips()   // skips_routes.go: skip report (new)
-	a.registerLibrary() // library_routes.go: backups, cleanup, rediscover, calendar (new)
-	a.registerWrapped() // wrapped_routes.go: Wrapped pages, sandboxed content, share page (new)
+	a.registerUser()       // user_routes.go: login, me, settings, accounts, admin, preferences
+	a.registerImport()     // import_routes.go: data export imports
+	a.registerStats()      // stats_routes.go: /api/spotify/* (stats, play, playlists)
+	a.registerCatalog()    // catalog_routes.go: artist/album/track pages, search, blacklist
+	a.registerSkips()      // skips_routes.go: skip report (new)
+	a.registerLibrary()    // library_routes.go: backups, cleanup, rediscover, calendar (new)
+	a.registerWrapped()    // wrapped_routes.go: Wrapped pages, sandboxed content, share page (new)
+	a.registerSuperlikes() // superlikes_routes.go: local superlikes and song contexts (new)
 }

@@ -783,3 +783,27 @@ export interface WrappedDetail extends WrappedEntry {
   viewUrl: string;
   files: WrappedFile[];
 }
+
+// ---------- new: superlikes and song contexts (local, not in Spotify) ----------
+
+/** Track with its number of superlikes (count 0 in a context list). */
+export interface SuperlikeItem {
+  track_id: string;
+  count: number;
+  /** Latest superlike, or when the song was added to the context. */
+  last_liked_at: string;
+  name: string;
+  uri: string;
+}
+
+/** Local context (mood, situation); count = number of songs (0 per song). */
+export interface TrackContextItem {
+  id: string;
+  name: string;
+  count: number;
+}
+
+export interface TrackLocal {
+  superlikes: number;
+  contexts: TrackContextItem[];
+}

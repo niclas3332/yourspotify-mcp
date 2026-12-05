@@ -48,6 +48,7 @@ Usage:
 - Ask the user before destructive actions (remove_from_playlist, remove_saved_tracks) and before changing a playlist the user did not name.
 - Playback control needs Spotify Premium and an active device (see devices).
 - Images: image_url fields are Spotify image URLs (album cover for tracks and albums, artist photo for artists), usable directly in HTML.
+- Superlikes are local multi-likes. They never change Spotify's Liked Songs. Song contexts are local labels such as moods or situations.
 
 Wrapped (save_wrapped, list_wrapped, get_wrapped):
 - A Wrapped is a static website (index.html plus optional JS, CSS, SVG, images, fonts) that tells the story of the user's listening in a period, e.g. "Wrapped 2026". It is stored in the app, shown in the web UI and can be shared by the user with a public link. Be creative: slides, animations, charts, SVG art, own analysis and interpretation instead of plain lists.
@@ -109,6 +110,7 @@ func NewServer(d Deps) *mcp.Server {
 	t.registerStats(s)
 	t.registerSpotify(s)
 	t.registerWrapped(s)
+	t.registerLocal(s)
 	return s
 }
 

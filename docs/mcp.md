@@ -115,6 +115,23 @@ Summen der vollen Tracklängen.
 Löschen geht nur in der Web-UI. Die Statistik-Tools liefern `image_url`
 (Albumcover bzw. Künstlerfoto, ca. 300 px) für die Gestaltung.
 
+### Superlikes und Kontexte (eigene Datenbank, ändern Spotify nicht)
+
+| Tool | Inhalt |
+|---|---|
+| `superlike_track` | Einen Superlike vergeben (beliebig oft pro Song, jeder mit Zeitstempel) |
+| `remove_superlike` | Den neuesten Superlike eines Songs zurücknehmen |
+| `get_superlikes` | Rangliste nach Anzahl Superlikes im Zeitraum (Standard `last30`, `limit` 1–100) |
+| `add_track_context` | Song einem Kontext zuordnen (z. B. „Suff / Party“); der Kontext wird bei Bedarf angelegt |
+| `remove_track_context` | Zuordnung entfernen |
+| `get_track_contexts` | Mit `track`: Kontexte des Songs; ohne: alle Kontexte mit Anzahl Songs |
+| `get_tracks_by_context` | Songs eines Kontexts mit URIs (für Playlist oder Warteschlange) |
+
+Ohne `track` nehmen die Tools den gerade laufenden Song (Podcast-Folgen werden
+abgelehnt). Gespeichert wird die abspielbare Track-ID. Kontextnamen werden ohne
+Groß-/Kleinschreibung und ohne Leerzeichen am Rand verglichen. In der Web-UI:
+Karte „Superlikes & Kontexte“ auf der Songseite und Seite „Superlikes“.
+
 ### Spotify (über die Spotify-API des Users)
 
 | Tool | Inhalt |

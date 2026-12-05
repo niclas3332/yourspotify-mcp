@@ -3,21 +3,34 @@
   <Name>yourspotify-mcp</Name>
   <Repository>ghcr.io/niclas3332/yourspotify-mcp:latest</Repository>
   <Registry>https://github.com/niclas3332/yourspotify-mcp/pkgs/container/yourspotify-mcp</Registry>
-  <Network>web_internal</Network>
+  <Network>bridge</Network>
   <MyIP/>
-  <MyMAC/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
+  <Support>https://github.com/niclas3332/yourspotify-mcp/issues</Support>
   <Project>https://github.com/niclas3332/yourspotify-mcp</Project>
-  <Overview>your_spotify-Nachbau in Go mit Spotify-MCP-Server (OAuth fuer Claude/ChatGPT), Skip-Tracker und /metrics. Geheimnisse in /mnt/user/appdata/yourspotify-mcp/.env</Overview>
-  <WebUI>https://music.example.com</WebUI>
-  <ExtraParams>--env-file /mnt/user/appdata/yourspotify-mcp/.env --stop-timeout=30</ExtraParams>
+  <ReadMe>https://github.com/niclas3332/yourspotify-mcp#readme</ReadMe>
+  <Overview>Self-hosted Spotify statistics (a Go rewrite of your_spotify) with an MCP server, so Claude or ChatGPT can read your listening history and control Spotify: playlists, liked songs, playback.[br][br]
+Extras: skip tracker, listening sources, superlikes and moods, playlist backups with restore, library cleanup, forgotten favorites, listening calendar, Spotify top lists over time, AI-built Wrapped pages and import of the Spotify data export.[br][br]
+Requirements: a PostgreSQL database (16 or newer, e.g. the official postgres container) and a Spotify app from developer.spotify.com with the redirect URI BASE_URL/api/oauth/spotify/callback. The first account that logs in becomes admin. Full guide: see the README.</Overview>
+  <Category>MediaApp:Music Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8080]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/deploy/unraid/yourspotify-mcp.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/web/public/favicon.svg</Icon>
+  <ExtraParams>--stop-timeout=30</ExtraParams>
   <PostArgs/>
   <CPUset/>
-  <DateInstalled>1796361196</DateInstalled>
-  <Config Name="BASE_URL" Target="BASE_URL" Default="" Mode="" Description="Oeffentliche URL ohne Slash am Ende (Spotify-Redirect und OAuth-Issuer)" Type="Variable" Display="always" Required="true" Mask="false">https://music.example.com</Config>
-  <Config Name="WRAPPED_URL" Target="WRAPPED_URL" Default="" Mode="" Description="Eigene Domain fuer Wrapped-Inhalte (Spotify-Player im Wrapped). Leer = Inhalte unter BASE_URL ohne Player" Type="Variable" Display="always" Required="false" Mask="false">https://music-wrapped.example.com</Config>
-  <Config Name="TIMEZONE" Target="TIMEZONE" Default="Europe/Paris" Mode="" Description="Standard-Zeitzone fuer Statistiken (wie your_spotify)" Type="Variable" Display="always" Required="false" Mask="false">Europe/Paris</Config>
-  <Config Name="TZ" Target="TZ" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
-  <Config Name="SKIP_TRACKER" Target="SKIP_TRACKER" Default="true" Mode="" Description="Skip-Tracker (fragt alle 10 s den Player-Status ab)" Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Requires>A PostgreSQL database (16 or newer) and a Spotify developer app (developer.spotify.com/dashboard).</Requires>
+  <Config Name="Web UI port" Target="8080" Default="8080" Mode="tcp" Description="Port of the web UI, REST API and MCP server" Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="BASE_URL" Target="BASE_URL" Default="" Mode="" Description="URL you open the app with, without a slash at the end, e.g. https://music.example.com or http://192.168.1.10:8080. Used for the Spotify redirect and OAuth. Claude and ChatGPT need a public HTTPS URL." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="DATABASE_URL" Target="DATABASE_URL" Default="" Mode="" Description="PostgreSQL connection, e.g. postgres://yourspotify:PASSWORD@postgres-host:5432/yourspotify?sslmode=disable" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="SPOTIFY_CLIENT_ID" Target="SPOTIFY_CLIENT_ID" Default="" Mode="" Description="Client ID of your app in the Spotify developer dashboard" Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="SPOTIFY_CLIENT_SECRET" Target="SPOTIFY_CLIENT_SECRET" Default="" Mode="" Description="Client secret of your app in the Spotify developer dashboard" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="SESSION_KEY" Target="SESSION_KEY" Default="" Mode="" Description="Random secret, at least 32 characters (create one with: openssl rand -hex 32). Changing it logs everybody out." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="TIMEZONE" Target="TIMEZONE" Default="Europe/Berlin" Mode="" Description="Default time zone for statistics" Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
+  <Config Name="WRAPPED_URL" Target="WRAPPED_URL" Default="" Mode="" Description="Optional: own domain for Wrapped pages that points to this container (needed for embedded Spotify players in Chrome). Empty = Wrapped pages run under BASE_URL without players." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="SKIP_TRACKER" Target="SKIP_TRACKER" Default="true" Mode="" Description="Checks every 10 s what is playing to detect skips (true/false)" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="PLAYLIST_BACKUP_INTERVAL" Target="PLAYLIST_BACKUP_INTERVAL" Default="6h" Mode="" Description="How often liked songs and playlists are backed up" Type="Variable" Display="advanced" Required="false" Mask="false">6h</Config>
+  <Config Name="METRICS_TOKEN" Target="METRICS_TOKEN" Default="" Mode="" Description="Optional: enables /metrics for Prometheus (Authorization: Bearer TOKEN)" Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Berlin" Mode="" Description="Time zone of the container (log times)" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
 </Container>

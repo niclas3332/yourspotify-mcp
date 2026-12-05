@@ -38,6 +38,8 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 - Einen **Spotify-Account**. Für Play/Pause/Weiter ist Spotify Premium nötig, für Statistiken nicht.
 - Für die KI-Anbindung: eine **öffentliche HTTPS-Adresse**, z. B. über einen Reverse Proxy (Nginx Proxy Manager, Caddy, Traefik) oder einen Cloudflare Tunnel. Nur für Statistiken im Heimnetz reicht eine lokale Adresse.
 
+> **Unraid:** Es gibt eine fertige Vorlage: [`deploy/unraid/yourspotify-mcp.xml`](deploy/unraid/yourspotify-mcp.xml). Mach Schritt 1 und 2, trag dann die Werte aus Schritt 3 in die Felder der Vorlage ein und starte den Container.
+
 ### Schritt 1: Spotify-App anlegen
 
 1. Öffne das [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) und melde dich an.

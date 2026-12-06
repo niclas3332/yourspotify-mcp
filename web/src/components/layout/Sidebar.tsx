@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import {
@@ -35,6 +35,7 @@ import { isMacPlatform } from "@/lib/selection";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { formatVersion } from "@/lib/format";
+import { ReleaseNotesDialog } from "@/components/ReleaseNotesDialog";
 
 interface NavItem {
   to: string;
@@ -199,6 +200,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
     queryFn: api.version,
     staleTime: Infinity,
   });
+  const [notesOpen, setNotesOpen] = useState(false);
 
   const share = async () => {
     const token = guest ? getPublicToken() : user?.publicToken;
@@ -342,9 +344,12 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
             : ""}
         </span>
         {version.data && (
-          <span
-            className="flex shrink-0 items-center gap-1"
-            title={version.data.version}
+          <button
+            type="button"
+            onClick={() => setNotesOpen(true)}
+            className="hover:text-foreground flex shrink-0 items-center gap-1 rounded transition-colors"
+            title={`${t("releaseNotes.open")} (${version.data.version})`}
+            aria-haspopup="dialog"
           >
             {formatVersion(version.data.version)}
             {version.data.update && (
@@ -353,9 +358,16 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
                 aria-label={t("sidebar.updateAvailable")}
               />
             )}
-          </span>
+          </button>
         )}
       </div>
+      {version.data && (
+        <ReleaseNotesDialog
+          open={notesOpen}
+          onOpenChange={setNotesOpen}
+          version={version.data.version}
+        />
+      )}
     </div>
   );
 }

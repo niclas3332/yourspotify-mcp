@@ -47,6 +47,11 @@
     "title": "New accounts are currently not allowed",
     "toLogin": "Go to login"
   },
+  "releaseNotes": {
+    "title": "Release notes",
+    "installed": "Installed: {{version}}",
+    "open": "Show release notes"
+  },
   "sidebar": {
     "account": "Account",
     "groups": {

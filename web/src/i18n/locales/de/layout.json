@@ -47,6 +47,11 @@
     "title": "Neue Konten sind gerade nicht erlaubt",
     "toLogin": "Zur Anmeldung"
   },
+  "releaseNotes": {
+    "title": "Versionshinweise",
+    "installed": "Installiert: {{version}}",
+    "open": "Versionshinweise anzeigen"
+  },
   "sidebar": {
     "account": "Konto",
     "groups": {

@@ -10,6 +10,16 @@ Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
 - Formatieren nur mit `npm run format` (Prettier, Konfiguration in `web/.prettierrc.json`). Nie Prettier mit eigenen Optionen oder auf einzelne fremde Dateien laufen lassen.
 - Kein `npm run build`; das Image baut das Frontend selbst.
 
+## Sprachen (Deutsch und Englisch)
+
+- Die Web-UI ist zweisprachig (i18next). Kein sichtbarer Text fest im Code: jeder neue Text kommt in `web/src/i18n/locales/de/<namespace>.json` **und** `en/<namespace>.json` mit gleichem Schlüssel. `src/i18n/locales.test.ts` schlägt fehl, wenn Schlüssel fehlen oder leer sind.
+- Komponenten: `useTranslation("<namespace>")`, gemeinsame Texte aus `common`. Außerhalb von React (`lib/*.ts`): `i18n.t(...)` erst beim Aufruf, nie in Konstanten auf Modulebene (die würden beim Sprachwechsel nicht neu übersetzt).
+- Mengen mit `_one`/`_other` und `count` (auch im Deutschen: „1 Song“, „2 Songs“).
+- Zahlen über `formatNumber`/`numberLocale()` aus `lib/format.ts`, nie fest `de-DE`.
+- Tests laufen auf Deutsch (`src/test/setup.ts`).
+- Server-Seiten (OAuth, geteilte Wrapped-Seite) wählen die Sprache mit `httpapi.Lang(r)` (Accept-Language). MCP-Tool-Texte sind Englisch.
+- READMEs und Doku für Nutzer: Englisch (`README.md`, `docs/mcp.md`) plus deutsche Fassung (`README.de.md`, `docs/mcp.de.md`). Bei Änderungen beide anpassen.
+
 ## UI
 
 - Links: Entweder ist das ganze Element ein Link (z. B. ein Listeneintrag ohne andere Funktion, mit Pfeil rechts) oder nur der Text. Nie leerer Platz neben dem Text. Kein `block`, `flex-1` oder `w-full` am `<a>`/`<Link>`; `block truncate` gehört an ein umschließendes `<span>`, der Link bleibt inline.

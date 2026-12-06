@@ -24,6 +24,11 @@ Newest version first. Each release also has a page on [GitHub](https://github.co
 - Unraid template for Community Applications.
 - README for beginners with screenshots; common problems and developer notes in their own files.
 
+### New: Release notes in the app
+
+- Click the version number at the bottom of the sidebar to see these release notes.
+- Builds between releases show the last release plus the number of changes since then (e.g. `v1.2.0+2`) instead of a commit hash.
+
 ### Fixes
 
 - Superlikes list no longer overflows on phones.

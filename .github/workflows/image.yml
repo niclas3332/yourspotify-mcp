@@ -3,8 +3,8 @@ name: Docker-Image
 # Builds the image and pushes it to GHCR. Only builds: tests run locally.
 #
 # Versioning:
-# - push to main: image tags :latest and :<commit>, version = commit hash
-#   (shown as "Build abc1234").
+# - push to main: image tags :latest and :<commit>, version = git describe
+#   of the last release tag, e.g. 1.2.0-2-gabc1234 (shown as "v1.2.0+2").
 # - git tag vX.Y.Z (release): image tags :X.Y.Z, :X.Y and :latest,
 #   version X.Y.Z (shown as "vX.Y.Z").
 on:
@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags for git describe
       - name: Version and image tags
         id: v
         run: |
@@ -34,7 +36,9 @@ jobs:
             version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
             tags="$image:$version,$image:${BASH_REMATCH[1]}.${BASH_REMATCH[2]},$image:latest"
           else
-            version="$GITHUB_SHA"
+            # last release tag plus commits since then, e.g. 1.2.0-2-gabc1234
+            version="$(git describe --tags --match 'v*.*.*' --abbrev=7 2>/dev/null || echo "$GITHUB_SHA")"
+            version="${version#v}"
             tags="$image:latest,$image:$GITHUB_SHA"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"

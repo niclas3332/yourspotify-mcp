@@ -128,10 +128,14 @@ export function imageFromUrl(
 }
 
 /**
- * Version label of the sidebar: a git commit hash (CI build) is shortened to
- * 7 characters ("Build a7037fb"), a version number gets a "v" ("v1.2.0").
+ * Version label of the sidebar: a version number gets a "v" ("v1.2.0"); a
+ * build after a release (git describe "1.2.0-2-gabc1234") shows the release
+ * plus the number of commits since then ("v1.2.0+2"); a bare commit hash
+ * (older builds) is shortened to 7 characters ("Build a7037fb").
  */
 export function formatVersion(version: string): string {
+  const describe = /^(\d+\.\d+\.\d+)-(\d+)-g[0-9a-f]+$/.exec(version);
+  if (describe) return `v${describe[1]}+${describe[2]}`;
   if (/^[0-9a-f]{40}$/.test(version)) return `Build ${version.slice(0, 7)}`;
   if (version === "dev") return "dev";
   return `v${version}`;

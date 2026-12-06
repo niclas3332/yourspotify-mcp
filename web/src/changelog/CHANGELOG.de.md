@@ -24,6 +24,11 @@ Neueste Version zuerst. Jedes Release hat auch eine Seite auf [GitHub](https://g
 - Unraid-Vorlage für Community Applications.
 - README für Einsteiger mit Screenshots; häufige Probleme und Entwickler-Infos in eigenen Dateien.
 
+### Neu: Versionshinweise in der App
+
+- Klick auf die Versionsnummer unten in der Seitenleiste zeigt diese Versionshinweise.
+- Builds zwischen zwei Releases zeigen das letzte Release plus die Zahl der Änderungen seitdem (z. B. `v1.2.0+2`) statt eines Commit-Hashs.
+
 ### Behoben
 
 - Die Superlikes-Liste läuft auf dem Handy nicht mehr über den Rand.

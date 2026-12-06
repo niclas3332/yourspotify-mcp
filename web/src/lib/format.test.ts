@@ -47,6 +47,10 @@ describe("formatVersion", () => {
       "Build a7037fb",
     );
   });
+  it("shows builds after a release as release plus commits", () => {
+    expect(formatVersion("1.2.0-2-g2c5296a")).toBe("v1.2.0+2");
+    expect(formatVersion("1.10.3-15-gabcdef12")).toBe("v1.10.3+15");
+  });
   it("keeps version numbers and dev", () => {
     expect(formatVersion("1.2.0")).toBe("v1.2.0");
     expect(formatVersion("dev")).toBe("dev");

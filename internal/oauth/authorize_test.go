@@ -13,7 +13,7 @@ import (
 )
 
 // The consent and message pages follow Accept-Language: German for "de…",
-// else English; without the header they stay German.
+// else English, also without the header.
 func TestAuthorizePagesLanguage(t *testing.T) {
 	e := newTestServer(t)
 	ctx := context.Background()
@@ -73,7 +73,7 @@ func TestAuthorizePagesLanguage(t *testing.T) {
 				"<dt>Weiterleitung</dt><dd>a.example</dd>", ">Ablehnen</button>", ">Erlauben</button>"},
 			[]string{"Allow"}},
 		{"consent without header", params.Encode(), admin, "", http.StatusOK,
-			[]string{`<html lang="de">`, "<h1>MCP-Client verbinden</h1>", ">Erlauben</button>"}, nil},
+			[]string{`<html lang="en">`, "<h1>Connect MCP client</h1>", ">Allow</button>"}, nil},
 		{"missing client_id en", "", nil, "en", http.StatusBadRequest,
 			[]string{`<html lang="en">`, "<h1>Connection not possible</h1>", "<p>The parameter client_id is missing.</p>"}, nil},
 		{"missing client_id de", "", nil, "de", http.StatusBadRequest,

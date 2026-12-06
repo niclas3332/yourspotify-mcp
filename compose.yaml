@@ -1,0 +1,49 @@
+# yourspotify-mcp with everything it needs: the app and PostgreSQL.
+#
+#   1. cp .env.example .env   and fill in the values (see README, step 2)
+#   2. docker compose up -d
+#   3. open BASE_URL in the browser and log in with Spotify
+#
+# Update: docker compose pull && docker compose up -d
+# The database lives in the volume "db-data"; the app creates its tables itself.
+
+name: yourspotify-mcp
+
+services:
+  app:
+    image: ghcr.io/niclas3332/yourspotify-mcp:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    # All optional settings from .env (WRAPPED_URL, SKIP_TRACKER, ...).
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://yourspotify:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/yourspotify?sslmode=disable
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:?set SPOTIFY_CLIENT_ID in .env}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:?set SPOTIFY_CLIENT_SECRET in .env}
+      SESSION_KEY: ${SESSION_KEY:?set SESSION_KEY in .env}
+      BASE_URL: ${BASE_URL:?set BASE_URL in .env}
+      TIMEZONE: ${TIMEZONE:-Europe/Berlin}
+      TZ: ${TIMEZONE:-Europe/Berlin}
+    stop_grace_period: 30s
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: yourspotify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: yourspotify
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yourspotify -d yourspotify"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:

@@ -48,10 +48,38 @@ The app permanently stores what you listen to on Spotify and shows you statistic
 1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in.
 2. Click **Create app**.
 3. Under **Redirect URIs** enter your address plus `/api/oauth/spotify/callback`, e.g.
-   `https://music.example.com/api/oauth/spotify/callback`
+   `https://music.example.com/api/oauth/spotify/callback`. Only for a quick local test, `http://127.0.0.1:8080/api/oauth/spotify/callback` works too (Spotify accepts `http://` only for `127.0.0.1`, not for `localhost`).
 4. Select **Web API** and save.
 5. Open the app and write down the **Client ID** and **Client Secret** (under “View client secret”).
 6. Spotify apps start in development mode. Under **User Management**, add every Spotify account that should use the app, including your own.
+
+### Steps 2–4 the quick way: Docker Compose (recommended)
+
+[`compose.yaml`](compose.yaml) starts everything the app needs: the app and a PostgreSQL database.
+
+```sh
+mkdir yourspotify && cd yourspotify
+curl -O https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/.env.example
+```
+
+Open `.env` and fill in:
+
+| Value | What to enter |
+|---|---|
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | From your Spotify app (step 1) |
+| `SESSION_KEY`, `POSTGRES_PASSWORD` | Two different random strings, each created with `openssl rand -hex 32` |
+| `BASE_URL` | The address you open the app with, without `/` at the end. It must match the redirect URI from step 1. |
+
+Then start it:
+
+```sh
+docker compose up -d
+```
+
+That's it, continue with [step 5](#step-5-log-in). To update later: `docker compose pull && docker compose up -d`.
+
+**Without Docker Compose** you can do steps 2–4 by hand:
 
 ### Step 2: Start the database
 
@@ -171,6 +199,7 @@ Only reads from the old MongoDB and changes nothing there. Can be run multiple t
 | `internal/wrapped` | Wrapped pages: storage, ZIP upload, signed view tokens |
 | `internal/mongoimport` | Takeover of the data from the your_spotify MongoDB |
 | `web/` | React SPA (Vite), embedded into the binary |
+| `compose.yaml` | Docker Compose setup (app + PostgreSQL) |
 | `docs/` | MCP guide, API of the new features, feature inventory of the original (the last two in German) |
 
 ### Local development

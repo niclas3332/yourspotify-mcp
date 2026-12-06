@@ -47,10 +47,38 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 1. Öffne das [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) und melde dich an.
 2. Klicke auf **Create app**.
 3. Trage bei **Redirect URIs** deine Adresse plus `/api/oauth/spotify/callback` ein, z. B.
-   `https://music.example.com/api/oauth/spotify/callback`
+   `https://music.example.com/api/oauth/spotify/callback`. Nur für einen schnellen lokalen Test geht auch `http://127.0.0.1:8080/api/oauth/spotify/callback` (Spotify akzeptiert `http://` nur für `127.0.0.1`, nicht für `localhost`).
 4. Wähle **Web API** aus und speichere.
 5. Öffne die App und notiere dir **Client ID** und **Client Secret** (unter „View client secret“).
 6. Spotify-Apps laufen zuerst im Entwicklungsmodus. Trage unter **User Management** jeden Spotify-Account ein, der die App nutzen soll, auch deinen eigenen.
+
+### Schritte 2–4 schnell: Docker Compose (empfohlen)
+
+[`compose.yaml`](compose.yaml) startet alles, was die App braucht: die App und eine PostgreSQL-Datenbank.
+
+```sh
+mkdir yourspotify && cd yourspotify
+curl -O https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/.env.example
+```
+
+Öffne `.env` und trag ein:
+
+| Wert | Was rein muss |
+|---|---|
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Aus deiner Spotify-App (Schritt 1) |
+| `SESSION_KEY`, `POSTGRES_PASSWORD` | Zwei verschiedene Zufallswerte, jeweils mit `openssl rand -hex 32` erzeugt |
+| `BASE_URL` | Die Adresse, unter der du die App öffnest, ohne `/` am Ende. Sie muss zur Redirect-URI aus Schritt 1 passen. |
+
+Dann starten:
+
+```sh
+docker compose up -d
+```
+
+Fertig, weiter mit [Schritt 5](#schritt-5-anmelden). Später aktualisieren: `docker compose pull && docker compose up -d`.
+
+**Ohne Docker Compose** machst du die Schritte 2–4 von Hand:
 
 ### Schritt 2: Datenbank starten
 
@@ -170,6 +198,7 @@ Liest nur aus der alten MongoDB und ändert dort nichts. Mehrfach ausführbar: V
 | `internal/wrapped` | Wrapped-Seiten: Speicher, ZIP-Upload, signierte View-Tokens |
 | `internal/mongoimport` | Übernahme der Daten aus der your_spotify-MongoDB |
 | `web/` | React-SPA (Vite), wird ins Binary eingebettet |
+| `compose.yaml` | Docker-Compose-Setup (App + PostgreSQL) |
 | `docs/` | MCP-Anleitung, API der neuen Funktionen, Funktionsinventar des Originals |
 
 ### Lokal entwickeln

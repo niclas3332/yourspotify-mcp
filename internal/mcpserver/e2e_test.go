@@ -161,7 +161,7 @@ func (e *env) consent(params url.Values, cookie *http.Cookie) string {
 		e.t.Fatalf("authorize page: %d %s", resp.StatusCode, b)
 	}
 	page := string(b)
-	for _, want := range []string{"Test Client", "client.example", "admin", "Erlauben", "Ablehnen"} {
+	for _, want := range []string{"Test Client", "client.example", "admin", "Allow", "Deny"} {
 		if !strings.Contains(page, want) {
 			e.t.Fatalf("consent page misses %q", want)
 		}
@@ -549,7 +549,7 @@ func TestNonAdminCannotAuthorize(t *testing.T) {
 	_, challenge := pkce()
 	params := e.authzParams(clientID, challenge)
 	resp, b := e.do(http.MethodGet, "/oauth/authorize?"+params.Encode(), nil, "", e.session(user.ID), nil)
-	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(b), "Nur Admins") {
+	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(b), "Only admins") {
 		t.Fatalf("non-admin authorize: %d %s", resp.StatusCode, b)
 	}
 	// a forged consent POST without valid CSRF does not issue a code either

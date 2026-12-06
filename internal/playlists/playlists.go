@@ -984,10 +984,9 @@ func (s *Service) Restore(ctx context.Context, u *db.User, playlistID string, ve
 	case "new":
 		name := v.Name
 		if playlistID == LikedID {
-			name = LikedName
+			name = likedName(ctx)
 		}
-		name = fmt.Sprintf("%s (Backup %s)", name, v.TakenAt.Format("02.01.2006"))
-		p, err := s.sp.CreatePlaylist(ctx, u.ID, name, "Wiederhergestellt aus dem Backup vom "+v.TakenAt.Format("02.01.2006 15:04")+" UTC", false)
+		p, err := s.sp.CreatePlaylist(ctx, u.ID, restoredName(ctx, name, v.TakenAt), restoredDescription(ctx, v.TakenAt), false)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -1075,7 +1074,7 @@ func (s *Service) Export(ctx context.Context, u *db.User, playlistID string, ver
 	}
 	name := d.Version.Name
 	if playlistID == LikedID {
-		name = LikedName
+		name = likedName(ctx)
 	}
 	file := strings.Map(func(r rune) rune {
 		if r < 32 || strings.ContainsRune(`/\:*?"<>|`, r) {

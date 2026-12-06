@@ -7,7 +7,7 @@ import (
 
 func TestLang(t *testing.T) {
 	cases := map[string]string{
-		"":                               "de", // no header: German as before
+		"":                               "en", // no header: English
 		"de":                             "de",
 		"de-DE,de;q=0.9,en;q=0.8":        "de",
 		"de-AT":                          "de",

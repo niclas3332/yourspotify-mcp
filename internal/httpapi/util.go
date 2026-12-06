@@ -20,12 +20,12 @@ func newUUID() string {
 }
 
 // Lang is the language of server-rendered pages: "de" when the preferred
-// language of the Accept-Language header is German, else "en". Without a
-// usable header it is "de" (the pages were German only before).
+// language of the Accept-Language header is German, else "en" (also without
+// a usable header).
 func Lang(r *http.Request) string {
 	tags, _, err := language.ParseAcceptLanguage(r.Header.Get("Accept-Language"))
 	if err != nil || len(tags) == 0 {
-		return "de"
+		return "en"
 	}
 	if base, _ := tags[0].Base(); base.String() == "de" {
 		return "de"

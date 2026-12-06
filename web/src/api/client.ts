@@ -6,6 +6,7 @@
 //   viewAs=<userId> (server checks that the session belongs to an admin)
 // - 401 → /login (except on /login itself)
 // - error answers {"code": "...", "message": "..."} become an ApiError
+import { currentLanguage } from "@/i18n";
 
 export const API_BASE = "/api";
 
@@ -153,7 +154,9 @@ export async function request<T>(
     method,
     credentials: "include",
     signal,
-    headers: {},
+    // UI language: the server writes texts on Spotify (archive and restored
+    // playlists) in this language.
+    headers: { "Accept-Language": currentLanguage() },
   };
   if (body instanceof FormData) {
     init.body = body;

@@ -124,7 +124,7 @@ func (a *API) backupRestore(w http.ResponseWriter, r *http.Request) error {
 	if body.Mode != "new" && body.Mode != "readd" {
 		return BadRequest("mode must be new or readd")
 	}
-	p, n, err := a.Playlists.Restore(r.Context(), Me(r).User, r.PathValue("playlistId"), vid, body.Mode)
+	p, n, err := a.Playlists.Restore(playlists.WithLang(r.Context(), Lang(r)), Me(r).User, r.PathValue("playlistId"), vid, body.Mode)
 	if err != nil {
 		return playlistsError(err)
 	}
@@ -143,7 +143,7 @@ func (a *API) backupExport(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	rows, name, err := a.Playlists.Export(r.Context(), Me(r).User, r.PathValue("playlistId"), vid)
+	rows, name, err := a.Playlists.Export(playlists.WithLang(r.Context(), Lang(r)), Me(r).User, r.PathValue("playlistId"), vid)
 	if err != nil {
 		return playlistsError(err)
 	}
@@ -212,7 +212,7 @@ func (a *API) cleanupApply(w http.ResponseWriter, r *http.Request) error {
 			return BadRequest("createName: at most 100 characters")
 		}
 	}
-	res, err := a.Playlists.Apply(r.Context(), Me(r).User, r.PathValue("sourceId"), body.TrackIDs, body.Archive)
+	res, err := a.Playlists.Apply(playlists.WithLang(r.Context(), Lang(r)), Me(r).User, r.PathValue("sourceId"), body.TrackIDs, body.Archive)
 	if err != nil {
 		return playlistsError(err)
 	}

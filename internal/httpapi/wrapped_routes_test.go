@@ -244,7 +244,7 @@ func TestWrappedRoutesSeparateOrigin(t *testing.T) {
 }
 
 // The share page follows Accept-Language: German for "de…", else English;
-// without the header it stays German.
+// without the header it is English.
 func TestWrappedSharePageLanguage(t *testing.T) {
 	srv := newWrappedServer(t, false)
 	status, w := uploadZip(t, srv, "", map[string]string{"index.html": "<title>Jahr</title><p>hi</p>"})
@@ -276,7 +276,7 @@ func TestWrappedSharePageLanguage(t *testing.T) {
 	for header, want := range map[string][]string{
 		"en-US,en;q=0.9": {`<html lang="en">`, `<meta property="og:description" content="A music recap by Niclas">`},
 		"de-DE,de;q=0.9": {`<html lang="de">`, `<meta property="og:description" content="Ein Musik-Rückblick von Niclas">`},
-		"":               {`<html lang="de">`, `<meta property="og:description" content="Ein Musik-Rückblick von Niclas">`},
+		"":               {`<html lang="en">`, `<meta property="og:description" content="A music recap by Niclas">`},
 	} {
 		code, body := page(header)
 		for _, s := range want {
@@ -293,7 +293,7 @@ func TestWrappedSharePageLanguage(t *testing.T) {
 	for header, want := range map[string][]string{
 		"en-US,en;q=0.9": {`<html lang="en">`, "<h1>Not found</h1>", "This link is invalid or has been disabled."},
 		"de-DE,de;q=0.9": {`<html lang="de">`, "<h1>Nicht gefunden</h1>", "Dieser Link ist ungültig oder wurde deaktiviert."},
-		"":               {`<html lang="de">`, "<h1>Nicht gefunden</h1>"},
+		"":               {`<html lang="en">`, "<h1>Not found</h1>"},
 	} {
 		code, body := page(header)
 		for _, s := range want {

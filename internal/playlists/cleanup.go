@@ -346,7 +346,7 @@ func (s *Service) Apply(ctx context.Context, u *db.User, sourceID string, trackI
 		var arch *spotify.SimplePlaylist
 		if archive.CreateName != "" {
 			arch, err = s.sp.CreatePlaylist(ctx, u.ID, archive.CreateName,
-				"Ablage für aussortierte Songs aus „"+src.ref.Name+"“ (yourspotify)", false)
+				archiveDescription(ctx, sourceName(ctx, src.ref)), false)
 			if err != nil {
 				return nil, err
 			}

@@ -148,17 +148,7 @@ From now on the app collects everything you listen to. Spotify only returns the 
 
 In short: In Claude, go to **Settings → Connectors → Add custom connector**, enter the address `BASE_URL/mcp` and log in with Spotify. The detailed guide for Claude, Claude Code and ChatGPT is in [docs/mcp.md](docs/mcp.md).
 
----
-
-## Common problems
-
-| Problem | Solution |
-|---|---|
-| Spotify reports “INVALID_CLIENT: Invalid redirect URI” | The redirect URI in the Spotify dashboard must be exactly `BASE_URL` + `/api/oauth/spotify/callback`. Watch out for `http`/`https` and the `/` at the end. |
-| Login does not work for a second account | Add the account in the Spotify dashboard under **User Management**. New sign-ups can also be turned off in the settings of the app. |
-| “No active device” when playing | Open Spotify on a device once and play something briefly. Play/pause needs Spotify Premium. |
-| Claude or ChatGPT cannot reach the MCP server | `BASE_URL` must be reachable from the internet via HTTPS, and the paths `/mcp`, `/oauth/` and `/.well-known/` must reach the app unchanged. |
-| Statistics are almost empty | Normal at the start. Import your old history (step 6). |
+Something does not work? See [Common problems](docs/troubleshooting.md).
 
 ---
 
@@ -184,48 +174,12 @@ Only reads from the old MongoDB and changes nothing there. Can be run multiple t
 
 ---
 
-## For developers
+## More
 
-### Structure
-
-| Path | Content |
-|---|---|
-| `cmd/app` | Commands `serve`, `migrate`, `import-mongo`, `compare`, `healthcheck` |
-| `internal/db` | Migrations (goose), shared queries |
-| `internal/spotify` | Web API client (token refresh, rate limits) |
-| `internal/tracker` | recently-played poller and skip tracker |
-| `internal/stats`, `internal/httpapi` | Statistics SQL and REST API (same routes as your_spotify) |
-| `internal/oauth`, `internal/mcpserver` | OAuth 2.1 server and MCP tools |
-| `internal/importer` | Import of the Spotify data exports |
-| `internal/playlists` | Playlist backup and cleanup |
-| `internal/wrapped` | Wrapped pages: storage, ZIP upload, signed view tokens |
-| `internal/mongoimport` | Takeover of the data from the your_spotify MongoDB |
-| `web/` | React SPA (Vite), embedded into the binary |
-| `compose.yaml` | Docker Compose setup (app + PostgreSQL) |
-| `docs/` | MCP guide, API of the new features, feature inventory of the original (the last two in German) |
-
-### Local development
-
-```sh
-docker run -d --name ys-pg -p 54329:5432 -e POSTGRES_USER=dev -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=yourspotify pgvector/pgvector:pg18
-go test ./...                      # uses its own database per test on this server
-DATABASE_URL=postgres://dev:dev@localhost:54329/yourspotify?sslmode=disable \
-SPOTIFY_CLIENT_ID=... SPOTIFY_CLIENT_SECRET=... SESSION_KEY=$(openssl rand -hex 32) \
-go run ./cmd/app serve
-cd web && npm install && npx vite   # UI with proxy to :8080
-```
-
-The checks before a commit are listed in [`AGENTS.md`](AGENTS.md) (German).
-
-### Security
-
-- Wrapped content runs in a sandbox, without access to the app, cookies or API.
-- The server rejects write API requests from foreign origins with 403.
-- Only admins can connect the MCP server.
-
-### Image
-
-GitHub Actions builds the image `ghcr.io/niclas3332/yourspotify-mcp:latest` on every push to `main`, and additionally `:X.Y.Z` for tags `vX.Y.Z`.
+- [Common problems](docs/troubleshooting.md)
+- [Install without Docker](docs/install-without-docker.md)
+- [Connect Claude, Claude Code and ChatGPT](docs/mcp.md)
+- [For developers](docs/development.md): structure, local development, security, image
 
 ---
 

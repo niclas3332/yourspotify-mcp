@@ -9,6 +9,7 @@ Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
 - Web (`web/`): `npx tsc -b`, `npx oxlint`, `npx vitest run`, `npm run format:check`.
 - Formatieren nur mit `npm run format` (Prettier, Konfiguration in `web/.prettierrc.json`). Nie Prettier mit eigenen Optionen oder auf einzelne fremde Dateien laufen lassen.
 - Kein `npm run build`; das Image baut das Frontend selbst.
+- Sicherheit (lokal, nicht in der CI): `govulncheck ./...` (`go install golang.org/x/vuln/cmd/govulncheck@latest`, liegt in `~/go/bin`) und `osv-scanner scan source -r .` (`brew install osv-scanner`). Funde in Abhängigkeiten beheben. Funde in der Go-Standardbibliothek hängen von der lokalen Go-Version ab; das Image baut mit `golang:1.26` (neueste 1.26.x). Im Zweifel das Programm mit dieser Version bauen (`GOTOOLCHAIN=go1.26.x`) und mit `govulncheck -mode binary` prüfen.
 
 ## Sprachen (Deutsch und Englisch)
 

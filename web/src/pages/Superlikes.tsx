@@ -176,7 +176,7 @@ function SongList({
   });
 
   return (
-    <ol className="grid gap-1">
+    <ol className="grid grid-cols-[minmax(0,1fr)] gap-1">
       {items.map((it, i) => {
         const t = tracks.data?.find((x) => x.id === it.track_id);
         const al = albums.data?.find((x) => x.id === t?.album);

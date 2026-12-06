@@ -35,8 +35,12 @@ export function typeSlot(type: string): number {
   return (SOURCE_TYPES as readonly string[]).indexOf(type);
 }
 
-/** Display name of one source, with fallbacks for missing names. */
+/**
+ * Display name of one source, with fallbacks for missing names. Liked songs
+ * always get the name in the UI language (the server sends a German name).
+ */
 export function sourceName(ref: Pick<SourceRef, "type" | "name">): string {
+  if (ref.type === "collection") return i18n.t("sources:names.collection");
   if (ref.name) return ref.name;
   switch (ref.type) {
     case "collection":

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BackupVersion, SourcesResponse } from "@/api/types";
+import i18n from "@/i18n";
 import {
   metaChanges,
   onlyDetailsChanged,
@@ -46,6 +47,20 @@ describe("source labels and links", () => {
     expect(sourceName({ type: "none", name: null })).toBe(
       "Suche/Einzeltitel/Radio",
     );
+  });
+
+  it("names liked songs in the UI language, whatever the server sends", async () => {
+    expect(sourceName({ type: "collection", name: "Liked Songs" })).toBe(
+      "Lieblingssongs",
+    );
+    await i18n.changeLanguage("en");
+    try {
+      expect(sourceName({ type: "collection", name: "Lieblingssongs" })).toBe(
+        "Liked Songs",
+      );
+    } finally {
+      await i18n.changeLanguage("de");
+    }
   });
 
   it("links playlists to Spotify and albums/artists to their pages", () => {

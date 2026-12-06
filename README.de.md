@@ -29,6 +29,7 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 | **Spotify-Top-Listen im Verlauf** | Spotify zeigt nur die aktuellen Top-Listen. Die App speichert sie täglich und zeigt Auf- und Absteiger. |
 | **Wrapped** | Eine KI baut dir einen eigenen Jahresrückblick als Website. Du kannst ihn mit einem Link teilen. |
 | **Datenexport-Import** | Importiert deinen kompletten Spotify-Verlauf aus dem Datenexport, auch von vor der Installation |
+| **Deutsch und Englisch** | Die Web-Oberfläche gibt es auf Deutsch und Englisch. Umschalten unter **Einstellungen → Konto**; Standard ist die Browsersprache. |
 
 ---
 

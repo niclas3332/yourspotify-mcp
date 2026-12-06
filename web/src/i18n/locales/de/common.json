@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "copy": "Kopieren",
+    "delete": "Löschen",
+    "play": "Abspielen",
+    "remove": "Entfernen",
+    "retry": "Erneut versuchen",
+    "save": "Speichern",
+    "search": "Suchen",
+    "undo": "Rückgängig"
+  },
+  "entities": {
+    "album_one": "Album",
+    "album_other": "Alben",
+    "artist_one": "Artist",
+    "artist_other": "Artists",
+    "play_one": "Wiedergabe",
+    "play_other": "Wiedergaben",
+    "song_one": "Song",
+    "song_other": "Songs"
+  },
+  "language": {
+    "de": "Deutsch",
+    "en": "English",
+    "label": "Sprache"
+  }
+}

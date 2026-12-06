@@ -2,6 +2,7 @@
 // ("default" = browser locale, else a locale code), like your_spotify's
 // DateFormatter (apps/client/src/services/date.ts).
 import type { Timesplit } from "@/api/types";
+import i18n from "@/i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -111,9 +112,11 @@ export function intervalToDisplay(start: Date, end: Date): string {
   return `${DateFormatter.monthYearShort(start)} – ${DateFormatter.monthYearShort(end)}`;
 }
 
-/** Relative time in German ("vor 3 Tagen"). */
+/** Relative time in the UI language ("vor 3 Tagen", "3 days ago"). */
 export function relativeTime(date: Date, now = new Date()): string {
-  const rtf = new Intl.RelativeTimeFormat("de", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(i18n.resolvedLanguage ?? "en", {
+    numeric: "auto",
+  });
   const diffSec = Math.round((date.getTime() - now.getTime()) / 1000);
   const abs = Math.abs(diffSec);
   if (abs < 60) return rtf.format(diffSec, "second");

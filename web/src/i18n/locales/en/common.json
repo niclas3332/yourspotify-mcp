@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "copy": "Copy",
+    "delete": "Delete",
+    "play": "Play",
+    "remove": "Remove",
+    "retry": "Try again",
+    "save": "Save",
+    "search": "Search",
+    "undo": "Undo"
+  },
+  "entities": {
+    "album_one": "Album",
+    "album_other": "Albums",
+    "artist_one": "Artist",
+    "artist_other": "Artists",
+    "play_one": "Play",
+    "play_other": "Plays",
+    "song_one": "Song",
+    "song_other": "Songs"
+  },
+  "language": {
+    "de": "Deutsch",
+    "en": "English",
+    "label": "Language"
+  }
+}

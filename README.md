@@ -41,6 +41,8 @@ The app permanently stores what you listen to on Spotify and shows you statistic
 - A **Spotify account**. Play/pause/next needs Spotify Premium, statistics do not.
 - For the AI connection: a **public HTTPS address**, e.g. via a reverse proxy (Nginx Proxy Manager, Caddy, Traefik) or a Cloudflare Tunnel. For statistics in your home network only, a local address is enough.
 
+> **Without Docker:** See [Install without Docker](docs/install-without-docker.md) (build from source, systemd service).
+
 > **Unraid:** There is a ready-made template: [`deploy/unraid/yourspotify-mcp.xml`](deploy/unraid/yourspotify-mcp.xml). Do step 1 and 2, then enter the values from step 3 in the fields of the template and start the container.
 
 ### Step 1: Create a Spotify app

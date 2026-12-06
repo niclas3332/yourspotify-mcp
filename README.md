@@ -13,6 +13,31 @@ The app permanently stores what you listen to on Spotify and shows you statistic
 
 ---
 
+## Screenshots
+
+<img src="docs/screenshots/desktop-home.png" alt="Home">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-top-songs.png" alt="Top songs"><br><sub>Top songs</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-song.png" alt="Song page"><br><sub>Song page</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-skips.png" alt="Skips"><br><sub>Skips</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-sources.png" alt="Listening sources"><br><sub>Listening sources</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-calendar.png" alt="Listening calendar"><br><sub>Listening calendar</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-cleanup.png" alt="Clean up"><br><sub>Clean up</sub></td>
+</tr>
+</table>
+
+### On mobile
+
+<p><img src="docs/screenshots/mobile-home.png" alt="Home on mobile" width="23%"> <img src="docs/screenshots/mobile-top-songs.png" alt="Top songs on mobile" width="23%"> <img src="docs/screenshots/mobile-song.png" alt="Song page on mobile" width="23%"> <img src="docs/screenshots/mobile-menu.png" alt="Navigation on mobile" width="23%"></p>
+
+---
+
 ## Features
 
 | Feature | What it does |

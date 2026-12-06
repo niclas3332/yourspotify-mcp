@@ -13,6 +13,31 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 
 ---
 
+## Screenshots
+
+<img src="docs/screenshots/desktop-home.png" alt="Startseite">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-top-songs.png" alt="Top-Songs"><br><sub>Top-Songs</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-song.png" alt="Song-Seite"><br><sub>Song-Seite</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-skips.png" alt="Skips"><br><sub>Skips</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-sources.png" alt="Hörquellen"><br><sub>Hörquellen</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-calendar.png" alt="Hör-Kalender"><br><sub>Hör-Kalender</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-cleanup.png" alt="Aufräumen"><br><sub>Aufräumen</sub></td>
+</tr>
+</table>
+
+### Auf dem Handy
+
+<p><img src="docs/screenshots/mobile-home.png" alt="Startseite mobil" width="23%"> <img src="docs/screenshots/mobile-top-songs.png" alt="Top-Songs mobil" width="23%"> <img src="docs/screenshots/mobile-song.png" alt="Song-Seite mobil" width="23%"> <img src="docs/screenshots/mobile-menu.png" alt="Navigation mobil" width="23%"></p>
+
+---
+
 ## Funktionen
 
 | Funktion | Was sie macht |

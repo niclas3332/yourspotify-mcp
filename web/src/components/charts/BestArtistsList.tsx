@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import { Cover } from "@/components/Cover";
 import { ArtistLink } from "@/components/Links";
@@ -14,6 +15,7 @@ const NB = 20;
 
 /** Ranked horizontal bars of the top artists (top/artists), measured by metricUsed. */
 export function BestArtistsList({ className }: { className?: string }) {
+  const { t } = useTranslation("charts");
   const { user } = useApp();
   const metric = user?.settings.metricUsed ?? "number";
   const q = useIntervalQuery(["top-artists", NB], (i) =>
@@ -26,9 +28,9 @@ export function BestArtistsList({ className }: { className?: string }) {
 
   return (
     <Panel
-      title="Beste Artists"
+      title={t("bestArtists.title")}
       description={
-        metric === "number" ? "Nach Anzahl gehörter Songs" : "Nach Hörzeit"
+        metric === "number" ? t("bestArtists.byCount") : t("bestArtists.byTime")
       }
       className={className}
     >
@@ -47,9 +49,7 @@ export function BestArtistsList({ className }: { className?: string }) {
           ))}
         </ul>
       ) : rows.length === 0 ? (
-        <EmptyState title="Keine Daten in diesem Zeitraum">
-          Hier erscheinen deine meistgehörten Artists.
-        </EmptyState>
+        <EmptyState title={t("noData")}>{t("bestArtists.empty")}</EmptyState>
       ) : (
         <ol
           className={cn(
@@ -85,8 +85,13 @@ export function BestArtistsList({ className }: { className?: string }) {
                     />
                     <span className="tabular shrink-0 text-sm">
                       {metric === "number"
-                        ? `${formatNumber(r.count)} Mal`
-                        : `${formatMinutes(r.duration_ms)} Min.`}
+                        ? t("bestArtists.times", {
+                            count: r.count,
+                            n: formatNumber(r.count),
+                          })
+                        : t("bestArtists.minutes", {
+                            n: formatMinutes(r.duration_ms),
+                          })}
                       <span className="text-muted-foreground">
                         {" "}
                         ({formatPercent(share, 1)})

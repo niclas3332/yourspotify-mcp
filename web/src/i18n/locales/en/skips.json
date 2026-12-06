@@ -1,0 +1,85 @@
+{
+  "title": "Skips",
+  "subtitle": "Which songs you skip and which ones you listen to until the end.",
+  "loadMore": "Load more",
+  "listened": "Avg. {{listened}} of {{duration}} ({{rate}})",
+  "trackedSince": "since {{date}}",
+  "measured": {
+    "heading": "Measured skips",
+    "since": "Skip tracker measuring {{since}}",
+    "events": "Plays recorded",
+    "skipped": "Of which skipped",
+    "rate": "Skip rate",
+    "partial": "The skip tracker has only been running since {{date}}. There is no data for the time before that in the selected period.",
+    "panelTitle": "Songs by skips",
+    "panelDescription": "Counted when you skip a song before it ends. Below each song you see “skipped/plays” per source."
+  },
+  "disabled": {
+    "title": "The skip tracker is turned off",
+    "toSettings": "Go to settings",
+    "text": "Turn it on in the settings under Statistics. From then on the server measures which songs you skip before they end. Until then you only see the estimate from the history below."
+  },
+  "waiting": {
+    "title": "No measurements yet",
+    "reconnect": "Reconnect Spotify",
+    "text": "From now on the skip tracker records while you listen to Spotify. It needs the Spotify permission “{{scope}}”.",
+    "missingScope": "This permission is still missing. Reconnect Spotify so skips can be measured."
+  },
+  "empty": {
+    "title": "No plays in this period",
+    "text": "The skip tracker recorded nothing in the selected period. Choose a different period above."
+  },
+  "noSkips": {
+    "title": "No songs skipped",
+    "text": "You listened to every song until the end in the selected period."
+  },
+  "history": {
+    "heading": "From the data export",
+    "range": "Export from {{first}} to {{last}}",
+    "noImport": {
+      "title": "No data export imported",
+      "text": "This section is filled by importing Spotify's extended streaming history. It also contains plays under 30 seconds and shows whether you started a song yourself or it played automatically."
+    },
+    "entries": "Entries in period",
+    "chosen": "Started yourself",
+    "passive": "Played automatically",
+    "ofWhichSkipped": "{{n}} of them skipped",
+    "panelTitle": "Songs by skips in the data export",
+    "panelDescription": "Includes plays under 30 seconds. “Started yourself”: you clicked the song. “Played automatically”: it played as the next song on its own.",
+    "noSkips": {
+      "title": "No skips in the data export",
+      "text": "The export contains no skips in the selected period."
+    }
+  },
+  "estimated": {
+    "heading": "Estimated from the history",
+    "panelTitle": "Songs ended early",
+    "panelDescription": "Estimated from the gaps in the history: if the next song starts well before this song ends, it counts as ended early. Spotify does not store plays under 30 seconds at all, so quick skips are missing here.",
+    "empty": {
+      "title": "No songs ended early",
+      "text": "In the selected period there are no songs that were stopped before the end according to the history."
+    }
+  },
+  "table": {
+    "unknownSong": "Unknown song",
+    "rank": "Rank",
+    "song": "Song",
+    "plays": "Plays",
+    "skips": "Skips",
+    "skipRate": "Skip rate",
+    "avgListened": "Avg. listened",
+    "lastSkipped": "Last skipped",
+    "entries": "Entries",
+    "earlyEnds": "Ended early",
+    "share": "Rate",
+    "measuredLabel": "Measured skips per song",
+    "estimatedLabel": "Estimated skips per song",
+    "historyLabel": "Skips from the data export per song",
+    "perSource": "Skipped/plays per source: {{sources}}",
+    "rateOf": "Skip rate of “{{name}}”",
+    "earlyRateOf": "Share ended early of “{{name}}”",
+    "historyRateOf": "Skip rate in the data export of “{{name}}”",
+    "compactSplit": "yourself {{chosenSkips}}/{{chosen}} · automatic {{passiveSkips}}/{{passive}}",
+    "skippedOf": "{{skips}} of {{total}} skipped"
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api, PAGE_SIZE } from "@/api/endpoints";
 import type { TopArtist } from "@/api/types";
 import { Cover } from "@/components/Cover";
@@ -22,6 +23,7 @@ const GRID =
   "grid-cols-[2rem_44px_minmax(0,1fr)_3.5rem] md:grid-cols-[2.5rem_44px_minmax(0,1fr)_4.5rem_8rem] lg:grid-cols-[2.5rem_44px_minmax(0,1.2fr)_minmax(0,1fr)_4.5rem_8rem]";
 
 export default function TopArtists() {
+  const { t } = useTranslation("stats");
   const { interval, user } = useApp();
   const list = useInfiniteList<TopArtist>(
     ["top-artists", intervalKey(interval), user?.settings.metricUsed],
@@ -31,31 +33,35 @@ export default function TopArtists() {
   return (
     <>
       <PageHeader
-        title="Top-Artists"
-        subtitle="Die Artists, die du im gewählten Zeitraum am meisten gehört hast."
+        title={t("topArtists.title")}
+        subtitle={t("topArtists.subtitle")}
       />
       <TopListShell
-        title="Rangliste"
+        title={t("ranking")}
         isLoading={list.isLoading}
         error={list.error}
         retry={() => void list.refetch()}
         isEmpty={list.items.length === 0}
-        emptyTitle="Keine Artists in diesem Zeitraum"
+        emptyTitle={t("topArtists.empty")}
         hasMore={list.hasMore}
         isFetchingMore={list.isFetchingMore}
         loadMore={list.loadMore}
       >
-        <div role="grid" aria-readonly aria-label="Top-Artists">
+        <div role="grid" aria-readonly aria-label={t("topArtists.title")}>
           <TopHeader className={GRID}>
             <ColumnHeader className="text-right">#</ColumnHeader>
             <ColumnHeader>
-              <span className="sr-only">Bild</span>
+              <span className="sr-only">{t("columns.image")}</span>
             </ColumnHeader>
-            <ColumnHeader>Artist</ColumnHeader>
-            <ColumnHeader className="hidden lg:block">Genres</ColumnHeader>
-            <ColumnHeader className="text-right">Gehört</ColumnHeader>
+            <ColumnHeader>{t("columns.artist")}</ColumnHeader>
+            <ColumnHeader className="hidden lg:block">
+              {t("columns.genres")}
+            </ColumnHeader>
+            <ColumnHeader className="text-right">
+              {t("columns.listened")}
+            </ColumnHeader>
             <ColumnHeader className="hidden text-right md:block">
-              Gesamtzeit
+              {t("columns.totalTime")}
             </ColumnHeader>
           </TopHeader>
           <div role="rowgroup">
@@ -83,8 +89,10 @@ export default function TopArtists() {
                       <ArtistLink artist={item.artist} />
                     </span>
                     <span className="text-muted-foreground block truncate text-sm">
-                      {formatNumber(item.differents)}{" "}
-                      {item.differents === 1 ? "Song" : "verschiedene Songs"}
+                      {t("topArtists.differentSongs", {
+                        count: item.differents,
+                        n: formatNumber(item.differents),
+                      })}
                     </span>
                   </Cell>
                   <Cell className="text-muted-foreground hidden truncate text-sm lg:block">

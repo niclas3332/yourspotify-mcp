@@ -2,6 +2,7 @@
 // card with loading/empty/table states, and the tooltip.
 import { useEffect, useState, type ReactNode } from "react";
 import { Table2, LineChart as LineIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ErrorState } from "../States";
@@ -98,6 +99,7 @@ export function ChartCard({
   children,
   legend,
 }: ChartCardProps) {
+  const { t } = useTranslation("charts");
   const [showTable, setShowTable] = useState(false);
   let body: ReactNode;
   if (error) body = <ErrorState error={error} retry={onRetry} />;
@@ -146,7 +148,7 @@ export function ChartCard({
               onClick={() => setShowTable((s) => !s)}
               aria-pressed={showTable}
               title={
-                showTable ? "Als Diagramm anzeigen" : "Als Tabelle anzeigen"
+                showTable ? t("chartCard.showChart") : t("chartCard.showTable")
               }
               className="text-muted-foreground hover:text-foreground hover:bg-accent inline-flex size-8 items-center justify-center rounded-md"
             >
@@ -156,7 +158,9 @@ export function ChartCard({
                 <Table2 className="size-4" aria-hidden />
               )}
               <span className="sr-only">
-                {showTable ? "Als Diagramm anzeigen" : "Als Tabelle anzeigen"}
+                {showTable
+                  ? t("chartCard.showChart")
+                  : t("chartCard.showTable")}
               </span>
             </button>
           )}
@@ -264,8 +268,12 @@ export function Legend({
 }: {
   items: { color: string; label: string }[];
 }) {
+  const { t } = useTranslation("charts");
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Legende">
+    <ul
+      className="flex flex-wrap gap-x-4 gap-y-1 text-xs"
+      aria-label={t("legend")}
+    >
       {items.map((i) => (
         <li
           key={i.label}

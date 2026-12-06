@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/api/endpoints";
@@ -41,6 +42,7 @@ export function PlaylistDialog({
   suggestedName,
   onClose,
 }: Props) {
+  const { t } = useTranslation("components");
   const queryClient = useQueryClient();
   const [context, setContext] = useState(initialContext);
   const [tab, setTab] = useState<"create" | "existing">("create");
@@ -68,23 +70,20 @@ export function PlaylistDialog({
     try {
       if (tab === "create") {
         await api.addToPlaylist(undefined, name.trim(), context);
-        toast.success(`Playlist „${name.trim()}“ erstellt`);
+        toast.success(t("playlistDialog.created", { name: name.trim() }));
       } else {
         await api.addToPlaylist(playlistId, undefined, context);
         const target = playlists.data?.find((p) => p.id === playlistId);
         toast.success(
           target
-            ? `Zu „${target.name}“ hinzugefügt`
-            : "Zur Playlist hinzugefügt",
+            ? t("playlistDialog.addedTo", { name: target.name })
+            : t("playlistDialog.addedToPlaylist"),
         );
       }
       void queryClient.invalidateQueries({ queryKey: ["playlists"] });
       onClose();
     } catch (err) {
-      const msg = spotifyErrorMessage(
-        err,
-        "Die Playlist konnte nicht gespeichert werden.",
-      );
+      const msg = spotifyErrorMessage(err, t("playlistDialog.saveFailed"));
       toast.error(msg.text);
       setSaving(false);
     }
@@ -94,11 +93,11 @@ export function PlaylistDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Zur Playlist hinzufügen</DialogTitle>
+          <DialogTitle>{t("playlistDialog.title")}</DialogTitle>
           <DialogDescription>
             {songCount !== null
-              ? `${songCount} ${songCount === 1 ? "Song" : "Songs"} in eine neue oder eine bestehende Spotify-Playlist übernehmen.`
-              : "Lege eine neue Spotify-Playlist an oder ergänze eine bestehende."}
+              ? t("playlistDialog.descriptionSongs", { count: songCount })
+              : t("playlistDialog.description")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -113,24 +112,28 @@ export function PlaylistDialog({
             onValueChange={(v) => setTab(v as "create" | "existing")}
           >
             <TabsList className="w-full">
-              <TabsTrigger value="create">Neue Playlist</TabsTrigger>
-              <TabsTrigger value="existing">Bestehende Playlist</TabsTrigger>
+              <TabsTrigger value="create">
+                {t("playlistDialog.newTab")}
+              </TabsTrigger>
+              <TabsTrigger value="existing">
+                {t("playlistDialog.existingTab")}
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="create" className="grid gap-2 pt-3">
-              <Label htmlFor={nameId}>Name</Label>
+              <Label htmlFor={nameId}>{t("playlistDialog.name")}</Label>
               <Input
                 id={nameId}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Name der Playlist"
+                placeholder={t("playlistDialog.namePlaceholder")}
                 autoFocus
                 maxLength={100}
               />
             </TabsContent>
             <TabsContent value="existing" className="grid gap-2 pt-3">
-              <Label>Playlist</Label>
+              <Label>{t("playlistDialog.playlist")}</Label>
               {playlists.isLoading && (
-                <Spinner label="Playlists werden geladen …" />
+                <Spinner label={t("playlistDialog.loading")} />
               )}
               {playlists.isError && (
                 <ErrorState
@@ -140,13 +143,17 @@ export function PlaylistDialog({
               )}
               {playlists.data && playlists.data.length === 0 && (
                 <p className="text-muted-foreground text-sm">
-                  Du hast noch keine eigenen Playlists auf Spotify.
+                  {t("playlistDialog.noPlaylists")}
                 </p>
               )}
               {playlists.data && playlists.data.length > 0 && (
                 <Select value={playlistId} onValueChange={setPlaylistId}>
-                  <SelectTrigger aria-label="Playlist auswählen">
-                    <SelectValue placeholder="Playlist auswählen" />
+                  <SelectTrigger
+                    aria-label={t("playlistDialog.choosePlaylist")}
+                  >
+                    <SelectValue
+                      placeholder={t("playlistDialog.choosePlaylist")}
+                    />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-72">
                     {playlists.data.map((p) => (
@@ -172,13 +179,15 @@ export function PlaylistDialog({
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Abbrechen
+              {t("common:actions.cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               {saving && (
                 <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
               )}
-              {tab === "create" ? "Playlist erstellen" : "Hinzufügen"}
+              {tab === "create"
+                ? t("playlistDialog.create")
+                : t("common:actions.add")}
             </Button>
           </DialogFooter>
         </form>
@@ -194,15 +203,18 @@ function CountChooser({
   value: number;
   onChange: (n: number) => void;
 }) {
+  const { t } = useTranslation("components");
   const [custom, setCustom] = useState(!COUNT_CHOICES.includes(value));
   const inputId = useId();
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium">Anzahl Songs</legend>
+      <legend className="mb-2 text-sm font-medium">
+        {t("playlistDialog.count.label")}
+      </legend>
       <div
         className="flex flex-wrap gap-1.5"
         role="radiogroup"
-        aria-label="Anzahl Songs"
+        aria-label={t("playlistDialog.count.label")}
       >
         {COUNT_CHOICES.map((n) => {
           const active = !custom && value === n;
@@ -239,13 +251,13 @@ function CountChooser({
               : "hover:bg-accent")
           }
         >
-          Eigene
+          {t("playlistDialog.count.custom")}
         </button>
       </div>
       {custom && (
         <div className="flex items-center gap-2">
           <Label htmlFor={inputId} className="sr-only">
-            Eigene Anzahl
+            {t("playlistDialog.count.customLabel")}
           </Label>
           <Input
             id={inputId}
@@ -265,7 +277,9 @@ function CountChooser({
             className="w-32"
             autoFocus
           />
-          <span className="text-muted-foreground text-sm">Songs</span>
+          <span className="text-muted-foreground text-sm">
+            {t("playlistDialog.count.songs")}
+          </span>
         </div>
       )}
     </fieldset>

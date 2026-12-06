@@ -1,0 +1,38 @@
+{
+  "title": "Forgotten favorites",
+  "subtitle": "Songs you used to play a lot but haven't heard in a long time.",
+  "playlistName": "Forgotten favorites ({{days}} days)",
+  "days": {
+    "title": "Not played for",
+    "label": "Not played for (days)",
+    "unit": "days"
+  },
+  "minPlays": {
+    "title": "Played at least before that",
+    "label": "Minimum plays",
+    "unit": "plays"
+  },
+  "list": {
+    "title": "Songs",
+    "description": "Sorted by plays. Click selects a song, Ctrl/Cmd+click adds more, Shift+click selects a range."
+  },
+  "saveAsPlaylist": "Save as playlist",
+  "selected_one": "{{count}} selected",
+  "selected_other": "{{count}} selected",
+  "songs_one": "{{count}} song",
+  "songs_other": "{{count}} songs",
+  "empty": {
+    "title": "No forgotten favorites",
+    "text": "No song with at least {{minPlays}} plays has gone unplayed for more than {{days}} days. Choose fewer days or fewer plays."
+  },
+  "columns": {
+    "cover": "Cover",
+    "title": "Title",
+    "album": "Album",
+    "plays": "Plays",
+    "firstPlayed": "First played",
+    "lastPlayed": "Last played",
+    "options": "Options"
+  },
+  "lastPlayedShort": "– last played {{time}}"
+}

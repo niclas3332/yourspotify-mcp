@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
+import i18n from "@/i18n";
 
 /** Toast text for Spotify errors of play/playlist calls. */
 export function spotifyErrorMessage(
@@ -13,22 +14,22 @@ export function spotifyErrorMessage(
     case "NO_ACTIVE_DEVICE":
       return {
         level: "info",
-        text: "Kein aktives Spotify-Gerät gefunden. Starte Spotify auf einem Gerät und versuche es erneut.",
+        text: i18n.t("common:spotifyErrors.noActiveDevice"),
       };
     case "PREMIUM_REQUIRED":
       return {
         level: "error",
-        text: "Zum Abspielen aus dieser App brauchst du Spotify Premium.",
+        text: i18n.t("common:spotifyErrors.premiumRequired"),
       };
     case "NOT_PLAYABLE":
       return {
         level: "error",
-        text: "Der Song ist im Land deines Spotify-Accounts nicht verfügbar.",
+        text: i18n.t("common:spotifyErrors.notPlayable"),
       };
     case "SPOTIFY_RELOGIN":
       return {
         level: "error",
-        text: "Die Verbindung zu Spotify ist abgelaufen. Melde dich unter Einstellungen → Konto neu bei Spotify an.",
+        text: i18n.t("common:spotifyErrors.relogin"),
       };
     default:
       return { level: "error", text: fallback };
@@ -46,13 +47,12 @@ export function usePlay() {
       try {
         await api.play(trackId, type);
         toast.success(
-          trackName ? `„${trackName}“ wird abgespielt` : "Wird abgespielt",
+          trackName
+            ? i18n.t("common:play.playingTrack", { name: trackName })
+            : i18n.t("common:play.playing"),
         );
       } catch (err) {
-        const msg = spotifyErrorMessage(
-          err,
-          "Der Song konnte nicht abgespielt werden.",
-        );
+        const msg = spotifyErrorMessage(err, i18n.t("common:play.failed"));
         if (msg.level === "info") toast.info(msg.text);
         else toast.error(msg.text);
       }

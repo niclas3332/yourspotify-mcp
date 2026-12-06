@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { setPublicToken } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -7,6 +8,7 @@ import { Spinner } from "@/components/States";
 
 /** POST /api/logout (204), then /login. */
 export default function Logout() {
+  const { t } = useTranslation("layout");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -33,7 +35,7 @@ export default function Logout() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center">
-      <Spinner label="Du wirst abgemeldet …" />
+      <Spinner label={t("logout.loading")} />
     </main>
   );
 }

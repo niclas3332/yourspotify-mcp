@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import { StatTile } from "@/components/StatTile";
 import { ErrorState } from "@/components/States";
@@ -7,13 +8,12 @@ import { formatDuration, formatMinutes, formatNumber } from "@/lib/format";
 import { getLastPeriod, type Interval } from "@/lib/intervals";
 import { getPercentMore } from "@/lib/stats";
 
-const DELTA_HINT = "als im gleich langen Zeitraum davor";
-
 /** Same query for the interval and the same-length period before it. */
 function useCompare<T>(
   key: string,
   fetch: (start: Date, end: Date) => Promise<T>,
 ) {
+  const { t } = useTranslation("home");
   const now = useIntervalQuery([key, "all"], (i: Interval) =>
     fetch(i.start, i.end),
   );
@@ -31,23 +31,32 @@ function useCompare<T>(
       now.refetch();
       prev.refetch();
     },
-    hint: `${DELTA_HINT} (${intervalToDisplay(p.start, p.end)})`,
+    hint: t("statTiles.period", { range: intervalToDisplay(p.start, p.end) }),
   };
 }
 
 export function SongsListenedTile() {
+  const { t } = useTranslation("home");
   const q = useCompare("songs-per", (s, e) => api.songsPer(s, e, "all"));
   if (q.error)
-    return <TileError label="Songs gehört" error={q.error} retry={q.retry} />;
+    return (
+      <TileError
+        label={t("statTiles.songsListened")}
+        error={q.error}
+        retry={q.retry}
+      />
+    );
   const count = q.now?.[0]?.count ?? 0;
   const differents = q.now?.[0]?.differents ?? 0;
   const old = q.prev?.[0]?.count ?? 0;
   return (
     <StatTile
-      label="Songs gehört"
+      label={t("statTiles.songsListened")}
       loading={q.loading}
       value={formatNumber(count)}
-      secondary={`${formatNumber(differents)} verschiedene`}
+      secondary={t("statTiles.differentCount", {
+        value: formatNumber(differents),
+      })}
       delta={getPercentMore(old, count)}
       deltaHint={q.hint}
     />
@@ -55,17 +64,24 @@ export function SongsListenedTile() {
 }
 
 export function TimeListenedTile() {
+  const { t } = useTranslation("home");
   const q = useCompare("time-per", (s, e) => api.timePer(s, e, "all"));
   if (q.error)
-    return <TileError label="Zeit gehört" error={q.error} retry={q.retry} />;
+    return (
+      <TileError
+        label={t("statTiles.timeListened")}
+        error={q.error}
+        retry={q.retry}
+      />
+    );
   const ms = q.now?.[0]?.count ?? 0;
   const old = q.prev?.[0]?.count ?? 0;
   return (
     <StatTile
-      label="Zeit gehört"
+      label={t("statTiles.timeListened")}
       loading={q.loading}
       value={formatMinutes(ms)}
-      unit="Min."
+      unit={t("statTiles.minutesUnit")}
       secondary={ms >= 3_600_000 ? `(${formatDuration(ms)})` : undefined}
       delta={getPercentMore(old, ms)}
       deltaHint={q.hint}
@@ -74,19 +90,26 @@ export function TimeListenedTile() {
 }
 
 export function ArtistsListenedTile() {
+  const { t } = useTranslation("home");
   const q = useCompare("different-artists-per", (s, e) =>
     api.differentArtistsPer(s, e, "all"),
   );
   if (q.error)
-    return <TileError label="Artists gehört" error={q.error} retry={q.retry} />;
+    return (
+      <TileError
+        label={t("statTiles.artistsListened")}
+        error={q.error}
+        retry={q.retry}
+      />
+    );
   const count = q.now?.[0]?.differents ?? 0;
   const old = q.prev?.[0]?.differents ?? 0;
   return (
     <StatTile
-      label="Artists gehört"
+      label={t("statTiles.artistsListened")}
       loading={q.loading}
       value={formatNumber(count)}
-      secondary="verschiedene"
+      secondary={t("statTiles.different")}
       delta={getPercentMore(old, count)}
       deltaHint={q.hint}
     />

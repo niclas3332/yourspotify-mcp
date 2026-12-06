@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Timer } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import type { Session } from "@/api/types";
 import { PlayCover } from "@/components/Cover";
@@ -43,6 +44,7 @@ function toView(s: Session): SessionView | null {
 }
 
 export default function Sessions() {
+  const { t } = useTranslation("stats");
   const q = useIntervalQuery(["sessions"], (i) => api.sessions(i.start, i.end));
   const sessions = (q.data ?? [])
     .map(toView)
@@ -68,24 +70,20 @@ export default function Sessions() {
   return (
     <>
       <PageHeader
-        title="Längste Sessions"
-        subtitle="Deine fünf längsten Hör-Sessions. Eine Session endet, wenn zwischen zwei Songs mehr als 10 Minuten Pause liegen."
+        title={t("sessions.title")}
+        subtitle={t("sessions.subtitle")}
       />
-      <Panel title="Top 5 Sessions">
+      <Panel title={t("sessions.panelTitle")}>
         {q.isLoading ? (
-          <Spinner
-            className="py-8"
-            label="Längste Sessions werden berechnet … das kann etwas dauern."
-          />
+          <Spinner className="py-8" label={t("sessions.loading")} />
         ) : q.error ? (
           <ErrorState error={q.error} retry={q.refetch} />
         ) : sessions.length === 0 ? (
           <EmptyState
             icon={<Timer className="size-6" />}
-            title="Keine Sessions in diesem Zeitraum"
+            title={t("sessions.emptyTitle")}
           >
-            Für diesen Zeitraum gibt es keine Hör-Sessions. Wähle oben einen
-            längeren Zeitraum.
+            {t("sessions.empty")}
           </EmptyState>
         ) : (
           <Accordion
@@ -108,8 +106,8 @@ export default function Sessions() {
                           {formatSpan(s.start, s.end)}
                         </span>
                         <span className="text-muted-foreground block text-sm">
-                          {DateFormatter.listenedAt(s.start)}, {s.plays.length}{" "}
-                          {s.plays.length === 1 ? "Song" : "Songs"}
+                          {DateFormatter.listenedAt(s.start)},{" "}
+                          {t("sessions.songCount", { count: s.plays.length })}
                         </span>
                       </span>
                       <span
@@ -152,7 +150,7 @@ export default function Sessions() {
                                 </span>
                               ) : (
                                 <span className="text-muted-foreground block text-sm">
-                                  Unbekannter Song
+                                  {t("sessions.unknownSong")}
                                 </span>
                               )}
                               <span className="text-muted-foreground block truncate text-sm">

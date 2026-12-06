@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { ChevronDown, History, Trophy } from "lucide-react";
 import { ApiError } from "@/api/client";
@@ -28,15 +29,15 @@ import { useApp } from "@/context/app-context";
 import { DateFormatter } from "@/lib/date";
 import { imageFromUrl } from "@/lib/format";
 import {
-  KIND_OPTIONS,
-  RANGE_OPTIONS,
   changeSummary,
+  kindOptions,
   parseKind,
   parseRange,
   parseSnapshot,
   rankChange,
   rankChangeLabel,
   rankChangeText,
+  rangeOptions,
   type RankChange,
 } from "@/lib/spotify-top";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ import { Segmented } from "@/pages/settings/parts";
 const day = (iso: string) => DateFormatter.dayMonthYear(new Date(iso));
 
 export default function SpotifyTop() {
+  const { t } = useTranslation("spotifyTop");
   const { guest } = useApp();
   const [params, setParams] = useSearchParams();
   const kind = parseKind(params.get("kind"));
@@ -85,23 +87,23 @@ export default function SpotifyTop() {
   return (
     <>
       <PageHeader
-        title="Spotify-Top-Listen"
-        subtitle="Die Top-Listen, die Spotify für dich berechnet, und wie sie sich mit der Zeit ändern."
+        title={t("title")}
+        subtitle={t("subtitle")}
         showInterval={false}
       />
 
       <div className="grid gap-6">
         <div className="flex flex-wrap items-center gap-3">
           <Segmented
-            label="Art der Liste"
+            label={t("kind.label")}
             value={kind}
-            options={KIND_OPTIONS}
+            options={kindOptions()}
             onChange={(v) => update({ kind: v })}
           />
           <Segmented
-            label="Zeitraum bei Spotify"
+            label={t("range.label")}
             value={range}
-            options={RANGE_OPTIONS}
+            options={rangeOptions()}
             onChange={(v) => update({ range: v })}
           />
         </div>
@@ -110,14 +112,14 @@ export default function SpotifyTop() {
           data.missingScopes.length > 0 &&
           (guest ? (
             <p className="bg-muted text-muted-foreground rounded-lg px-4 py-2.5 text-sm">
-              Dem Spotify-Zugang fehlt das Recht „
-              {data.missingScopes.join(", ")}“. Neue Listen werden erst
-              gespeichert, wenn der Besitzer Spotify neu verbindet.
+              {t("missingScopeGuest", {
+                scopes: data.missingScopes.join(", "),
+              })}
             </p>
           ) : (
             <SpotifyReconnect
               missingScopes={data.missingScopes}
-              text="Deinem Spotify-Zugang fehlt das Recht, deine Top-Listen zu lesen."
+              text={t("missingScope")}
             />
           ))}
 
@@ -126,17 +128,17 @@ export default function SpotifyTop() {
         {notFound && (
           <Panel>
             <EmptyState
-              title="Diesen Schnappschuss gibt es nicht"
+              title={t("notFound.title")}
               action={
                 <Button
                   variant="outline"
                   onClick={() => update({ snapshot: null })}
                 >
-                  Neuesten anzeigen
+                  {t("notFound.showNewest")}
                 </Button>
               }
             >
-              Vielleicht gehört er zu einer anderen Liste.
+              {t("notFound.text")}
             </EmptyState>
           </Panel>
         )}
@@ -148,10 +150,9 @@ export default function SpotifyTop() {
           <Panel>
             <EmptyState
               icon={<History className="size-6" />}
-              title="Noch keine Liste gespeichert"
+              title={t("noList.title")}
             >
-              Spotify zeigt nur die aktuelle Top-Liste. Der Server speichert sie
-              ab jetzt einmal am Tag, so entsteht hier ein Verlauf.
+              {t("noList.text")}
             </EmptyState>
           </Panel>
         )}
@@ -174,8 +175,8 @@ export default function SpotifyTop() {
             <Panel
               title={
                 kind === "tracks"
-                  ? "Top-Songs bei Spotify"
-                  : "Top-Künstler bei Spotify"
+                  ? t("listTitle.tracks")
+                  : t("listTitle.artists")
               }
               description={
                 <Summary entries={data.entries} hasPrevious={hasPrevious} />
@@ -183,7 +184,7 @@ export default function SpotifyTop() {
               bodyClassName="px-2 sm:px-3"
             >
               {data.entries.length === 0 ? (
-                <EmptyState title="Die Liste ist leer" />
+                <EmptyState title={t("emptyList")} />
               ) : (
                 <EntryList
                   entries={data.entries}
@@ -212,12 +213,13 @@ function SnapshotPicker({
   current: SpotifyTopSnapshot;
   onPick: (id: number) => void;
 }) {
+  const { t } = useTranslation("spotifyTop");
   const newest = snapshots[0]?.id === current.id;
   return (
     <div className="bg-card grid gap-2 rounded-xl border px-5 py-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-medium" id="snapshot-label">
-          Schnappschuss
+          {t("snapshot.label")}
         </span>
         <Select
           value={String(current.id)}
@@ -230,21 +232,20 @@ function SnapshotPicker({
             {snapshots.map((s, i) => (
               <SelectItem key={s.id} value={String(s.id)}>
                 {day(s.takenAt)}
-                {i === 0 ? " (neuester)" : ""}
+                {i === 0 ? ` ${t("snapshot.newest")}` : ""}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <span className="text-muted-foreground text-sm">
-          {newest ? "unverändert bis" : "gültig bis"}{" "}
+          {newest ? t("snapshot.unchangedUntil") : t("snapshot.validUntil")}{" "}
           {DateFormatter.dateTime(new Date(current.lastCheckedAt))}
         </span>
       </div>
       <p className="text-muted-foreground text-xs">
-        Der Server prüft die Liste einmal am Tag. Ein neuer Schnappschuss
-        entsteht nur, wenn sich Spotifys Liste geändert hat.
+        {t("snapshot.hint")}
         {snapshots.length > 1 &&
-          ` ${snapshots.length} Schnappschüsse gespeichert.`}
+          ` ${t("snapshot.saved", { count: snapshots.length })}`}
       </p>
     </div>
   );
@@ -257,15 +258,10 @@ function Summary({
   entries: SpotifyTopEntry[];
   hasPrevious: boolean;
 }) {
-  if (!hasPrevious)
-    return <>Erster gespeicherter Stand, noch kein Vergleich.</>;
+  const { t } = useTranslation("spotifyTop");
+  if (!hasPrevious) return <>{t("summary.first")}</>;
   const s = changeSummary(entries, true);
-  return (
-    <>
-      Ggü. dem Schnappschuss davor: {s.up} gestiegen, {s.down} gefallen, {s.new}{" "}
-      neu, {s.same} unverändert
-    </>
-  );
+  return <>{t("summary.changes", s)}</>;
 }
 
 function ChangeBadge({ change }: { change: RankChange }) {
@@ -325,6 +321,7 @@ function EntryList({
   kind: SpotifyTopKind;
   hasPrevious: boolean;
 }) {
+  const { t } = useTranslation("spotifyTop");
   return (
     <ol className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
       {entries.map((e) => (
@@ -351,15 +348,17 @@ function EntryList({
           <div className="text-muted-foreground hidden shrink-0 text-right text-xs sm:block">
             <span className="inline-flex items-center gap-1">
               <Trophy className="size-3" aria-hidden />
-              bester Platz {e.bestRank}
+              {t("entry.bestRank", { rank: e.bestRank })}
             </span>
-            <span className="block">dabei seit {day(e.firstSeenAt)}</span>
+            <span className="block">
+              {t("entry.since", { date: day(e.firstSeenAt) })}
+            </span>
           </div>
           <span
             className="text-muted-foreground tabular shrink-0 text-xs sm:hidden"
-            title={`dabei seit ${day(e.firstSeenAt)}`}
+            title={t("entry.since", { date: day(e.firstSeenAt) })}
           >
-            best. {e.bestRank}
+            {t("entry.bestRankShort", { rank: e.bestRank })}
           </span>
         </li>
       ))}
@@ -374,6 +373,7 @@ function Dropped({
   entries: SpotifyTopEntry[];
   kind: SpotifyTopKind;
 }) {
+  const { t } = useTranslation("spotifyTop");
   const [open, setOpen] = useState(false);
   return (
     <section
@@ -389,11 +389,10 @@ function Dropped({
       >
         <span>
           <span id="dropped-title" className="block text-[15px] font-semibold">
-            Rausgefallen ({entries.length})
+            {t("dropped.title", { n: entries.length })}
           </span>
           <span className="text-muted-foreground block text-sm">
-            Im Schnappschuss davor in der Liste, jetzt nicht mehr. Platz = alter
-            Platz.
+            {t("dropped.description")}
           </span>
         </span>
         <ChevronDown
@@ -426,7 +425,8 @@ function Dropped({
               />
               <EntryName entry={e} kind={kind} />
               <span className="text-muted-foreground hidden shrink-0 text-right text-xs sm:block">
-                bester Platz {e.bestRank} · dabei seit {day(e.firstSeenAt)}
+                {t("entry.bestRank", { rank: e.bestRank })} ·{" "}
+                {t("entry.since", { date: day(e.firstSeenAt) })}
               </span>
             </li>
           ))}

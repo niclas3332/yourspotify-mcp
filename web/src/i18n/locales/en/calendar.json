@@ -1,0 +1,69 @@
+{
+  "title": "Listening calendar",
+  "subtitle": "The days you listened to music – and how much.",
+  "prevYear": "Previous year",
+  "nextYear": "Next year",
+  "selectYear": "Select year",
+  "closeDay": "Close day",
+  "stats": {
+    "label": "Key figures",
+    "plays": "Plays {{year}}",
+    "activeDays": "Active days",
+    "ofDays": "of {{n}} days",
+    "topDay": "Top day",
+    "topDayPlays_one": "{{n}} play",
+    "topDayPlays_other": "{{n}} plays",
+    "longestStreak": "Longest streak {{year}}",
+    "longestStreakEver": "Longest streak ever",
+    "currentStreak": "Current streak"
+  },
+  "panel": {
+    "title": "Plays per day {{year}}",
+    "description": "One square per day, weeks as columns (Monday on top). Click or press Enter to see the history of that day.",
+    "timezone": "Days in the time zone {{timezone}}."
+  },
+  "day": {
+    "title": "History on {{date}}",
+    "description": "All songs of this day (00:00–23:59, {{timezone}}).",
+    "yourTimezone": "your time zone"
+  },
+  "heatmap": {
+    "label": "Plays per day",
+    "cell_one": "{{date}}: {{n}} play, {{minutes}}",
+    "cell_other": "{{date}}: {{n}} plays, {{minutes}}",
+    "cellEmpty": "{{date}}: no plays",
+    "future": "{{label}} (future)",
+    "plays_one": "Play",
+    "plays_other": "Plays",
+    "listened": "listened"
+  },
+  "legend": {
+    "label": "Legend: lighter squares mean fewer plays, darker ones more",
+    "less": "Less",
+    "more": "More"
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "days_one": "{{n}} day",
+  "days_other": "{{n}} days",
+  "minutes": "{{n}} min",
+  "streak": {
+    "none": "No streak",
+    "startHint": "Listen to something today to start a new streak.",
+    "activeToday": "Since {{date}}, today already counted.",
+    "notYetToday": "Nothing played today yet – listen to something to keep the streak going."
+  }
+}

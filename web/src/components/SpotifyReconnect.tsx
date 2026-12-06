@@ -1,4 +1,5 @@
 import { PlugZap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export function SpotifyReconnect({
   text?: string;
   className?: string;
 }) {
+  const { t } = useTranslation("components");
   const location = useLocation();
   const code = error instanceof ApiError ? error.code : "";
   const scopes =
@@ -27,8 +29,8 @@ export function SpotifyReconnect({
   const detail =
     text ??
     (code === "SPOTIFY_RELOGIN"
-      ? "Die Verbindung zu deinem Spotify-Konto ist abgelaufen oder fehlt."
-      : "Deinem Spotify-Zugang fehlen Rechte für Playlists und Lieblingssongs.");
+      ? t("spotifyReconnect.detailRelogin")
+      : t("spotifyReconnect.detailMissingScopes"));
   const scopeText =
     scopes?.join(", ") ??
     (code === "MISSING_SCOPES" && error instanceof ApiError
@@ -45,14 +47,13 @@ export function SpotifyReconnect({
     >
       <PlugZap className="text-signal mt-0.5 size-5 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold">Spotify neu verbinden</p>
+        <p className="font-semibold">{t("spotifyReconnect.title")}</p>
         <p className="text-muted-foreground mt-0.5 max-w-prose">
-          {detail} Verbinde dein Konto einmal neu, danach kommst du hierher
-          zurück.
+          {t("spotifyReconnect.returnHint", { detail })}
         </p>
         {scopeText && (
           <p className="text-muted-foreground mt-1 text-xs break-words">
-            Fehlende Rechte: {scopeText}
+            {t("spotifyReconnect.missingScopes", { scopes: scopeText })}
           </p>
         )}
         <Button
@@ -64,7 +65,7 @@ export function SpotifyReconnect({
             )
           }
         >
-          Spotify neu verbinden
+          {t("spotifyReconnect.title")}
         </Button>
       </div>
     </div>

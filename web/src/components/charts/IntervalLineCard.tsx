@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { DateId } from "@/api/types";
 import { EmptyState } from "@/components/States";
 import { useIntervalQuery } from "@/hooks/use-interval-query";
@@ -37,6 +38,7 @@ export function IntervalLineCard<R extends { _id: DateId | null }>({
   domain,
   className,
 }: Props<R>) {
+  const { t } = useTranslation("charts");
   const q = useIntervalQuery([queryKey, "per"], (i) => fetch(i));
   const rows = q.data ?? [];
   // Grouped by "all" (no date key) cannot be plotted over time.
@@ -61,15 +63,13 @@ export function IntervalLineCard<R extends { _id: DateId | null }>({
       stale={q.stale}
       empty={
         !q.isLoading && !q.error && (data.length === 0 || !hasValue) ? (
-          <EmptyState title="Keine Daten in diesem Zeitraum">
-            {ungrouped
-              ? "Für diesen Zeitraum gibt es keinen Verlauf."
-              : "Wähle einen anderen Zeitraum oder höre ein paar Songs."}
+          <EmptyState title={t("noData")}>
+            {ungrouped ? t("noHistory") : t("intervalLine.empty")}
           </EmptyState>
         ) : undefined
       }
       table={{
-        columns: ["Zeitraum", valueLabel],
+        columns: [t("columns.period"), valueLabel],
         rows: data.map((d) => [
           formatBucketLong(d.date, d.precision),
           valueFormat(d.y),

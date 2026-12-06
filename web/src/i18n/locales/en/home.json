@@ -1,0 +1,83 @@
+{
+  "allStats": {
+    "albumYear": {
+      "description": "How old the music you listen to is",
+      "title": "Avg. album release year",
+      "valueLabel": "released on average"
+    },
+    "artistsPerSong": {
+      "description": "How many artists take part in a song on average",
+      "title": "Avg. artists per song",
+      "valueLabel": "artists per song"
+    },
+    "differentArtists": {
+      "description": "Number of different artists per time period",
+      "title": "Different artists",
+      "valueLabel": "Artists"
+    },
+    "songs": {
+      "description": "Number of songs per time period",
+      "title": "Songs listened",
+      "valueLabel": "Songs"
+    },
+    "subtitle": "Everything about your listening in the selected period",
+    "time": {
+      "description": "Minutes per time period",
+      "title": "Time listened",
+      "valueLabel": "Minutes"
+    },
+    "title": "All stats"
+  },
+  "bestCards": {
+    "bestArtist": "Top artist",
+    "bestSong": "Top song",
+    "coverOf": "Cover of {{name}}",
+    "differentSongs": "different songs",
+    "empty": "You haven't listened to anything in this period yet.",
+    "minutes": "Minutes",
+    "timesPlayed": "Times played"
+  },
+  "latestWrapped": {
+    "fallback": "View and share",
+    "label": "Your Wrapped"
+  },
+  "listeningByHour": {
+    "columns": {
+      "minutes": "Minutes",
+      "share": "Share",
+      "songs": "Songs",
+      "time": "Time"
+    },
+    "descriptionDuration": "Share of listening time per hour",
+    "descriptionSongs": "Share of songs per hour",
+    "emptyText": "Here you can see what time of day you listen to music.",
+    "emptyTitle": "No data in this period",
+    "footer": "{{amount}} of {{total}}",
+    "hourRange": "{{from}} to {{to}}",
+    "minutesAmount": "{{value}} min",
+    "ofYourListening": "of your listening",
+    "songsAmount": "{{value}} songs",
+    "title": "Time of day"
+  },
+  "page": {
+    "greeting": "Hi, {{name}}",
+    "guestTitle": "Stats of {{name}}",
+    "subtitle": "How you listened in the selected period",
+    "subtitleGuest": "What was listened to in the selected period",
+    "timeline": {
+      "description": "Minutes listened per time period",
+      "title": "Over time",
+      "valueLabel": "Minutes"
+    },
+    "title": "Home"
+  },
+  "statTiles": {
+    "artistsListened": "Artists listened",
+    "different": "different",
+    "differentCount": "{{value}} different",
+    "minutesUnit": "min",
+    "period": "the same-length period before ({{range}})",
+    "songsListened": "Songs listened",
+    "timeListened": "Time listened"
+  }
+}

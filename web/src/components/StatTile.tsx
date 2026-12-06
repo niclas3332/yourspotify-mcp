@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ interface Props {
   secondary?: ReactNode;
   /** Percent change vs. previous period (getPercentMore). */
   delta?: number;
+  /** The compared period, e.g. "im gleich langen Zeitraum davor (…)". */
   deltaHint?: string;
   loading?: boolean;
   className?: string;
@@ -60,8 +62,15 @@ export function StatTile({
 }
 
 export function Delta({ value, hint }: { value: number; hint?: string }) {
+  const { t } = useTranslation("components");
   const Icon = value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus;
-  const word = value > 0 ? "mehr" : value < 0 ? "weniger" : "gleich viel";
+  const period = hint ?? t("statTile.previousPeriod");
+  const text =
+    value > 0
+      ? t("statTile.more", { period })
+      : value < 0
+        ? t("statTile.less", { period })
+        : t("statTile.same", { period });
   return (
     <p className="text-muted-foreground flex items-center gap-1 text-sm">
       <Icon
@@ -78,10 +87,10 @@ export function Delta({ value, hint }: { value: number; hint?: string }) {
       <span>
         {value !== 0 && (
           <strong className="text-foreground font-semibold">
-            {Math.abs(value)} %{" "}
+            {t("common:format.percent", { value: Math.abs(value) })}{" "}
           </strong>
         )}
-        {word} {hint ?? "als im Zeitraum davor"}
+        {text}
       </span>
     </p>
   );

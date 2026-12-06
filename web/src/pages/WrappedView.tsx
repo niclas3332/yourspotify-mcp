@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Maximize2, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ import {
 import { ConfirmDialog, CopyField } from "@/pages/settings/parts";
 
 export default function WrappedView() {
+  const { t } = useTranslation("wrapped");
   const { id = "" } = useParams();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -65,16 +67,16 @@ export default function WrappedView() {
           <Link
             to="/wrapped"
             className="text-muted-foreground hover:text-foreground rounded-md"
-            aria-label="Zurück zu allen Wrapped"
-            title="Alle Wrapped"
+            aria-label={t("view.backLabel")}
+            title={t("view.backTitle")}
           >
             <ArrowLeft className="size-6" aria-hidden />
           </Link>
         }
         subtitle={[
           period,
-          w.createdBy ? `von ${w.createdBy}` : null,
-          `aktualisiert ${relativeTime(new Date(w.updatedAt))}`,
+          w.createdBy ? t("byline.by", { name: w.createdBy }) : null,
+          t("byline.updated", { time: relativeTime(new Date(w.updatedAt)) }),
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -84,7 +86,7 @@ export default function WrappedView() {
             onClick={() => void frame.current?.requestFullscreen?.()}
           >
             <Maximize2 className="mr-2 size-4" aria-hidden />
-            Vollbild
+            {t("view.fullscreen")}
           </Button>
         }
       />
@@ -110,8 +112,11 @@ export default function WrappedView() {
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
           <SharePanel entry={w} onChange={merge} />
           <Panel
-            title="Dateien"
-            description={`${w.fileCount} ${w.fileCount === 1 ? "Datei" : "Dateien"}, ${formatBytes(w.sizeBytes)}`}
+            title={t("view.files")}
+            description={t("view.filesDescription", {
+              count: w.fileCount,
+              size: formatBytes(w.sizeBytes),
+            })}
           >
             <ul className="text-muted-foreground grid max-h-48 gap-0.5 overflow-y-auto text-sm">
               {w.files.map((f) => (
@@ -128,7 +133,7 @@ export default function WrappedView() {
             <div className="mt-4 flex flex-wrap gap-2">
               <UploadZipButton
                 id={w.id}
-                label="Durch ZIP ersetzen"
+                label={t("view.replaceZip")}
                 onDone={() => {
                   void queryClient.invalidateQueries({ queryKey: ["wrapped"] });
                 }}
@@ -139,7 +144,7 @@ export default function WrappedView() {
                 onClick={() => setConfirmDelete(true)}
               >
                 <Trash2 className="mr-2 size-4" aria-hidden />
-                Löschen
+                {t("common:actions.delete")}
               </Button>
             </div>
           </Panel>
@@ -148,15 +153,15 @@ export default function WrappedView() {
 
       <ConfirmDialog
         open={confirmDelete}
-        title="Wrapped löschen?"
-        description={`„${w.title}“ wird mit allen Dateien gelöscht. Ein geteilter Link funktioniert danach nicht mehr.`}
-        confirmLabel="Löschen"
+        title={t("view.confirmDeleteTitle")}
+        description={t("view.confirmDeleteDescription", { title: w.title })}
+        confirmLabel={t("common:actions.delete")}
         destructive
         onClose={() => setConfirmDelete(false)}
         onConfirm={async () => {
           try {
             await api.deleteWrapped(w.id);
-            toast.success("Wrapped gelöscht");
+            toast.success(t("view.deleted"));
             setDeleted(true);
             navigate("/wrapped");
             queryClient.removeQueries({ queryKey: ["wrapped", id] });
@@ -165,7 +170,7 @@ export default function WrappedView() {
               exact: true,
             });
           } catch (err) {
-            toast.error(`Löschen fehlgeschlagen: ${errorText(err)}`);
+            toast.error(t("view.deleteFailed", { error: errorText(err) }));
           }
         }}
       />
@@ -180,6 +185,7 @@ function SharePanel({
   entry: WrappedEntry;
   onChange: (entry: WrappedEntry) => void;
 }) {
+  const { t } = useTranslation("wrapped");
   const [busy, setBusy] = useState(false);
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
 
@@ -188,24 +194,19 @@ function SharePanel({
     try {
       const res = await api.setWrappedShared(entry.id, enabled);
       onChange(res);
-      toast.success(
-        enabled ? "Öffentlicher Link ist an" : "Öffentlicher Link ist aus",
-      );
+      toast.success(enabled ? t("share.linkOn") : t("share.linkOff"));
     } catch (err) {
-      toast.error(`Ändern fehlgeschlagen: ${errorText(err)}`);
+      toast.error(t("share.changeFailed", { error: errorText(err) }));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Panel
-      title="Teilen"
-      description="Mit dem Link sieht jemand nur dieses Wrapped, ohne Login. Deine übrigen Statistiken bleiben privat."
-    >
+    <Panel title={t("share.title")} description={t("share.description")}>
       <div className="grid gap-4">
         <label className="flex items-center justify-between gap-4 text-sm font-medium">
-          Öffentlicher Link
+          {t("share.publicLink")}
           <Switch
             checked={entry.shared}
             disabled={busy}
@@ -214,7 +215,7 @@ function SharePanel({
         </label>
         {entry.shared && entry.shareUrl && (
           <>
-            <CopyField value={entry.shareUrl} label="Link zum Teilen" />
+            <CopyField value={entry.shareUrl} label={t("share.linkLabel")} />
             {canShare && (
               <Button
                 variant="secondary"
@@ -226,13 +227,10 @@ function SharePanel({
                 }
               >
                 <Share2 className="mr-2 size-4" aria-hidden />
-                Teilen …
+                {t("share.shareButton")}
               </Button>
             )}
-            <p className="text-muted-foreground text-xs">
-              Schaltest du den Link aus, funktioniert er nicht mehr. Beim
-              erneuten Einschalten entsteht ein neuer Link.
-            </p>
+            <p className="text-muted-foreground text-xs">{t("share.hint")}</p>
           </>
         )}
       </div>

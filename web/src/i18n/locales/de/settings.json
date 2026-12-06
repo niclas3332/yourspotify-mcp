@@ -1,0 +1,263 @@
+{
+  "page": {
+    "title": "Einstellungen",
+    "documentTitle": "Einstellungen: {{tab}}",
+    "subtitle": "Konto, Darstellung, Statistik und Verwaltung dieses Servers.",
+    "navLabel": "Bereiche der Einstellungen",
+    "tabs": {
+      "account": "Konto",
+      "statistics": "Statistik",
+      "admin": "Admin",
+      "mcp": "MCP"
+    }
+  },
+  "copyField": {
+    "copied": "In die Zwischenablage kopiert",
+    "copyFailed": "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.",
+    "copyLabel": "{{label}} kopieren"
+  },
+  "confirmDialog": {
+    "typeToConfirm": "Zum Bestätigen <strong>{{text}}</strong> eingeben"
+  },
+  "searchSelect": {
+    "placeholder": "Suchen …",
+    "filterLabel": "{{label}} filtern",
+    "noResults": "Keine Treffer."
+  },
+  "accountTab": {
+    "accountInfo": {
+      "title": "Konto",
+      "accountId": "Konto-ID",
+      "name": "Name",
+      "registrations": "Neue Registrierungen",
+      "allowed": "Erlaubt",
+      "notAllowed": "Nicht erlaubt",
+      "renameLabel": "Konto umbenennen",
+      "renamePlaceholder": "Neuer Name (2 bis 64 Zeichen)",
+      "renameButton": "Umbenennen",
+      "nameTooShort": "Der Name braucht mindestens zwei Zeichen.",
+      "renamed": "Konto in „{{name}}“ umbenannt",
+      "renameFailed": "Umbenennen fehlgeschlagen: {{error}}"
+    },
+    "spotifyAccount": {
+      "title": "Verknüpftes Spotify-Konto",
+      "expired": "Die Verbindung zu Spotify ist abgelaufen oder wurde widerrufen. Verbinde dein Konto neu, damit weiter aufgezeichnet wird.",
+      "reconnect": "Spotify neu verbinden",
+      "spotifyId": "Spotify-ID",
+      "displayName": "Anzeigename",
+      "email": "E-Mail",
+      "product": "Produkt"
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "colorScheme": "Farbschema",
+      "colorSchemeDescription": "Hell, dunkel oder wie im Betriebssystem eingestellt.",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "languageDescription": "Sprache der Oberfläche. Standard ist die Sprache des Browsers."
+    },
+    "reconnect": {
+      "title": "Spotify neu verbinden",
+      "label": "Erneut bei Spotify anmelden",
+      "noToken": "Die Verbindung zu Spotify fehlt. Ohne sie werden keine neuen Songs aufgezeichnet.",
+      "missingScopes": "Für neue Funktionen fehlen Berechtigungen. Nach dem erneuten Anmelden sind sie freigegeben.",
+      "default": "Hilft, wenn die Aufzeichnung hängt oder Spotify die Verbindung getrennt hat.",
+      "button": "Neu verbinden",
+      "missingList": "Fehlende Berechtigungen:",
+      "scopes": {
+        "readPlaybackState": "Wiedergabestatus lesen (Skip-Tracker)",
+        "readCurrentlyPlaying": "Aktuellen Song lesen",
+        "libraryRead": "Lieblingssongs lesen",
+        "libraryModify": "Lieblingssongs ändern",
+        "modifyPlaybackState": "Wiedergabe steuern",
+        "playlistModifyPrivate": "Private Playlists ändern",
+        "playlistModifyPublic": "Öffentliche Playlists ändern",
+        "playlistReadPrivate": "Private Playlists lesen",
+        "readRecentlyPlayed": "Zuletzt gehörte Songs lesen"
+      }
+    },
+    "publicLink": {
+      "title": "Öffentlicher Link",
+      "intro": "Wer diesen Link hat, sieht deine Statistiken, kann aber nichts ändern. Erzeugst du einen neuen Link, funktioniert der alte sofort nicht mehr. Einzelne Seiten mit dem gewählten Zeitraum teilst du über „Seite teilen“ in der Seitenleiste.",
+      "fieldLabel": "Öffentlicher Link",
+      "none": "Es gibt noch keinen öffentlichen Link.",
+      "regenerate": "Neu erzeugen",
+      "generate": "Link erzeugen",
+      "delete": "Link löschen",
+      "regenerated": "Neuer Link erzeugt. Der alte Link funktioniert nicht mehr.",
+      "generated": "Öffentlicher Link erzeugt",
+      "generateFailed": "Link konnte nicht erzeugt werden: {{error}}",
+      "confirmTitle": "Öffentlichen Link löschen?",
+      "confirmDescription": "Alle, die den Link haben, verlieren den Zugriff auf deine Statistiken.",
+      "deleted": "Öffentlicher Link gelöscht",
+      "deleteFailed": "Löschen fehlgeschlagen: {{error}}"
+    }
+  },
+  "statisticsTab": {
+    "saveFailed": "Speichern fehlgeschlagen: {{error}}",
+    "blacklist": {
+      "title": "Ausgeschlossene Artists",
+      "description": "Songs dieser Artists zählen in keiner Statistik mit. Die Daten bleiben gespeichert.",
+      "exclude": "Artist ausschließen",
+      "emptyTitle": "Keine Artists ausgeschlossen",
+      "emptyText": "Schließe zum Beispiel Hörbuch-Sprecher oder Einschlaf-Playlists aus, damit sie deine Statistik nicht verzerren.",
+      "unknownArtist": "Unbekannter Artist",
+      "includeAgainLabel": "{{name}} wieder einbeziehen",
+      "alreadyExcluded": "{{name}} ist schon ausgeschlossen",
+      "artistFallback": "Artist",
+      "confirmExcludeTitle": "{{name}} ausschließen?",
+      "confirmExcludeDescription": "Songs dieses Artists erscheinen dann in keiner Statistik mehr. Du kannst das jederzeit rückgängig machen.",
+      "confirmExcludeButton": "Ausschließen",
+      "excluded": "{{name}} ausgeschlossen",
+      "excludeFailed": "Ausschließen fehlgeschlagen: {{error}}",
+      "confirmIncludeTitle": "{{name}} wieder einbeziehen?",
+      "confirmIncludeDescription": "Songs dieses Artists zählen dann wieder in allen Statistiken mit.",
+      "confirmIncludeButton": "Wieder einbeziehen",
+      "included": "{{name}} wird wieder einbezogen",
+      "changeFailed": "Ändern fehlgeschlagen: {{error}}"
+    },
+    "display": {
+      "title": "Zeit und Auswertung",
+      "serverDefault": "Server-Standard",
+      "yourBrowser": "dein Browser",
+      "likeBrowser": "Wie im Browser",
+      "timezone": "Zeitzone",
+      "timezoneDescription": "Bestimmt, zu welcher Stunde und an welchem Tag ein Song zählt. Der Server-Standard gilt, wenn du nichts wählst.",
+      "timezonePlaceholder": "Zeitzone suchen …",
+      "timezoneSaved": "Zeitzone gespeichert",
+      "dateFormat": "Datumsformat",
+      "dateFormatExample": "So sieht ein Datum aus:",
+      "dateFormatPlaceholder": "Sprache oder Code suchen …",
+      "dateFormatSaved": "Datumsformat gespeichert",
+      "metric": "Messgröße",
+      "metricDescription": "Ob Tops und Diagramme nach Anzahl der Wiedergaben oder nach Hördauer sortieren.",
+      "metricNumber": "Anzahl",
+      "metricDuration": "Dauer",
+      "metricNumberSaved": "Statistik zählt jetzt Wiedergaben",
+      "metricDurationSaved": "Statistik zählt jetzt Hördauer"
+    },
+    "skipTracker": {
+      "title": "Skip-Tracker",
+      "label": "Skips messen",
+      "description": "Der Server fragt während du hörst regelmäßig ab, was Spotify gerade spielt, und erkennt so übersprungene Songs. Dafür braucht er die Spotify-Berechtigung „user-read-playback-state“. Die Ergebnisse siehst du unter <link>Skips</link>.",
+      "enabled": "Skip-Tracker eingeschaltet",
+      "disabled": "Skip-Tracker ausgeschaltet",
+      "missingScope": "Die Berechtigung fehlt noch. Verbinde Spotify unter „Konto“ neu, sonst kann nichts gemessen werden."
+    }
+  },
+  "adminTab": {
+    "accounts": {
+      "title": "Konten",
+      "description": "Alle Konten auf diesem Server. Admins dürfen Einstellungen des Servers ändern. „Ansehen“ zeigt die Statistiken eines Kontos, ohne etwas ändern zu können.",
+      "you": "(du)",
+      "firstSong": "Erster Song am {{date}}",
+      "noSongs": "Noch keine Songs aufgezeichnet",
+      "adminLabel": "{{name}} ist Admin",
+      "admin": "Admin",
+      "viewLabel": "Account von {{name}} ansehen",
+      "view": "Ansehen",
+      "deleteLabel": "Konto {{name}} löschen",
+      "nowAdmin": "{{name}} ist jetzt Admin",
+      "noLongerAdmin": "{{name}} ist kein Admin mehr",
+      "zeroAdmins": "Es muss mindestens einen Admin geben",
+      "changeFailed": "Ändern fehlgeschlagen: {{error}}",
+      "confirmDeleteTitle": "Konto {{name}} löschen?",
+      "confirmDeleteDescription": "Das Konto und seine gesamte Hörgeschichte werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirmDeleteButton": "Endgültig löschen",
+      "deleted": "Konto {{name}} gelöscht",
+      "deleteFailed": "Löschen fehlgeschlagen: {{error}}",
+      "ownAccount": "Das ist dein eigenes Konto. Du wirst danach abgemeldet."
+    },
+    "server": {
+      "title": "Server",
+      "saveFailed": "Speichern fehlgeschlagen: {{error}}",
+      "registrations": "Registrierungen erlauben",
+      "registrationsDescription": "Neue Personen können sich mit ihrem Spotify-Konto anmelden und ein Konto anlegen.",
+      "registrationsOn": "Registrierungen sind erlaubt",
+      "registrationsOff": "Registrierungen sind gesperrt",
+      "affinity": "Affinität erlauben",
+      "affinityDescription": "Alle Konten können die Seite „Affinität“ öffnen und ihren Musikgeschmack mit anderen Konten vergleichen.",
+      "affinityOn": "Affinität ist erlaubt",
+      "affinityOff": "Affinität ist ausgeschaltet"
+    }
+  },
+  "mcpTab": {
+    "setup": {
+      "title": "MCP-Server",
+      "intro": "MCP (Model Context Protocol) ist ein offener Standard, über den KI-Assistenten wie Claude oder ChatGPT externe Werkzeuge nutzen. Verbindest du einen Assistenten mit dieser Adresse, kann er deine Hörstatistik abfragen und Spotify steuern, zum Beispiel „Was habe ich diesen Monat am meisten gehört?“ beantworten.",
+      "address": "Adresse des Servers",
+      "addressLabel": "MCP-Adresse",
+      "claudeTitle": "In Claude hinzufügen",
+      "claudeStep1": "claude.ai öffnen und zu Einstellungen, dann Konnektoren gehen.",
+      "claudeStep2": "„Benutzerdefinierten Konnektor hinzufügen“ wählen.",
+      "claudeStep3": "Die Adresse oben einfügen und speichern.",
+      "claudeDesktop": "In der Claude-Desktop-App geht es genauso.",
+      "chatgptTitle": "In ChatGPT hinzufügen",
+      "chatgptStep1": "Einstellungen öffnen und zu „Apps & Konnektoren“ gehen.",
+      "chatgptStep2": "Unter „Erweitert“ den Entwicklermodus einschalten.",
+      "chatgptStep3": "„Konnektor erstellen“ wählen und die Adresse oben einfügen.",
+      "oauthNote": "Beim Verbinden öffnet sich ein Browserfenster. Dort meldest du dich mit deinem Spotify-Konto an und gibst den Zugriff frei (OAuth). Nur Admin-Konten können sich verbinden."
+    },
+    "connections": {
+      "title": "Verbundene Assistenten",
+      "description": "Diese Programme haben Zugriff über MCP.",
+      "emptyTitle": "Noch kein Assistent verbunden",
+      "emptyText": "Sobald du den Server in Claude oder ChatGPT hinzufügst und den Zugriff freigibst, erscheint die Verbindung hier.",
+      "unnamedClient": "Unbenannter Client",
+      "connectedSince": "Verbunden seit",
+      "lastUsed": "Zuletzt genutzt",
+      "never": "noch nie",
+      "revoke": "Zugriff entziehen",
+      "confirmTitle": "Zugriff entziehen?",
+      "confirmDescription": "{{name}} kann danach nicht mehr auf deine Daten zugreifen. Um ihn wieder zu nutzen, musst du ihn neu verbinden.",
+      "thisClient": "Dieser Client",
+      "revoked": "Zugriff entzogen",
+      "revokeFailed": "Entziehen fehlgeschlagen: {{error}}"
+    }
+  },
+  "importer": {
+    "title": "Daten importieren",
+    "description": "Ältere Hörgeschichte aus deinem Spotify-Datenexport übernehmen.",
+    "types": {
+      "privacy": {
+        "label": "Kontodaten (StreamingHistory*.json)",
+        "text": "Die normalen Kontodaten von Spotify. Spotify braucht meist einige Tage bis eine Woche, bis die Daten kommen. Lade danach alle Dateien hoch, die mit StreamingHistory beginnen."
+      },
+      "fullPrivacy": {
+        "label": "Erweiterter Streaming-Verlauf (Streaming_History_Audio*.json)",
+        "text": "Der erweiterte Streaming-Verlauf enthält deine gesamte Hörgeschichte. Spotify braucht dafür oft einige Wochen. Lade danach alle Dateien hoch, die mit Streaming_History_Audio beginnen."
+      }
+    },
+    "status": {
+      "progress": "Läuft",
+      "success": "Erfolgreich",
+      "failure": "Fehlgeschlagen",
+      "failureRemoved": "Fehlgeschlagen, bereinigt"
+    },
+    "alreadyImporting": "Für dieses Konto läuft schon ein Import. Warte, bis er fertig ist.",
+    "initFailed": "Der Import konnte nicht starten. Wahrscheinlich haben die Dateien nicht das erwartete Format.",
+    "failed": "Der Import ist fehlgeschlagen: {{error}}",
+    "started": "Import gestartet",
+    "retried": "Import wird erneut versucht",
+    "cleaned": "Import bereinigt",
+    "cleanFailed": "Bereinigen fehlgeschlagen: {{error}}",
+    "running": "Import läuft",
+    "progress": "{{current}} von {{total}}",
+    "progressLabel": "Fortschritt des Imports",
+    "refreshHint": "Der Stand wird alle 2 Sekunden aktualisiert.",
+    "exportType": "Art des Exports",
+    "requestExport": "Den Export forderst du in den <link>Datenschutzeinstellungen von Spotify</link> an.",
+    "filesSelected_one": "{{count}} Datei ausgewählt",
+    "filesSelected_other": "{{count}} Dateien ausgewählt",
+    "chooseFiles": "Dateien auswählen",
+    "filesHint": "{{prefix}}*.json, mehrere Dateien möglich",
+    "wrongPrefix_one": "Eine Datei beginnt nicht mit {{prefix}}. Der Import funktioniert dann wahrscheinlich nicht.",
+    "wrongPrefix_other": "{{count}} Dateien beginnen nicht mit {{prefix}}. Der Import funktioniert dann wahrscheinlich nicht.",
+    "namesMatch": "Die Dateinamen passen zum gewählten Export.",
+    "start": "Import starten",
+    "history": "Bisherige Importe",
+    "actionsLabel": "Aktionen für diesen Import",
+    "clean": "Bereinigen"
+  }
+}

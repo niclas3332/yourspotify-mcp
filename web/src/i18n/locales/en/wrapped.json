@@ -1,0 +1,51 @@
+{
+  "list": {
+    "title": "Wrapped",
+    "subtitle": "Looks back at your listening, built by an AI via the MCP server. You can share each one on its own.",
+    "uploadZip": "Upload ZIP",
+    "emptyTitle": "No Wrapped yet",
+    "emptyText": "Connect Claude or ChatGPT to the MCP server (Settings → MCP) and write, for example: “Build me a Spotify Wrapped for 2026 and save it.” The AI analyzes your data, builds its own page and stores it here.",
+    "emptyZip": "You can also upload a finished page as a ZIP (index.html plus scripts, images, SVGs)."
+  },
+  "byline": {
+    "by": "by {{name}}",
+    "updated": "updated {{time}}"
+  },
+  "card": {
+    "shared": "Shared"
+  },
+  "period": {
+    "from": "from {{date}}",
+    "to": "until {{date}}"
+  },
+  "view": {
+    "backLabel": "Back to all Wrapped",
+    "backTitle": "All Wrapped",
+    "fullscreen": "Full screen",
+    "files": "Files",
+    "filesDescription_one": "{{count}} file, {{size}}",
+    "filesDescription_other": "{{count}} files, {{size}}",
+    "replaceZip": "Replace with ZIP",
+    "confirmDeleteTitle": "Delete Wrapped?",
+    "confirmDeleteDescription": "“{{title}}” will be deleted with all its files. A shared link will stop working.",
+    "deleted": "Wrapped deleted",
+    "deleteFailed": "Deleting failed: {{error}}"
+  },
+  "share": {
+    "title": "Share",
+    "description": "With the link, someone sees only this Wrapped, without logging in. Your other statistics stay private.",
+    "publicLink": "Public link",
+    "linkOn": "Public link is on",
+    "linkOff": "Public link is off",
+    "changeFailed": "Change failed: {{error}}",
+    "linkLabel": "Link to share",
+    "shareButton": "Share …",
+    "hint": "If you turn the link off, it stops working. Turning it on again creates a new link."
+  },
+  "upload": {
+    "replaced": "Files replaced",
+    "uploaded": "Wrapped uploaded",
+    "failed": "Upload failed",
+    "title": "ZIP file with index.html and other files (max. 30 MB)"
+  }
+}

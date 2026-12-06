@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Eye, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -23,6 +24,7 @@ export default function AdminTab() {
 }
 
 function Accounts() {
+  const { t } = useTranslation("settings");
   const me = useUser();
   const { accounts, startViewAs } = useApp();
   const queryClient = useQueryClient();
@@ -39,13 +41,16 @@ function Accounts() {
       await api.setAdmin(a.id, status);
       toast.success(
         status
-          ? `${a.username} ist jetzt Admin`
-          : `${a.username} ist kein Admin mehr`,
+          ? t("adminTab.accounts.nowAdmin", { name: a.username })
+          : t("adminTab.accounts.noLongerAdmin", { name: a.username }),
       );
     } catch (err) {
       if (err instanceof ApiError && err.code === "CANNOT_HAVE_ZERO_ADMIN")
-        toast.error("Es muss mindestens einen Admin geben");
-      else toast.error(`Ändern fehlgeschlagen: ${errorText(err)}`);
+        toast.error(t("adminTab.accounts.zeroAdmins"));
+      else
+        toast.error(
+          t("adminTab.accounts.changeFailed", { error: errorText(err) }),
+        );
     } finally {
       setPending(null);
       void queryClient.invalidateQueries({ queryKey: ["accounts"] });
@@ -55,8 +60,8 @@ function Accounts() {
 
   return (
     <Panel
-      title="Konten"
-      description="Alle Konten auf diesem Server. Admins dürfen Einstellungen des Servers ändern. „Ansehen“ zeigt die Statistiken eines Kontos, ohne etwas ändern zu können."
+      title={t("adminTab.accounts.title")}
+      description={t("adminTab.accounts.description")}
     >
       {accounts.length === 0 && <Spinner />}
       <ul className="grid">
@@ -73,14 +78,18 @@ function Accounts() {
                   {self && (
                     <span className="text-muted-foreground font-normal">
                       {" "}
-                      (du)
+                      {t("adminTab.accounts.you")}
                     </span>
                   )}
                 </p>
                 <p className="text-muted-foreground text-xs">
                   {a.firstListenedAt
-                    ? `Erster Song am ${DateFormatter.dayMonthYear(new Date(a.firstListenedAt))}`
-                    : "Noch keine Songs aufgezeichnet"}
+                    ? t("adminTab.accounts.firstSong", {
+                        date: DateFormatter.dayMonthYear(
+                          new Date(a.firstListenedAt),
+                        ),
+                      })
+                    : t("adminTab.accounts.noSongs")}
                 </p>
               </div>
               <label className="flex items-center gap-2 text-sm">
@@ -88,27 +97,33 @@ function Accounts() {
                   checked={a.admin}
                   disabled={pending === a.id}
                   onCheckedChange={(v) => void setAdmin(a, v)}
-                  aria-label={`${a.username} ist Admin`}
+                  aria-label={t("adminTab.accounts.adminLabel", {
+                    name: a.username,
+                  })}
                 />
-                Admin
+                {t("adminTab.accounts.admin")}
               </label>
               {!self && (
                 <Button
                   variant="outline"
                   size="sm"
                   className="h-8"
-                  aria-label={`Account von ${a.username} ansehen`}
+                  aria-label={t("adminTab.accounts.viewLabel", {
+                    name: a.username,
+                  })}
                   onClick={() => startViewAs(a.id)}
                 >
                   <Eye className="size-4" aria-hidden />
-                  Ansehen
+                  {t("adminTab.accounts.view")}
                 </Button>
               )}
               <Button
                 variant="ghost"
                 size="icon"
                 className="text-destructive-foreground size-8"
-                aria-label={`Konto ${a.username} löschen`}
+                aria-label={t("adminTab.accounts.deleteLabel", {
+                  name: a.username,
+                })}
                 onClick={() => setToDelete(a)}
               >
                 <Trash2 className="size-4" />
@@ -120,9 +135,11 @@ function Accounts() {
 
       <ConfirmDialog
         open={toDelete !== null}
-        title={`Konto ${toDelete?.username ?? ""} löschen?`}
-        description="Das Konto und seine gesamte Hörgeschichte werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
-        confirmLabel="Endgültig löschen"
+        title={t("adminTab.accounts.confirmDeleteTitle", {
+          name: toDelete?.username ?? "",
+        })}
+        description={t("adminTab.accounts.confirmDeleteDescription")}
+        confirmLabel={t("adminTab.accounts.confirmDeleteButton")}
         destructive
         requireText={toDelete?.username}
         onClose={() => setToDelete(null)}
@@ -130,7 +147,9 @@ function Accounts() {
           if (!toDelete) return;
           try {
             await api.deleteUser(toDelete.id);
-            toast.success(`Konto ${toDelete.username} gelöscht`);
+            toast.success(
+              t("adminTab.accounts.deleted", { name: toDelete.username }),
+            );
             if (isMe(toDelete.id)) {
               window.location.assign("/login");
               return;
@@ -141,14 +160,17 @@ function Accounts() {
               err instanceof ApiError &&
               err.code === "CANNOT_HAVE_ZERO_ADMIN"
             )
-              toast.error("Es muss mindestens einen Admin geben");
-            else toast.error(`Löschen fehlgeschlagen: ${errorText(err)}`);
+              toast.error(t("adminTab.accounts.zeroAdmins"));
+            else
+              toast.error(
+                t("adminTab.accounts.deleteFailed", { error: errorText(err) }),
+              );
           }
         }}
       >
         {toDelete !== null && isMe(toDelete.id) && (
           <p className="bg-signal-soft text-signal rounded-lg px-3 py-2 text-sm">
-            Das ist dein eigenes Konto. Du wirst danach abgemeldet.
+            {t("adminTab.accounts.ownAccount")}
           </p>
         )}
       </ConfirmDialog>
@@ -157,6 +179,7 @@ function Accounts() {
 }
 
 function ServerPreferences() {
+  const { t } = useTranslation("settings");
   const { prefs } = useApp();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<keyof GlobalPreferences | null>(null);
@@ -171,7 +194,7 @@ function ServerPreferences() {
       await api.setGlobalPreferences({ [key]: value });
       toast.success(success);
     } catch (err) {
-      toast.error(`Speichern fehlgeschlagen: ${errorText(err)}`);
+      toast.error(t("adminTab.server.saveFailed", { error: errorText(err) }));
     } finally {
       setBusy(null);
       void queryClient.invalidateQueries({ queryKey: ["global-preferences"] });
@@ -179,14 +202,14 @@ function ServerPreferences() {
   };
 
   return (
-    <Panel title="Server">
+    <Panel title={t("adminTab.server.title")}>
       {!prefs && <Spinner />}
       {prefs && (
         <>
           <SettingRow
-            label="Registrierungen erlauben"
+            label={t("adminTab.server.registrations")}
             htmlFor="pref-registrations"
-            description="Neue Personen können sich mit ihrem Spotify-Konto anmelden und ein Konto anlegen."
+            description={t("adminTab.server.registrationsDescription")}
           >
             <Switch
               id="pref-registrations"
@@ -197,16 +220,16 @@ function ServerPreferences() {
                   "allowRegistrations",
                   v,
                   v
-                    ? "Registrierungen sind erlaubt"
-                    : "Registrierungen sind gesperrt",
+                    ? t("adminTab.server.registrationsOn")
+                    : t("adminTab.server.registrationsOff"),
                 )
               }
             />
           </SettingRow>
           <SettingRow
-            label="Affinität erlauben"
+            label={t("adminTab.server.affinity")}
             htmlFor="pref-affinity"
-            description="Alle Konten können die Seite „Affinität“ öffnen und ihren Musikgeschmack mit anderen Konten vergleichen."
+            description={t("adminTab.server.affinityDescription")}
           >
             <Switch
               id="pref-affinity"
@@ -216,7 +239,9 @@ function ServerPreferences() {
                 void update(
                   "allowAffinity",
                   v,
-                  v ? "Affinität ist erlaubt" : "Affinität ist ausgeschaltet",
+                  v
+                    ? t("adminTab.server.affinityOn")
+                    : t("adminTab.server.affinityOff"),
                 )
               }
             />

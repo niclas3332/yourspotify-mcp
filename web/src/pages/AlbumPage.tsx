@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Disc3 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api, isNeverListened } from "@/api/endpoints";
 import { Cover, PlayCover } from "@/components/Cover";
 import { EntityHeader } from "@/components/entity/EntityHeader";
@@ -14,6 +15,7 @@ import { useAlbums } from "@/hooks/use-entities";
 import { formatDuration, formatNumber } from "@/lib/format";
 
 export default function AlbumPage() {
+  const { t } = useTranslation("entity");
   const { id = "" } = useParams();
   const stats = useQuery({
     queryKey: ["album-stats", id],
@@ -39,10 +41,9 @@ export default function AlbumPage() {
       <Panel className="mt-6">
         <EmptyState
           icon={<Disc3 className="size-6" />}
-          title="Dieses Album hast du noch nie gehört"
+          title={t("albumPage.neverListenedTitle")}
         >
-          Sobald du einen Song dieses Albums hörst, erscheinen hier seine
-          Statistiken.
+          {t("albumPage.neverListened")}
         </EmptyState>
       </Panel>
     );
@@ -60,7 +61,7 @@ export default function AlbumPage() {
   return (
     <>
       <EntityHeader
-        kind="Album"
+        kind={t("common:entities.album", { count: 1 })}
         name={s.album.name}
         media={<Cover images={s.album.images} size={160} alt="" />}
         meta={
@@ -70,7 +71,7 @@ export default function AlbumPage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <RankWidget
-          description="Unter allen Alben, die du gehört hast"
+          description={t("albumPage.rankDescription")}
           currentId={s.album.id}
           rank={rank.data}
           loading={rank.isLoading}
@@ -88,7 +89,7 @@ export default function AlbumPage() {
               : undefined;
           }}
         />
-        <Panel title="Kontext">
+        <Panel title={t("context")}>
           <ul className="grid gap-2">
             {s.artists.map((a) => (
               <li key={a.id} className="flex items-center gap-3">
@@ -99,19 +100,21 @@ export default function AlbumPage() {
           </ul>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-muted-foreground">Songs gehört</dt>
+              <dt className="text-muted-foreground">{t("songsPlayed")}</dt>
               <dd className="tabular font-medium">
                 {formatNumber(s.tracks.length)}
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Länge dieser Songs</dt>
+              <dt className="text-muted-foreground">
+                {t("albumPage.songsLength")}
+              </dt>
               <dd className="tabular font-medium">
                 {formatDuration(totalDuration)}
               </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Wiedergaben</dt>
+              <dt className="text-muted-foreground">{t("albumPage.plays")}</dt>
               <dd className="tabular font-medium">
                 {formatNumber(totalCount)}
               </dd>
@@ -132,35 +135,37 @@ export default function AlbumPage() {
         />
       </div>
 
-      <Panel title="Meistgehörte Songs" className="mt-5">
+      <Panel title={t("mostPlayedSongs")} className="mt-5">
         {sorted.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Keine Songs.</p>
+          <p className="text-muted-foreground text-sm">
+            {t("albumPage.noSongs")}
+          </p>
         ) : (
           <ol className="grid gap-0.5">
-            {sorted.map((t, i) => (
+            {sorted.map((row, i) => (
               <li
-                key={t.track.id}
+                key={row.track.id}
                 className="group/row hover:bg-accent/60 grid grid-cols-[1.5rem_40px_minmax(0,1fr)_auto_2rem] items-center gap-3 rounded-lg px-2 py-1"
               >
                 <span className="tabular text-muted-foreground text-right text-sm">
                   {i + 1}
                 </span>
                 <PlayCover
-                  trackId={t.track.id}
-                  trackName={t.track.name}
+                  trackId={row.track.id}
+                  trackName={row.track.name}
                   images={s.album.images}
                   size={40}
                 />
                 <TrackLink
-                  track={t.track}
+                  track={row.track}
                   className="truncate text-sm font-medium"
                 />
                 <span className="tabular text-muted-foreground text-sm">
-                  {formatNumber(t.count)}-mal
+                  {t("times", { count: row.count, n: formatNumber(row.count) })}
                 </span>
                 <TrackOptions
-                  track={t.track}
-                  artistId={t.track.artists[0] ?? primaryArtist?.id}
+                  track={row.track}
+                  artistId={row.track.artists[0] ?? primaryArtist?.id}
                 />
               </li>
             ))}

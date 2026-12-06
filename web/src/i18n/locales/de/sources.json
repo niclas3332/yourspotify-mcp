@@ -1,0 +1,132 @@
+{
+  "title": "Hörquellen",
+  "subtitle": "Woher du hörst: Lieblingssongs, Playlists, Alben oder einzelne Songs.",
+  "types": {
+    "collection": "Lieblingssongs",
+    "playlist": "Playlists",
+    "album": "Alben",
+    "artist": "Künstler",
+    "show": "Podcasts",
+    "none": "Suche/Einzeltitel/Radio",
+    "other": "Sonstige"
+  },
+  "names": {
+    "collection": "Lieblingssongs",
+    "playlist": "Unbekannte Playlist",
+    "none": "Suche/Einzeltitel/Radio",
+    "album": "Unbekanntes Album",
+    "artist": "Unbekannter Künstler",
+    "show": "Unbekannter Podcast",
+    "unknown": "Unbekannte Quelle"
+  },
+  "skipRate": "{{rate}} übersprungen ({{skips}} von {{events}})",
+  "countWithSkips": "{{n}}, davon {{skips}} übersprungen",
+  "history": {
+    "entries": "Im Datenexport",
+    "chosen": "Bewusst gestartet",
+    "passive": "Beim Runterhören"
+  },
+  "collecting": {
+    "title": "Die Quelle wird ab jetzt gesammelt",
+    "text": "Ab jetzt speichert der Server bei jedem Play, aus welcher Quelle er gestartet wurde (Lieblingssongs, Playlist, Album, Suche). Sobald du Musik hörst, erscheinen hier die ersten Werte. Ältere und importierte Plays haben keine Quelle."
+  },
+  "since": "Die Quelle wird erst seit {{date}} gespeichert. Ältere und importierte Plays zählen als „unbekannt“.",
+  "stats": {
+    "known": "Plays mit bekannter Quelle",
+    "ofPlays": "von {{n}}",
+    "fromCollection": "Aus Lieblingssongs",
+    "fromPlaylists": "Aus Playlists",
+    "unknown": "Plays ohne Quelle",
+    "unknownHint": "unbekannt"
+  },
+  "noKnown": {
+    "title": "Keine Plays mit bekannter Quelle",
+    "text": "Im gewählten Zeitraum gibt es keine Plays, deren Quelle gespeichert ist. Wähle oben einen späteren Zeitraum."
+  },
+  "split": {
+    "label": "Zeitachse",
+    "ariaLabel": "Zeitachse für den Verlauf",
+    "day": "Tag",
+    "week": "Woche",
+    "month": "Monat",
+    "year": "Jahr"
+  },
+  "distribution": {
+    "title": "Verteilung nach Art",
+    "description": "Anteil an den Plays mit bekannter Quelle"
+  },
+  "chart": {
+    "byTypeTitle": "Verlauf nach Art",
+    "byTypeDescription": "Plays mit bekannter Quelle je Zeitabschnitt",
+    "weekFrom": "Woche ab {{date}}",
+    "noPlays": "Keine Plays mit Quelle",
+    "empty": "Kein Verlauf in diesem Zeitraum",
+    "period": "Zeitraum",
+    "plays": "Plays"
+  },
+  "top": {
+    "title": "Häufigste Quellen",
+    "description": "Klick auf eine Quelle zeigt Songs, Verlauf, Tageszeit und Skips. Skip-Quote = übersprungen beim Abspielen aus genau dieser Quelle (Skip-Tracker, gleicher Zeitraum)",
+    "empty": "Keine Quellen in diesem Zeitraum"
+  },
+  "plays_one": "{{n}} Play",
+  "plays_other": "{{n}} Plays",
+  "playsExact_one": "{{n}} Play",
+  "playsExact_other": "{{n}} Plays",
+  "detail": {
+    "source": "Hörquelle",
+    "typeSource": "{{type}} · Hörquelle",
+    "allSources": "Alle Quellen",
+    "openInSpotify": "In Spotify öffnen",
+    "artistStats": "Künstler-Statistik",
+    "albumStats": "Album-Statistik",
+    "noneSelected": {
+      "title": "Keine Quelle gewählt",
+      "text": "Wähle unter „Hörquellen“ eine Quelle aus."
+    },
+    "since": "Die Quelle wird erst seit {{date}} gespeichert. Ältere und importierte Plays fehlen hier.",
+    "emptyPeriod": {
+      "title": "Im gewählten Zeitraum nichts aus dieser Quelle",
+      "text": "Wähle oben einen anderen Zeitraum."
+    },
+    "songs": {
+      "title": "Songs aus dieser Quelle",
+      "description": "Meistgehört zuerst. Skips = übersprungen beim Abspielen aus dieser Quelle.",
+      "descriptionLimited": "Meistgehört zuerst (die ersten {{nb}}). Skips = übersprungen beim Abspielen aus dieser Quelle.",
+      "empty": "Keine Songs"
+    },
+    "mostSkipped": {
+      "title": "Am häufigsten übersprungen",
+      "description": "Höchste Skip-Quote in dieser Quelle, ab 2 gemessenen Wiedergaben",
+      "empty": {
+        "title": "Nichts übersprungen",
+        "text": "Der Skip-Tracker hat in dieser Quelle keinen Song mehrfach gemessen und übersprungen."
+      }
+    },
+    "tiles": {
+      "plays": "Plays",
+      "share": "{{share}} aller Plays mit Quelle",
+      "listeningTime": "Hörzeit",
+      "songs": "Verschiedene Songs",
+      "skipRate": "Skip-Quote",
+      "notMeasured": "noch nicht gemessen"
+    },
+    "lastPlayed": "zuletzt {{time}}",
+    "skippedOf": "{{skips}} von {{total}} übersprungen",
+    "timeline": {
+      "title": "Verlauf",
+      "description": "Plays aus dieser Quelle je Zeitabschnitt"
+    },
+    "hours": {
+      "title": "Tageszeit",
+      "description": "Wann du aus dieser Quelle hörst (Plays je Stunde)",
+      "range": "{{hour}}:00 – {{hour}}:59 Uhr",
+      "empty": "Keine Plays",
+      "hour": "Stunde"
+    },
+    "artists": {
+      "title": "Künstler",
+      "description": "Am meisten gehört aus dieser Quelle"
+    }
+  }
+}

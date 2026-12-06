@@ -1,0 +1,64 @@
+{
+  "title": "Spotify top lists",
+  "subtitle": "The top lists Spotify calculates for you, and how they change over time.",
+  "kind": {
+    "label": "List type",
+    "tracks": "Songs",
+    "artists": "Artists"
+  },
+  "range": {
+    "label": "Spotify time range",
+    "short_term": "Last 4 weeks",
+    "medium_term": "6 months",
+    "long_term": "approx. 1 year"
+  },
+  "missingScopeGuest": "The Spotify access is missing the permission “{{scopes}}”. New lists will only be saved once the owner reconnects Spotify.",
+  "missingScope": "Your Spotify access is missing the permission to read your top lists.",
+  "notFound": {
+    "title": "This snapshot does not exist",
+    "showNewest": "Show newest",
+    "text": "Maybe it belongs to a different list."
+  },
+  "noList": {
+    "title": "No list saved yet",
+    "text": "Spotify only shows the current top list. From now on the server saves it once a day, so a history builds up here."
+  },
+  "listTitle": {
+    "tracks": "Top songs on Spotify",
+    "artists": "Top artists on Spotify"
+  },
+  "emptyList": "The list is empty",
+  "snapshot": {
+    "label": "Snapshot",
+    "newest": "(newest)",
+    "unchangedUntil": "unchanged until",
+    "validUntil": "valid until",
+    "hint": "The server checks the list once a day. A new snapshot is only created when Spotify's list has changed.",
+    "saved_one": "{{count}} snapshot saved.",
+    "saved_other": "{{count}} snapshots saved."
+  },
+  "summary": {
+    "first": "First saved state, nothing to compare yet.",
+    "changes": "Compared to the previous snapshot: {{up}} up, {{down}} down, {{new}} new, {{same}} unchanged"
+  },
+  "entry": {
+    "bestRank": "best rank {{rank}}",
+    "bestRankShort": "best {{rank}}",
+    "since": "in the list since {{date}}"
+  },
+  "dropped": {
+    "title": "Dropped out ({{n}})",
+    "description": "In the list in the previous snapshot, not anymore. Rank = old rank."
+  },
+  "change": {
+    "new": "new"
+  },
+  "changeLabel": {
+    "up_one": "Up {{count}} place",
+    "up_other": "Up {{count}} places",
+    "down_one": "Down {{count}} place",
+    "down_other": "Down {{count}} places",
+    "new": "New in the list",
+    "same": "Unchanged"
+  }
+}

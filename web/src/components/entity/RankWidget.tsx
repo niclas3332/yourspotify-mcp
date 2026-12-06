@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { RankResponse } from "@/api/types";
 import { formatNumber } from "@/lib/format";
@@ -31,14 +32,15 @@ export function RankWidget({
   resolve,
   description,
 }: Props) {
+  const { t } = useTranslation("entity");
   return (
-    <Panel title="Rang" description={description}>
+    <Panel title={t("rank.title")} description={description}>
       {loading ? (
         <Spinner className="py-4" />
       ) : error ? (
         <ErrorState error={error} retry={retry} />
       ) : !rank || rank.results.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Kein Rang verfügbar.</p>
+        <p className="text-muted-foreground text-sm">{t("rank.none")}</p>
       ) : (
         <ol className="grid gap-1">
           {rank.results.map((r, k) => {
@@ -76,12 +78,12 @@ export function RankWidget({
                   ) : (
                     <span
                       className="bg-muted inline-block h-3 w-28 animate-pulse rounded"
-                      aria-label="Lädt"
+                      aria-label={t("rank.loading")}
                     />
                   )}
                 </span>
                 <span className="tabular text-muted-foreground text-sm">
-                  {formatNumber(r.count)}-mal
+                  {t("times", { count: r.count, n: formatNumber(r.count) })}
                 </span>
               </li>
             );

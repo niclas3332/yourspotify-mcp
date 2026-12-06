@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Music2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api, isNeverListened } from "@/api/endpoints";
 import { Cover, PlayCover } from "@/components/Cover";
 import { BestPeriodCard } from "@/components/entity/BestPeriodCard";
@@ -17,6 +18,7 @@ import { DateFormatter, relativeTime } from "@/lib/date";
 import { formatNumber, formatTrackLength } from "@/lib/format";
 
 export default function SongPage() {
+  const { t } = useTranslation("entity");
   const { id = "" } = useParams();
   const { guest } = useApp();
   const stats = useQuery({
@@ -55,7 +57,7 @@ export default function SongPage() {
   return (
     <>
       <EntityHeader
-        kind="Song"
+        kind={t("common:entities.song", { count: 1 })}
         name={s.track.name}
         media={
           guest ? (
@@ -84,7 +86,7 @@ export default function SongPage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <RankWidget
-          description="Unter allen Songs, die du gehört hast"
+          description={t("songPage.rankDescription")}
           currentId={s.track.id}
           rank={rank.data}
           loading={rank.isLoading}
@@ -97,12 +99,14 @@ export default function SongPage() {
             return t ? { name: t.name, href: `/song/${t.id}` } : undefined;
           }}
         />
-        <Panel title="Kontext">
+        <Panel title={t("context")}>
           <dl className="grid gap-3">
             <div className="flex items-center gap-3">
               <Cover images={s.artist.images} size={40} kind="artist" />
               <div className="min-w-0">
-                <dt className="text-muted-foreground text-xs">Artist</dt>
+                <dt className="text-muted-foreground text-xs">
+                  {t("common:entities.artist", { count: 1 })}
+                </dt>
                 <dd className="truncate font-medium">
                   <ArtistLink artist={s.artist} />
                 </dd>
@@ -111,7 +115,9 @@ export default function SongPage() {
             <div className="flex items-center gap-3">
               <Cover images={s.album.images} size={40} />
               <div className="min-w-0">
-                <dt className="text-muted-foreground text-xs">Album</dt>
+                <dt className="text-muted-foreground text-xs">
+                  {t("common:entities.album", { count: 1 })}
+                </dt>
                 <dd className="truncate font-medium">
                   <AlbumLink album={s.album} />
                 </dd>
@@ -119,12 +125,12 @@ export default function SongPage() {
             </div>
           </dl>
         </Panel>
-        <Panel title="Anzahl gehört">
+        <Panel title={t("songPage.playCount")}>
           <p className="display tabular text-5xl font-bold">
             {formatNumber(s.total.count)}
           </p>
           <p className="text-muted-foreground mt-1 text-sm">
-            {s.total.count === 1 ? "Wiedergabe" : "Wiedergaben"} insgesamt
+            {t("songPage.total", { count: s.total.count })}
           </p>
         </Panel>
       </div>
@@ -136,9 +142,11 @@ export default function SongPage() {
           last={{ playedAt: last.played_at, track: s.track }}
         />
         <BestPeriodCard periods={s.bestPeriod} />
-        <Panel title="Zuletzt gespielt">
+        <Panel title={t("songPage.recentlyPlayed")}>
           {s.recentHistory.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Keine Einträge.</p>
+            <p className="text-muted-foreground text-sm">
+              {t("songPage.noEntries")}
+            </p>
           ) : (
             <ol className="grid gap-1.5">
               {s.recentHistory.map((h, i) => {
@@ -176,6 +184,7 @@ export default function SongPage() {
  * cover, artists and album, so it is clear which song it is.
  */
 function NeverListenedSong({ id, guest }: { id: string; guest: boolean }) {
+  const { t: tr } = useTranslation("entity");
   const track = useQuery({
     queryKey: ["tracks", [id]],
     queryFn: () => api.tracks([id]),
@@ -198,7 +207,7 @@ function NeverListenedSong({ id, guest }: { id: string; guest: boolean }) {
     <>
       {t && (
         <EntityHeader
-          kind="Song"
+          kind={tr("common:entities.song", { count: 1 })}
           name={t.name}
           media={
             guest ? (
@@ -237,9 +246,9 @@ function NeverListenedSong({ id, guest }: { id: string; guest: boolean }) {
       <Panel className={t ? undefined : "mt-6"}>
         <EmptyState
           icon={<Music2 className="size-6" />}
-          title="Diesen Song hast du noch nie gehört"
+          title={tr("songPage.neverListenedTitle")}
         >
-          Sobald du den Song hörst, erscheinen hier seine Statistiken.
+          {tr("songPage.neverListened")}
         </EmptyState>
       </Panel>
       {!guest && t && <TrackLocalCard trackId={t.id} />}

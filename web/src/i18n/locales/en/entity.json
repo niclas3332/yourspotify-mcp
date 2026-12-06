@@ -1,0 +1,112 @@
+{
+  "albumPage": {
+    "neverListened": "As soon as you listen to a song from this album, its statistics appear here.",
+    "neverListenedTitle": "You have never listened to this album",
+    "noSongs": "No songs.",
+    "plays": "Plays",
+    "rankDescription": "Among all albums you have listened to",
+    "songsLength": "Length of these songs"
+  },
+  "artistPage": {
+    "blacklist": {
+      "confirmHide": "Hide",
+      "confirmUnhide": "Count again",
+      "hidden": "{{name}} is hidden from now on.",
+      "hideDescription": "The artist is removed from all statistics and rankings. The listening data stays stored, you can undo this at any time here or in the settings.",
+      "hideMenu": "Hide from statistics",
+      "hideTitle": "Hide {{name}}?",
+      "options": "Options for {{name}}",
+      "unhidden": "{{name}} is counted again.",
+      "unhideDescription": "The artist appears again in all statistics and rankings.",
+      "unhideMenu": "Count in statistics again",
+      "unhideTitle": "Count {{name}} again?"
+    },
+    "day": {
+      "columns": {
+        "minutes": "Minutes",
+        "share": "Share",
+        "songs": "Songs",
+        "time": "Time"
+      },
+      "description": "At which time of day you listen to this artist",
+      "hourRange": "{{from}} to {{to}}",
+      "ofAllPlays": "of all plays",
+      "ofTotal": "{{value}} of {{total}}",
+      "title": "Time of day"
+    },
+    "mostPlayedAlbums": "Most played albums",
+    "mostPlayedSongsOptions": "Options for the most played songs",
+    "neverListened": "As soon as you listen to a song by this artist, their statistics appear here.",
+    "neverListenedTitle": "You have never listened to this artist",
+    "rankDescription": "Among all artists you have listened to",
+    "totalSinceFirst_one": "play in total, since the first time",
+    "totalSinceFirst_other": "plays in total, since the first time"
+  },
+  "bestPeriod": {
+    "countShare_one": "{{n}} time, {{share}} %",
+    "countShare_other": "{{n}} times, {{share}} %",
+    "description": "Months in which you listened the most",
+    "title": "Best months"
+  },
+  "context": "Context",
+  "createPlaylist": "Create playlist",
+  "firstLast": {
+    "first": "First time",
+    "last": "Last time",
+    "onlyOnce": "Played only once so far.",
+    "title": "First and last played"
+  },
+  "mostPlayedSongs": "Most played songs",
+  "noData": "No data.",
+  "rank": {
+    "loading": "Loading",
+    "none": "No rank available.",
+    "title": "Rank"
+  },
+  "songPage": {
+    "neverListened": "As soon as you listen to the song, its statistics appear here.",
+    "neverListenedTitle": "You have never listened to this song",
+    "noEntries": "No entries.",
+    "playCount": "Times played",
+    "rankDescription": "Among all songs you have listened to",
+    "recentlyPlayed": "Recently played",
+    "total_one": "play in total",
+    "total_other": "plays in total"
+  },
+  "songsPlayed": "Songs played",
+  "times_one": "{{n}} time",
+  "times_other": "{{n}} times",
+  "trackLocal": {
+    "addContext": "Add context",
+    "addFailed": "Saving the context failed.",
+    "contexts": "Contexts",
+    "description": "Stored only in this app, Spotify stays unchanged.",
+    "noContexts": "Not assigned to any context yet.",
+    "placeholder": "e.g. Drunk / Party",
+    "removeContext": "Remove {{name}}",
+    "removeFailed": "Removing the context failed.",
+    "superlike": "Superlike",
+    "superlikeCount_one": "Superlike",
+    "superlikeCount_other": "Superlikes",
+    "superlikeFailed": "Superlike failed.",
+    "title": "Superlikes & contexts",
+    "undoFailed": "Undo failed."
+  },
+  "trackSources": {
+    "description": "Where you listen to the song and where you skip it. A skip only counts for the source in which it happened.",
+    "details": "Details for the source “{{name}}”",
+    "historyHint": "“Started yourself”: you clicked the song. “Played automatically”: it started on its own as the next song.",
+    "historyTitle": "Data export",
+    "measured_one": "{{n}} play measured",
+    "measured_other": "{{n}} plays measured",
+    "openInSpotify": "Open in Spotify",
+    "openNameInSpotify": "Open “{{name}}” in Spotify",
+    "plays_one": "{{n}} play",
+    "plays_other": "{{n}} plays",
+    "title": "Sources",
+    "unknownPlays_one": "Plus {{n}} play without a known source.",
+    "unknownPlays_other": "Plus {{n}} plays without a known source.",
+    "unknownPlaysSince_one": "Plus {{n}} play without a known source (before {{date}} or imported).",
+    "unknownPlaysSince_other": "Plus {{n}} plays without a known source (before {{date}} or imported)."
+  }
+}

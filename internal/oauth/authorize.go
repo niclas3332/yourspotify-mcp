@@ -14,6 +14,7 @@ import (
 
 	"yourspotify-mcp/internal/auth"
 	"yourspotify-mcp/internal/db"
+	"yourspotify-mcp/internal/httpapi"
 )
 
 // authzRequest are the parameters of /oauth/authorize.
@@ -62,11 +63,12 @@ func (a *authzRequest) values() url.Values {
 }
 
 // authzError is a failed authorization request. Before the redirect URI is
-// validated it is shown as HTML page (page = true), afterwards it is sent
-// to the client's redirect URI.
+// validated it is shown as HTML page (page = true, text message), afterwards
+// it is sent to the client's redirect URI (code, description).
 type authzError struct {
 	page        bool
 	status      int
+	message     text
 	code        string
 	description string
 }
@@ -79,11 +81,13 @@ func sameResource(a, b string) bool {
 // check validates the request and loads the client.
 func (s *Server) check(ctx context.Context, a *authzRequest) (*authzError, error) {
 	if a.ClientID == "" {
-		return &authzError{page: true, status: http.StatusBadRequest, description: "Der Parameter client_id fehlt."}, nil
+		return &authzError{page: true, status: http.StatusBadRequest,
+			message: text{"Der Parameter client_id fehlt.", "The parameter client_id is missing."}}, nil
 	}
 	c, err := s.getClient(ctx, a.ClientID)
 	if errors.Is(err, db.ErrNotFound) {
-		return &authzError{page: true, status: http.StatusBadRequest, description: "Unbekannter Client. Bitte die Verbindung im MCP-Client neu einrichten."}, nil
+		return &authzError{page: true, status: http.StatusBadRequest,
+			message: text{"Unbekannter Client. Bitte die Verbindung im MCP-Client neu einrichten.", "Unknown client. Please set up the connection in the MCP client again."}}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -93,7 +97,8 @@ func (s *Server) check(ctx context.Context, a *authzRequest) (*authzError, error
 		a.RedirectURI = c.RedirectURIs[0]
 	}
 	if !c.hasRedirectURI(a.RedirectURI) {
-		return &authzError{page: true, status: http.StatusBadRequest, description: "Die redirect_uri ist für diesen Client nicht registriert."}, nil
+		return &authzError{page: true, status: http.StatusBadRequest,
+			message: text{"Die redirect_uri ist für diesen Client nicht registriert.", "The redirect_uri is not registered for this client."}}, nil
 	}
 	if a.ResponseType != "code" {
 		return &authzError{code: "unsupported_response_type", description: "response_type must be code"}, nil
@@ -113,7 +118,7 @@ func (s *Server) check(ctx context.Context, a *authzRequest) (*authzError, error
 // fail shows the error page or redirects with the error.
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, a *authzRequest, e *authzError, status int) {
 	if e.page {
-		s.page(w, e.status, "Verbindung nicht möglich", e.description)
+		s.page(w, r, e.status, txtNoConnection, e.message)
 		return
 	}
 	s.redirect(w, r, a, url.Values{"error": {e.code}, "error_description": {e.description}}, status)
@@ -124,7 +129,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, a *authzRequest, e
 func (s *Server) redirect(w http.ResponseWriter, r *http.Request, a *authzRequest, params url.Values, status int) {
 	u, err := url.Parse(a.RedirectURI)
 	if err != nil {
-		s.page(w, http.StatusBadRequest, "Verbindung nicht möglich", "Ungültige redirect_uri.")
+		s.page(w, r, http.StatusBadRequest, txtNoConnection, text{"Ungültige redirect_uri.", "Invalid redirect_uri."})
 		return
 	}
 	q := u.Query()
@@ -146,7 +151,7 @@ func (s *Server) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 	e, err := s.check(r.Context(), &a)
 	if err != nil {
 		s.log.Error("oauth authorize", "err", err)
-		s.page(w, http.StatusInternalServerError, "Fehler", "Interner Fehler, bitte später erneut versuchen.")
+		s.page(w, r, http.StatusInternalServerError, txtError, txtInternal)
 		return
 	}
 	if e != nil {
@@ -156,7 +161,7 @@ func (s *Server) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 	id, err := s.auth.Resolve(r, false)
 	if err != nil {
 		s.log.Error("oauth authorize: resolve session", "err", err)
-		s.page(w, http.StatusInternalServerError, "Fehler", "Interner Fehler, bitte später erneut versuchen.")
+		s.page(w, r, http.StatusInternalServerError, txtError, txtInternal)
 		return
 	}
 	if id == nil {
@@ -164,15 +169,19 @@ func (s *Server) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !id.User.Admin {
-		s.page(w, http.StatusForbidden, "Keine Berechtigung", "Nur Admins können MCP-Clients verbinden.")
+		s.page(w, r, http.StatusForbidden, txtForbidden, txtAdminsOnly)
 		return
 	}
 	cookie, _ := r.Cookie(auth.SessionCookie)
+	lang := httpapi.Lang(r)
 	name := a.client.Name
 	if name == "" {
-		name = "Unbenannter Client"
+		name = text{"Unbenannter Client", "Unnamed client"}.in(lang)
 	}
 	s.render(w, http.StatusOK, "consent", map[string]any{
+		"Lang":         lang,
+		"Title":        consentTexts[lang].Title,
+		"T":            consentTexts[lang],
 		"ClientName":   name,
 		"RedirectHost": redirectHost(a.RedirectURI),
 		"UserName":     id.User.Username,
@@ -185,14 +194,15 @@ func (s *Server) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleConsent(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
 	if err := r.ParseForm(); err != nil {
-		s.page(w, http.StatusBadRequest, "Ungültige Anfrage", "Das Formular konnte nicht gelesen werden.")
+		s.page(w, r, http.StatusBadRequest, text{"Ungültige Anfrage", "Invalid request"},
+			text{"Das Formular konnte nicht gelesen werden.", "The form could not be read."})
 		return
 	}
 	a := parseAuthz(r.PostForm)
 	e, err := s.check(r.Context(), &a)
 	if err != nil {
 		s.log.Error("oauth consent", "err", err)
-		s.page(w, http.StatusInternalServerError, "Fehler", "Interner Fehler, bitte später erneut versuchen.")
+		s.page(w, r, http.StatusInternalServerError, txtError, txtInternal)
 		return
 	}
 	if e != nil {
@@ -202,7 +212,7 @@ func (s *Server) handleConsent(w http.ResponseWriter, r *http.Request) {
 	id, err := s.auth.Resolve(r, false)
 	if err != nil {
 		s.log.Error("oauth consent: resolve session", "err", err)
-		s.page(w, http.StatusInternalServerError, "Fehler", "Interner Fehler, bitte später erneut versuchen.")
+		s.page(w, r, http.StatusInternalServerError, txtError, txtInternal)
 		return
 	}
 	if id == nil {
@@ -210,12 +220,14 @@ func (s *Server) handleConsent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !id.User.Admin {
-		s.page(w, http.StatusForbidden, "Keine Berechtigung", "Nur Admins können MCP-Clients verbinden.")
+		s.page(w, r, http.StatusForbidden, txtForbidden, txtAdminsOnly)
 		return
 	}
 	cookie, err := r.Cookie(auth.SessionCookie)
 	if err != nil || !s.checkCSRF(cookie.Value, &a, r.PostForm.Get("csrf")) {
-		s.page(w, http.StatusBadRequest, "Anfrage abgelaufen", "Die Bestätigung ist abgelaufen oder ungültig. Bitte die Verbindung im MCP-Client erneut starten.")
+		s.page(w, r, http.StatusBadRequest, text{"Anfrage abgelaufen", "Request expired"},
+			text{"Die Bestätigung ist abgelaufen oder ungültig. Bitte die Verbindung im MCP-Client erneut starten.",
+				"The confirmation has expired or is invalid. Please start the connection in the MCP client again."})
 		return
 	}
 	if r.PostForm.Get("action") != "allow" {
@@ -267,8 +279,61 @@ func (s *Server) checkCSRF(session string, a *authzRequest, token string) bool {
 
 // ---------- HTML ----------
 
-func (s *Server) page(w http.ResponseWriter, status int, title, message string) {
-	s.render(w, status, "message", map[string]any{"Title": title, "Message": message})
+// text is a user-visible text in German and English.
+type text struct{ de, en string }
+
+// in returns the text in lang ("de" or "en", see httpapi.Lang).
+func (t text) in(lang string) string {
+	if lang == "de" {
+		return t.de
+	}
+	return t.en
+}
+
+var (
+	txtNoConnection = text{"Verbindung nicht möglich", "Connection not possible"}
+	txtError        = text{"Fehler", "Error"}
+	txtInternal     = text{"Interner Fehler, bitte später erneut versuchen.", "Internal error, please try again later."}
+	txtForbidden    = text{"Keine Berechtigung", "No permission"}
+	txtAdminsOnly   = text{"Nur Admins können MCP-Clients verbinden.", "Only admins can connect MCP clients."}
+)
+
+// consentText are the texts of the consent page.
+type consentText struct {
+	Title, Wants, Redirect, SignedInAs, MayDo string
+	Abilities                                 []string
+	Revoke, Deny, Allow                       string
+}
+
+var consentTexts = map[string]consentText{
+	"de": {
+		Title:      "MCP-Client verbinden",
+		Wants:      "möchte auf dein Your-Spotify-Konto zugreifen.",
+		Redirect:   "Weiterleitung",
+		SignedInAs: "Angemeldet als",
+		MayDo:      "Der Client darf dann:",
+		Abilities:  []string{"deine Hörstatistiken lesen,", "Playlists und Lieblingssongs lesen und ändern,", "die Wiedergabe steuern."},
+		Revoke:     "Du kannst den Zugriff jederzeit in den Einstellungen widerrufen.",
+		Deny:       "Ablehnen",
+		Allow:      "Erlauben",
+	},
+	"en": {
+		Title:      "Connect MCP client",
+		Wants:      "wants to access your Your Spotify account.",
+		Redirect:   "Redirect",
+		SignedInAs: "Signed in as",
+		MayDo:      "The client can then:",
+		Abilities:  []string{"read your listening statistics,", "read and change playlists and liked songs,", "control playback."},
+		Revoke:     "You can revoke access at any time in the settings.",
+		Deny:       "Deny",
+		Allow:      "Allow",
+	},
+}
+
+// page shows a message page in the language of the request.
+func (s *Server) page(w http.ResponseWriter, r *http.Request, status int, title, message text) {
+	lang := httpapi.Lang(r)
+	s.render(w, status, "message", map[string]any{"Lang": lang, "Title": title.in(lang), "Message": message.in(lang)})
 }
 
 func (s *Server) render(w http.ResponseWriter, status int, name string, data map[string]any) {
@@ -284,12 +349,12 @@ func (s *Server) render(w http.ResponseWriter, status int, name string, data map
 }
 
 const pagesTemplate = `{{define "head"}}<!DOCTYPE html>
-<html lang="de">
+<html lang="{{.Lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>{{.}} · Your Spotify</title>
+<title>{{.Title}} · Your Spotify</title>
 <style>
 :root { color-scheme: light dark; --bg: #f4f5f7; --card: #fff; --text: #16181d; --muted: #5f6672; --border: #e1e4e8; --accent: #1db954; --accent-text: #fff; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #181b21; --text: #eceef2; --muted: #9aa1ad; --border: #2a2f38; } }
@@ -320,31 +385,29 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </body>
 </html>
 {{end}}
-{{define "message"}}{{template "head" .Title}}
+{{define "message"}}{{template "head" .}}
 <h1>{{.Title}}</h1>
 <p>{{.Message}}</p>
 {{template "foot"}}{{end}}
-{{define "consent"}}{{template "head" "MCP-Client verbinden"}}
-<h1>MCP-Client verbinden</h1>
-<p><strong>{{.ClientName}}</strong> möchte auf dein Your-Spotify-Konto zugreifen.</p>
+{{define "consent"}}{{template "head" .}}
+<h1>{{.Title}}</h1>
+<p><strong>{{.ClientName}}</strong> {{.T.Wants}}</p>
 <dl>
 <dt>Client</dt><dd>{{.ClientName}}</dd>
-<dt>Weiterleitung</dt><dd>{{.RedirectHost}}</dd>
-<dt>Angemeldet als</dt><dd>{{.UserName}}</dd>
+<dt>{{.T.Redirect}}</dt><dd>{{.RedirectHost}}</dd>
+<dt>{{.T.SignedInAs}}</dt><dd>{{.UserName}}</dd>
 </dl>
-<p>Der Client darf dann:</p>
+<p>{{.T.MayDo}}</p>
 <ul>
-<li>deine Hörstatistiken lesen,</li>
-<li>Playlists und Lieblingssongs lesen und ändern,</li>
-<li>die Wiedergabe steuern.</li>
-</ul>
-<p>Du kannst den Zugriff jederzeit in den Einstellungen widerrufen.</p>
+{{range .T.Abilities}}<li>{{.}}</li>
+{{end}}</ul>
+<p>{{.T.Revoke}}</p>
 <form method="post" action="/oauth/authorize">
 {{range $k, $v := .Fields}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">
 {{end}}<input type="hidden" name="csrf" value="{{.CSRF}}">
 <div class="actions">
-<button type="submit" name="action" value="deny">Ablehnen</button>
-<button type="submit" name="action" value="allow" class="primary">Erlauben</button>
+<button type="submit" name="action" value="deny">{{.T.Deny}}</button>
+<button type="submit" name="action" value="allow" class="primary">{{.T.Allow}}</button>
 </div>
 </form>
 {{template "foot"}}{{end}}`

@@ -1,5 +1,6 @@
 // Playlist backup helpers: what changed besides the songs, readd state.
 import type { BackupMeta, BackupPlaylist, BackupVersion } from "@/api/types";
+import i18n from "@/i18n";
 
 /** Version without song changes (only name/description/image/visibility). */
 export function onlyDetailsChanged(
@@ -25,20 +26,31 @@ export function metaChanges(
   const out: string[] = [];
   const a = prev.meta ?? {};
   const b = cur.meta ?? {};
-  if (cur.name !== prev.name) out.push(`Name: „${prev.name}“ → „${cur.name}“`);
+  if (cur.name !== prev.name)
+    out.push(i18n.t("backups:meta.name", { from: prev.name, to: cur.name }));
   if (
     has(a, "description") &&
     has(b, "description") &&
     (a.description ?? "") !== (b.description ?? "")
   ) {
-    out.push(b.description ? "Beschreibung geändert" : "Beschreibung entfernt");
+    out.push(
+      i18n.t(
+        b.description
+          ? "backups:meta.descriptionChanged"
+          : "backups:meta.descriptionRemoved",
+      ),
+    );
   }
   if (
     has(a, "image") &&
     has(b, "image") &&
     (a.image ?? null) !== (b.image ?? null)
   ) {
-    out.push(b.image ? "Bild geändert" : "Bild entfernt");
+    out.push(
+      i18n.t(
+        b.image ? "backups:meta.imageChanged" : "backups:meta.imageRemoved",
+      ),
+    );
   }
   if (
     has(a, "public") &&
@@ -47,14 +59,20 @@ export function metaChanges(
     b.public !== null &&
     b.public !== undefined
   ) {
-    out.push(b.public ? "Jetzt öffentlich" : "Jetzt privat");
+    out.push(i18n.t(b.public ? "backups:meta.public" : "backups:meta.private"));
   }
   if (
     has(a, "collaborative") &&
     has(b, "collaborative") &&
     Boolean(a.collaborative) !== Boolean(b.collaborative)
   ) {
-    out.push(b.collaborative ? "Jetzt gemeinsam" : "Nicht mehr gemeinsam");
+    out.push(
+      i18n.t(
+        b.collaborative
+          ? "backups:meta.collaborative"
+          : "backups:meta.notCollaborative",
+      ),
+    );
   }
   return out;
 }
@@ -64,9 +82,9 @@ export function readdBlockedReason(
   p: Pick<BackupPlaylist, "deleted" | "writable">,
   removed: number,
 ): string | undefined {
-  if (p.deleted) return "Die Playlist wurde gelöscht.";
-  if (!p.writable) return "Diese Playlist darfst du nicht ändern.";
-  if (removed === 0) return "In dieser Version wurde nichts entfernt.";
+  if (p.deleted) return i18n.t("backups:readdBlocked.deleted");
+  if (!p.writable) return i18n.t("backups:readdBlocked.notWritable");
+  if (removed === 0) return i18n.t("backups:readdBlocked.nothingRemoved");
   return undefined;
 }
 
@@ -74,12 +92,17 @@ export function readdBlockedReason(
 export function otherItemType(type: string | undefined): string {
   switch (type) {
     case "local":
-      return "Lokale Datei";
+      return i18n.t("backups:otherItem.local");
     case "episode":
-      return "Podcast-Folge";
+      return i18n.t("backups:otherItem.episode");
     case "removed":
-      return "Nicht mehr verfügbar";
+      return i18n.t("backups:otherItem.removed");
     default:
-      return type ? type : "Sonstiges";
+      return type ? type : i18n.t("backups:otherItem.other");
   }
+}
+
+/** Display name of a playlist; the liked songs get their name in the UI language. */
+export function playlistName(p: { name: string; isLiked?: boolean }): string {
+  return p.isLiked ? i18n.t("backups:likedSongs") : p.name;
 }

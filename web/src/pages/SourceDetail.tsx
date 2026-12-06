@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import {
   Bar,
@@ -55,12 +56,7 @@ import { cn } from "@/lib/utils";
 
 const NB = 100;
 
-const SPLITS: { value: SourceSplit; label: string }[] = [
-  { value: "day", label: "Tag" },
-  { value: "week", label: "Woche" },
-  { value: "month", label: "Monat" },
-  { value: "year", label: "Jahr" },
-];
+const SPLITS: SourceSplit[] = ["day", "week", "month", "year"];
 
 function isSplit(v: string | null): v is SourceSplit {
   return v === "day" || v === "week" || v === "month" || v === "year";
@@ -68,6 +64,7 @@ function isSplit(v: string | null): v is SourceSplit {
 
 /** Details of one listening source (/sources/detail?uri=…): plays, songs, skips. */
 export default function SourceDetail() {
+  const { t } = useTranslation("sources");
   const { interval } = useApp();
   const [params, setParams] = useSearchParams();
   const uri = params.get("uri") ?? "";
@@ -90,7 +87,7 @@ export default function SourceDetail() {
   });
   const data = q.data;
   const src = data?.source;
-  const name = src ? sourceName(src) : "Hörquelle";
+  const name = src ? sourceName(src) : t("detail.source");
   const link = src ? sourceLink(src) : null;
   const back = `/sources${fromUrl ? `?split=${fromUrl}` : ""}`;
 
@@ -102,15 +99,15 @@ export default function SourceDetail() {
         subtitle={
           src &&
           (name === typeLabel(src.type)
-            ? "Hörquelle"
-            : `${typeLabel(src.type)} · Hörquelle`)
+            ? t("detail.source")
+            : t("detail.typeSource", { type: typeLabel(src.type) }))
         }
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
               <Link to={back}>
                 <ArrowLeft className="mr-1.5 size-4" aria-hidden />
-                Alle Quellen
+                {t("detail.allSources")}
               </Link>
             </Button>
             {link && (
@@ -118,13 +115,13 @@ export default function SourceDetail() {
                 {link.external ? (
                   <a href={link.href} target="_blank" rel="noreferrer">
                     <ExternalLink className="mr-1.5 size-4" aria-hidden />
-                    In Spotify öffnen
+                    {t("detail.openInSpotify")}
                   </a>
                 ) : (
                   <Link to={link.href}>
                     {src?.type === "artist"
-                      ? "Künstler-Statistik"
-                      : "Album-Statistik"}
+                      ? t("detail.artistStats")
+                      : t("detail.albumStats")}
                   </Link>
                 )}
               </Button>
@@ -135,8 +132,8 @@ export default function SourceDetail() {
 
       {uri === "" && (
         <Panel>
-          <EmptyState title="Keine Quelle gewählt">
-            Wähle unter „Hörquellen“ eine Quelle aus.
+          <EmptyState title={t("detail.noneSelected.title")}>
+            {t("detail.noneSelected.text")}
           </EmptyState>
         </Panel>
       )}
@@ -156,17 +153,17 @@ export default function SourceDetail() {
             <p className="bg-muted text-muted-foreground flex items-start gap-2 rounded-lg px-4 py-2.5 text-sm">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                Die Quelle wird erst seit{" "}
-                {DateFormatter.longDate(new Date(data.contextSince))}{" "}
-                gespeichert. Ältere und importierte Plays fehlen hier.
+                {t("detail.since", {
+                  date: DateFormatter.longDate(new Date(data.contextSince)),
+                })}
               </span>
             </p>
           )}
           <Tiles data={data} />
           {data.source.count === 0 && data.source.events === 0 ? (
             <Panel>
-              <EmptyState title="Im gewählten Zeitraum nichts aus dieser Quelle">
-                Wähle oben einen anderen Zeitraum.
+              <EmptyState title={t("detail.emptyPeriod.title")}>
+                {t("detail.emptyPeriod.text")}
               </EmptyState>
             </Panel>
           ) : (
@@ -175,12 +172,15 @@ export default function SourceDetail() {
                 <div className="grid min-w-0 gap-3">
                   <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                     <span className="text-muted-foreground text-sm" aria-hidden>
-                      Zeitachse
+                      {t("split.label")}
                     </span>
                     <Segmented
-                      label="Zeitachse für den Verlauf"
+                      label={t("split.ariaLabel")}
                       value={split}
-                      options={SPLITS}
+                      options={SPLITS.map((v) => ({
+                        value: v,
+                        label: t(`split.${v}`),
+                      }))}
                       onChange={setSplit}
                     />
                   </div>
@@ -190,26 +190,29 @@ export default function SourceDetail() {
               </div>
               <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <Panel
-                  title="Songs aus dieser Quelle"
-                  description={`Meistgehört zuerst${data.songs.length >= NB ? ` (die ersten ${NB})` : ""}. Skips = übersprungen beim Abspielen aus dieser Quelle.`}
+                  title={t("detail.songs.title")}
+                  description={
+                    data.songs.length >= NB
+                      ? t("detail.songs.descriptionLimited", { nb: NB })
+                      : t("detail.songs.description")
+                  }
                   bodyClassName="px-2 sm:px-3"
                 >
                   {data.songs.length === 0 ? (
-                    <EmptyState title="Keine Songs" />
+                    <EmptyState title={t("detail.songs.empty")} />
                   ) : (
                     <SongList songs={data.songs} />
                   )}
                 </Panel>
                 <div className="grid gap-6">
                   <Panel
-                    title="Am häufigsten übersprungen"
-                    description="Höchste Skip-Quote in dieser Quelle, ab 2 gemessenen Wiedergaben"
+                    title={t("detail.mostSkipped.title")}
+                    description={t("detail.mostSkipped.description")}
                     bodyClassName="px-2 sm:px-3"
                   >
                     {data.mostSkipped.length === 0 ? (
-                      <EmptyState title="Nichts übersprungen">
-                        Der Skip-Tracker hat in dieser Quelle keinen Song
-                        mehrfach gemessen und übersprungen.
+                      <EmptyState title={t("detail.mostSkipped.empty.title")}>
+                        {t("detail.mostSkipped.empty.text")}
                       </EmptyState>
                     ) : (
                       <SongList songs={data.mostSkipped} skipFirst />
@@ -266,31 +269,40 @@ function SourceIcon({
 }
 
 function Tiles({ data }: { data: SourceDetailResponse }) {
+  const { t } = useTranslation("sources");
   const s = data.source;
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatTile
-        label="Plays"
+        label={t("detail.tiles.plays")}
         value={formatNumber(s.count)}
-        secondary={`${formatRatio(s.share, 1)} aller Plays mit Quelle`}
+        secondary={t("detail.tiles.share", { share: formatRatio(s.share, 1) })}
       />
-      <StatTile label="Hörzeit" value={formatDuration(s.durationMs)} />
       <StatTile
-        label="Verschiedene Songs"
+        label={t("detail.tiles.listeningTime")}
+        value={formatDuration(s.durationMs)}
+      />
+      <StatTile
+        label={t("detail.tiles.songs")}
         value={formatNumber(data.tracks)}
         secondary={
           data.lastPlayedAt
-            ? `zuletzt ${relativeTime(new Date(data.lastPlayedAt))}`
+            ? t("detail.lastPlayed", {
+                time: relativeTime(new Date(data.lastPlayedAt)),
+              })
             : undefined
         }
       />
       <StatTile
-        label="Skip-Quote"
+        label={t("detail.tiles.skipRate")}
         value={s.events > 0 ? formatRatio(s.skips / s.events, 0) : "–"}
         secondary={
           s.events > 0
-            ? `${formatNumber(s.skips)} von ${formatNumber(s.events)} übersprungen`
-            : "noch nicht gemessen"
+            ? t("detail.skippedOf", {
+                skips: formatNumber(s.skips),
+                total: formatNumber(s.events),
+              })
+            : t("detail.tiles.notMeasured")
         }
       />
     </div>
@@ -304,6 +316,7 @@ function TimelineChart({
   data: SourceDetailResponse;
   split: SourceSplit;
 }) {
+  const { t } = useTranslation("sources");
   const colors = useChartColors();
   const ax = axisProps(colors);
   const rows = fillTimeline(
@@ -321,14 +334,14 @@ function TimelineChart({
       <TooltipBox
         title={
           split === "week"
-            ? `Woche ab ${label(p.date, true)}`
+            ? t("chart.weekFrom", { date: label(p.date, true) })
             : label(p.date, true)
         }
         rows={[
           {
             color: colors.series[0],
             value: formatNumber(p.plays),
-            label: "Plays",
+            label: t("chart.plays"),
           },
         ]}
       />
@@ -336,16 +349,14 @@ function TimelineChart({
   };
   return (
     <ChartCard
-      title="Verlauf"
-      description="Plays aus dieser Quelle je Zeitabschnitt"
+      title={t("detail.timeline.title")}
+      description={t("detail.timeline.description")}
       height={260}
       empty={
-        rows.length === 0 ? (
-          <EmptyState title="Kein Verlauf in diesem Zeitraum" />
-        ) : undefined
+        rows.length === 0 ? <EmptyState title={t("chart.empty")} /> : undefined
       }
       table={{
-        columns: ["Zeitraum", "Plays"],
+        columns: [t("chart.period"), t("chart.plays")],
         rows: rows.map((r) => [label(r.date, true), formatNumber(r.plays)]),
       }}
       className="min-w-0"
@@ -378,7 +389,7 @@ function TimelineChart({
           />
           <Bar
             dataKey="plays"
-            name="Plays"
+            name={t("chart.plays")}
             fill={colors.series[0]}
             maxBarSize={28}
             radius={[3, 3, 0, 0]}
@@ -391,6 +402,7 @@ function TimelineChart({
 }
 
 function HoursChart({ hours }: { hours: number[] }) {
+  const { t } = useTranslation("sources");
   const colors = useChartColors();
   const ax = axisProps(colors);
   const rows = hours.map((plays, hour) => ({ hour, plays }));
@@ -399,12 +411,12 @@ function HoursChart({ hours }: { hours: number[] }) {
     if (!active || !p) return null;
     return (
       <TooltipBox
-        title={`${p.hour}:00 – ${p.hour}:59 Uhr`}
+        title={t("detail.hours.range", { hour: p.hour })}
         rows={[
           {
             color: colors.series[0],
             value: formatNumber(p.plays),
-            label: "Plays",
+            label: t("chart.plays"),
           },
         ]}
       />
@@ -412,16 +424,16 @@ function HoursChart({ hours }: { hours: number[] }) {
   };
   return (
     <ChartCard
-      title="Tageszeit"
-      description="Wann du aus dieser Quelle hörst (Plays je Stunde)"
+      title={t("detail.hours.title")}
+      description={t("detail.hours.description")}
       height={260}
       empty={
         hours.every((h) => h === 0) ? (
-          <EmptyState title="Keine Plays" />
+          <EmptyState title={t("detail.hours.empty")} />
         ) : undefined
       }
       table={{
-        columns: ["Stunde", "Plays"],
+        columns: [t("detail.hours.hour"), t("chart.plays")],
         rows: rows.map((r) => [`${r.hour}:00`, formatNumber(r.plays)]),
       }}
       className="min-w-0"
@@ -454,7 +466,7 @@ function HoursChart({ hours }: { hours: number[] }) {
           />
           <Bar
             dataKey="plays"
-            name="Plays"
+            name={t("chart.plays")}
             fill={colors.series[0]}
             radius={[3, 3, 0, 0]}
             isAnimationActive={false}
@@ -473,6 +485,7 @@ function SongList({
   songs: SourceSong[];
   skipFirst?: boolean;
 }) {
+  const { t } = useTranslation("sources");
   return (
     <ol className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
       {songs.map((s, i) => {
@@ -512,18 +525,23 @@ function SongList({
                     {formatRatio(s.skips / Math.max(1, s.events), 0)}
                   </span>
                   <span className="tabular text-muted-foreground block text-xs">
-                    {s.skips} von {s.events} übersprungen
+                    {t("detail.skippedOf", { skips: s.skips, total: s.events })}
                   </span>
                 </>
               ) : (
                 <>
                   <span className="tabular block text-sm font-medium">
-                    {formatNumber(s.plays)} {s.plays === 1 ? "Play" : "Plays"}
+                    {t("playsExact", {
+                      count: s.plays,
+                      n: formatNumber(s.plays),
+                    })}
                   </span>
                   <span className="tabular text-muted-foreground block text-xs">
                     {skips ??
                       (s.lastPlayedAt
-                        ? `zuletzt ${relativeTime(new Date(s.lastPlayedAt))}`
+                        ? t("detail.lastPlayed", {
+                            time: relativeTime(new Date(s.lastPlayedAt)),
+                          })
                         : "")}
                   </span>
                 </>
@@ -537,10 +555,11 @@ function SongList({
 }
 
 function Artists({ data }: { data: SourceDetailResponse }) {
+  const { t } = useTranslation("sources");
   return (
     <Panel
-      title="Künstler"
-      description="Am meisten gehört aus dieser Quelle"
+      title={t("detail.artists.title")}
+      description={t("detail.artists.description")}
       bodyClassName="px-2 sm:px-3"
     >
       <ol className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
@@ -568,7 +587,7 @@ function Artists({ data }: { data: SourceDetailResponse }) {
               </Link>
             </span>
             <span className="tabular text-muted-foreground shrink-0 text-sm">
-              {formatNumber(a.plays)} Plays
+              {t("plays", { count: a.plays, n: formatNumber(a.plays) })}
             </span>
           </li>
         ))}

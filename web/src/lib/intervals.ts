@@ -2,6 +2,7 @@
 // apps/client/src/services/intervals.ts. URL names stay the original English
 // ones ("Today", "This week", …) so share links of both apps are compatible.
 import type { Timesplit } from "@/api/types";
+import i18n from "@/i18n";
 import {
   addDays,
   getAppropriateTimesplitFromRange,
@@ -32,17 +33,21 @@ export interface ResolvedInterval {
 interface PresetDef {
   name: PresetName | "all";
   urlName: string;
-  label: string;
 }
 
-/** Order of the interval selector. */
+/** Order of the interval selector. Labels: presetLabel(name). */
 export const INTERVAL_OPTIONS: readonly PresetDef[] = [
-  { name: "today", urlName: "Today", label: "Heute" },
-  { name: "week", urlName: "This week", label: "Diese Woche" },
-  { name: "month", urlName: "This month", label: "Dieser Monat" },
-  { name: "year", urlName: "This year", label: "Dieses Jahr" },
-  { name: "all", urlName: "All", label: "Gesamt" },
+  { name: "today", urlName: "Today" },
+  { name: "week", urlName: "This week" },
+  { name: "month", urlName: "This month" },
+  { name: "year", urlName: "This year" },
+  { name: "all", urlName: "All" },
 ];
+
+/** Label of a preset in the UI language ("Heute", "Today", …). */
+export function presetLabel(name: PresetName | "all"): string {
+  return i18n.t(`common:intervals.${name}`);
+}
 
 export const DEFAULT_DETAIL: IntervalDetail = { type: "preset", name: "today" };
 
@@ -57,8 +62,8 @@ export function detailKey(detail: IntervalDetail): string {
 }
 
 export function detailLabel(detail: IntervalDetail): string {
-  if (detail.type === "custom") return "Eigener Zeitraum";
-  return INTERVAL_OPTIONS.find((o) => o.name === detail.name)?.label ?? "Heute";
+  if (detail.type === "custom") return i18n.t("common:intervals.custom");
+  return presetLabel(detail.name);
 }
 
 /** First listen minus one day (your_spotify getFirstListenedAt). */
@@ -216,38 +221,43 @@ export function customRangePresets(
     d.setFullYear(d.getFullYear() - n);
     return d;
   };
+  const label = (key: string) => i18n.t(`common:intervals.presets.${key}`);
   return [
-    { label: "Gestern", start: yesterday, end: endOf(startOfDay(now)) },
     {
-      label: "Letzte Woche",
+      label: label("yesterday"),
+      start: yesterday,
+      end: endOf(startOfDay(now)),
+    },
+    {
+      label: label("lastWeek"),
       start: lastWeekStart,
       end: endOf(startOfWeek(now)),
     },
     {
-      label: "Letzter Monat",
+      label: label("lastMonth"),
       start: lastMonthStart,
       end: endOf(startOfMonth(now)),
     },
     {
-      label: "Letztes Jahr",
+      label: label("lastYear"),
       start: lastYearStart,
       end: endOf(startOfYear(now)),
     },
     {
-      label: "Letzte 24 Stunden",
+      label: label("last24Hours"),
       start: new Date(now.getTime() - day),
       end: now,
     },
     {
-      label: "Letzte 7 Tage",
+      label: label("last7Days"),
       start: new Date(now.getTime() - 7 * day),
       end: now,
     },
-    { label: "Letzte 30 Tage", start: minusMonths(1), end: now },
-    { label: "Letzte 3 Monate", start: minusMonths(3), end: now },
-    { label: "Letzte 12 Monate", start: minusYears(1), end: now },
-    { label: "Letzte 2 Jahre", start: minusYears(2), end: now },
-    { label: "Letzte 10 Jahre", start: minusYears(10), end: now },
+    { label: label("last30Days"), start: minusMonths(1), end: now },
+    { label: label("last3Months"), start: minusMonths(3), end: now },
+    { label: label("last12Months"), start: minusYears(1), end: now },
+    { label: label("last2Years"), start: minusYears(2), end: now },
+    { label: label("last10Years"), start: minusYears(10), end: now },
   ];
 }
 

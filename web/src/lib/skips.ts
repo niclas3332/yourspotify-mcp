@@ -1,5 +1,6 @@
 // Formatting for the skips page (/api/skips).
 import type { SkipsResponse } from "@/api/types";
+import i18n from "@/i18n";
 import { DateFormatter } from "./date";
 import { formatRatio, formatTrackLength } from "./format";
 
@@ -15,7 +16,11 @@ export function formatListened(
   durationMs: number,
   ratio: number,
 ): string {
-  return `Ø ${formatTrackLength(avgListenedMs)} von ${formatTrackLength(durationMs)} (${formatRate(ratio)})`;
+  return i18n.t("skips:listened", {
+    listened: formatTrackLength(avgListenedMs),
+    duration: formatTrackLength(durationMs),
+    rate: formatRate(ratio),
+  });
 }
 
 export type SkipState = "disabled" | "waiting" | "empty" | "data";
@@ -41,7 +46,7 @@ export function trackedSinceLabel(trackedSince: string | null): string | null {
   if (!trackedSince) return null;
   const d = new Date(trackedSince);
   if (Number.isNaN(d.getTime())) return null;
-  return `seit ${DateFormatter.longDate(d)}`;
+  return i18n.t("skips:trackedSince", { date: DateFormatter.longDate(d) });
 }
 
 /** True if the measurement started after the start of the interval (partial coverage). */

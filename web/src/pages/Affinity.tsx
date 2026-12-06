@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { HeartHandshake, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { CollaborativeMode } from "@/api/types";
 import { IntervalSelector } from "@/components/IntervalSelector";
 import { PageHeader } from "@/components/PageHeader";
@@ -15,24 +16,10 @@ import { cn } from "@/lib/utils";
 
 type AffinityType = "songs" | "albums" | "artists";
 
-const MODES: { value: CollaborativeMode; label: string; text: string }[] = [
-  {
-    value: "minima",
-    label: "Minima",
-    text: "Zählt für jeden Eintrag den kleinsten Anteil unter allen Personen. Oben steht, was alle gleichermaßen gern hören.",
-  },
-  {
-    value: "average",
-    label: "Durchschnitt",
-    text: "Zählt den Durchschnitt der Anteile. Ein Eintrag kann oben stehen, wenn eine Person ihn sehr oft und die anderen ihn selten hören.",
-  },
-];
+// Labels and texts: affinity namespace, modes.<mode> and types.<type>.
+const MODES: CollaborativeMode[] = ["minima", "average"];
 
-const TYPES: { value: AffinityType; label: string }[] = [
-  { value: "songs", label: "Songs" },
-  { value: "albums", label: "Alben" },
-  { value: "artists", label: "Artists" },
-];
+const TYPES: AffinityType[] = ["songs", "albums", "artists"];
 
 function RadioCard({
   name,
@@ -74,6 +61,7 @@ function RadioCard({
 }
 
 export default function Affinity() {
+  const { t } = useTranslation("affinity");
   const { user, prefs, accounts } = useApp();
   const navigate = useNavigate();
   const [others, setOthers] = useState<string[]>([]);
@@ -86,8 +74,8 @@ export default function Affinity() {
 
   const header = (
     <PageHeader
-      title="Affinität"
-      subtitle="Finde heraus, welche Musik du mit anderen Personen dieser Instanz gemeinsam hast."
+      title={t("title")}
+      subtitle={t("subtitle")}
       showInterval={false}
     />
   );
@@ -108,11 +96,9 @@ export default function Affinity() {
         <Panel>
           <EmptyState
             icon={<HeartHandshake className="size-6" />}
-            title="Affinität ist ausgeschaltet"
+            title={t("disabled.title")}
           >
-            Die Affinität vergleicht die Hördaten mehrerer Personen. Deshalb
-            muss ein Admin sie zuerst erlauben, unter Einstellungen, Bereich
-            Admin.
+            {t("disabled.text")}
           </EmptyState>
         </Panel>
       </>
@@ -144,16 +130,13 @@ export default function Affinity() {
           if (others.length > 0) submit();
         }}
       >
-        <Panel
-          title="Personen"
-          description="Wähle mindestens eine weitere Person aus."
-        >
+        <Panel title={t("people.title")} description={t("people.description")}>
           <ul className="grid gap-1">
             <li className="flex items-center gap-3 rounded-lg px-2 py-2">
               <Checkbox id="aff-me" checked disabled />
               <Label htmlFor="aff-me" className="font-normal">
                 {user.username}{" "}
-                <span className="text-muted-foreground">(du)</span>
+                <span className="text-muted-foreground">{t("people.you")}</span>
               </Label>
             </li>
             {otherAccounts.map((a) => (
@@ -178,48 +161,48 @@ export default function Affinity() {
           {otherAccounts.length === 0 && (
             <EmptyState
               icon={<Users className="size-6" />}
-              title="Keine weiteren Personen"
+              title={t("noOthers.title")}
               className="mt-2"
             >
-              Auf dieser Instanz gibt es noch keine anderen Konten.
+              {t("noOthers.text")}
             </EmptyState>
           )}
         </Panel>
 
         <div className="grid content-start gap-5">
-          <Panel title="Berechnung">
+          <Panel title={t("calculation")}>
             <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm font-medium">Modus</legend>
+              <legend className="mb-2 text-sm font-medium">{t("mode")}</legend>
               {MODES.map((m) => (
                 <RadioCard
-                  key={m.value}
+                  key={m}
                   name="mode"
-                  checked={mode === m.value}
-                  onChange={() => setMode(m.value)}
-                  label={m.label}
+                  checked={mode === m}
+                  onChange={() => setMode(m)}
+                  label={t(`modes.${m}.label`)}
                 >
-                  {m.text}
+                  {t(`modes.${m}.text`)}
                 </RadioCard>
               ))}
             </fieldset>
             <fieldset className="mt-5 grid gap-2">
               <legend className="mb-2 text-sm font-medium">
-                Was soll verglichen werden?
+                {t("compareWhat")}
               </legend>
               <div className="grid grid-cols-3 gap-2">
-                {TYPES.map((t) => (
+                {TYPES.map((value) => (
                   <RadioCard
-                    key={t.value}
+                    key={value}
                     name="type"
-                    checked={type === t.value}
-                    onChange={() => setType(t.value)}
-                    label={t.label}
+                    checked={type === value}
+                    onChange={() => setType(value)}
+                    label={t(`types.${value}`)}
                   />
                 ))}
               </div>
             </fieldset>
             <div className="mt-5 grid gap-2">
-              <span className="text-sm font-medium">Zeitraum</span>
+              <span className="text-sm font-medium">{t("period")}</span>
               <IntervalSelector
                 value={detail}
                 onChange={setDetail}
@@ -231,12 +214,12 @@ export default function Affinity() {
           <div className="flex flex-wrap items-center justify-end gap-3">
             {others.length === 0 && (
               <span className="text-muted-foreground text-sm">
-                Wähle zuerst eine Person aus.
+                {t("chooseFirst")}
               </span>
             )}
             <Button type="submit" disabled={others.length === 0}>
               <HeartHandshake className="mr-1.5 size-4" aria-hidden />
-              Affinität berechnen
+              {t("calculate")}
             </Button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ListPlus, MoreHorizontal, Play, X, Music2, Mic2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ export function SelectableTrackList({
   children,
   className,
 }: ListProps) {
+  const { t } = useTranslation("components");
   const { guest } = useApp();
   const { openPlaylist } = usePlaylist();
   const count = selection.selectedIds.length;
@@ -155,10 +157,10 @@ export function SelectableTrackList({
           <ContextMenuTrigger asChild>{list}</ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuLabel>
-              {count} {count === 1 ? "Song" : "Songs"} ausgewählt
+              {t("trackSelection.selected", { count })}
             </ContextMenuLabel>
             <ContextMenuItem onSelect={addToPlaylist} disabled={count === 0}>
-              <ListPlus aria-hidden /> Zur Playlist hinzufügen
+              <ListPlus aria-hidden /> {t("trackSelection.addToPlaylist")}
             </ContextMenuItem>
           </ContextMenuContent>
         </ContextMenu>
@@ -170,7 +172,7 @@ export function SelectableTrackList({
             className="bg-popover text-popover-foreground flex items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-4 text-sm shadow-lg"
           >
             <span className="tabular font-medium">
-              {count} {count === 1 ? "Song" : "Songs"} ausgewählt
+              {t("trackSelection.selected", { count })}
             </span>
             {!guest && (
               <Button
@@ -179,7 +181,7 @@ export function SelectableTrackList({
                 onClick={addToPlaylist}
               >
                 <ListPlus className="mr-1.5 size-4" aria-hidden />
-                Zur Playlist hinzufügen
+                {t("trackSelection.addToPlaylist")}
               </Button>
             )}
             <Button
@@ -187,7 +189,7 @@ export function SelectableTrackList({
               variant="ghost"
               className="size-8 rounded-full"
               onClick={selection.clear}
-              aria-label="Auswahl aufheben"
+              aria-label={t("trackSelection.clearSelection")}
             >
               <X className="size-4" />
             </Button>
@@ -214,6 +216,7 @@ export function TrackOptions({
   track: { id: string; name: string };
   artistId?: string;
 }) {
+  const { t } = useTranslation("components");
   const { guest } = useApp();
   const { openPlaylist } = usePlaylist();
   const play = usePlay();
@@ -225,7 +228,7 @@ export function TrackOptions({
           variant="ghost"
           size="icon"
           className="size-8 opacity-70 group-hover/row:opacity-100 focus-visible:opacity-100"
-          aria-label={`Optionen für „${track.name}“`}
+          aria-label={t("trackSelection.options", { name: track.name })}
         >
           <MoreHorizontal className="size-4" />
         </Button>
@@ -233,7 +236,7 @@ export function TrackOptions({
       <DropdownMenuContent align="end">
         {!guest && (
           <DropdownMenuItem onSelect={() => void play(track.id, track.name)}>
-            <Play aria-hidden /> Abspielen
+            <Play aria-hidden /> {t("common:actions.play")}
           </DropdownMenuItem>
         )}
         {!guest && (
@@ -242,15 +245,15 @@ export function TrackOptions({
               openPlaylist({ type: "specific", songIds: [track.id] })
             }
           >
-            <ListPlus aria-hidden /> Zur Playlist hinzufügen
+            <ListPlus aria-hidden /> {t("trackSelection.addToPlaylist")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => navigate(`/song/${track.id}`)}>
-          <Music2 aria-hidden /> Song-Statistik
+          <Music2 aria-hidden /> {t("trackSelection.songStats")}
         </DropdownMenuItem>
         {artistId && (
           <DropdownMenuItem onSelect={() => navigate(`/artist/${artistId}`)}>
-            <Mic2 aria-hidden /> Artist-Statistik
+            <Mic2 aria-hidden /> {t("trackSelection.artistStats")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

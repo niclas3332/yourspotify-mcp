@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { api } from "@/api/endpoints";
 import type { WrappedEntry } from "@/api/types";
@@ -21,6 +22,7 @@ export function UploadZipButton({
   onDone: (entry: WrappedEntry) => void;
   variant?: ButtonProps["variant"];
 }) {
+  const { t } = useTranslation("wrapped");
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,12 +30,12 @@ export function UploadZipButton({
     setBusy(true);
     try {
       const entry = await api.uploadWrapped(file, id);
-      toast.success(id ? "Dateien ersetzt" : "Wrapped hochgeladen", {
+      toast.success(id ? t("upload.replaced") : t("upload.uploaded"), {
         description: entry.title,
       });
       onDone(entry);
     } catch (err) {
-      toast.error("Upload fehlgeschlagen", { description: errorText(err) });
+      toast.error(t("upload.failed"), { description: errorText(err) });
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";
@@ -56,7 +58,7 @@ export function UploadZipButton({
         variant={variant}
         disabled={busy}
         onClick={() => input.current?.click()}
-        title="ZIP-Datei mit index.html und weiteren Dateien (max. 30 MB)"
+        title={t("upload.title")}
       >
         {busy ? (
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />

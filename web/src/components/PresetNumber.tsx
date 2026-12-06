@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ export function PresetNumber({
   max: number;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation("components");
   const id = useId();
   return (
     <div
@@ -58,7 +60,7 @@ export function PresetNumber({
         })}
       </div>
       <label htmlFor={id} className="sr-only">
-        {label} (eigener Wert)
+        {t("presetNumber.customValue", { label })}
       </label>
       {/* <Input> wraps itself in a full-width div: size it from outside. */}
       <div className="w-20 shrink-0">

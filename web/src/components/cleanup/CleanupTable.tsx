@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ArrowDown, ArrowRightLeft, ArrowUp, ShieldCheck } from "lucide-react";
 import { PlayCover } from "@/components/Cover";
@@ -10,7 +11,7 @@ import {
 import { DateFormatter, relativeTime } from "@/lib/date";
 import {
   DEFAULT_DIR,
-  LIKED_ELSEWHERE_HINT,
+  likedElsewhereHint,
   likedElsewhereLabel,
   skipNumbers,
   type EvaluatedTrack,
@@ -117,6 +118,7 @@ export function CleanupTable({
   skipIncludeHistory,
   contextSince,
 }: Props) {
+  const { t } = useTranslation("cleanup");
   const [limit, setLimit] = useState(STEP);
   const shown = rows.slice(0, limit);
 
@@ -124,7 +126,7 @@ export function CleanupTable({
     <>
       <div
         role="grid"
-        aria-label="Songs der Quelle"
+        aria-label={t("table.label")}
         aria-multiselectable
         aria-rowcount={rows.length}
       >
@@ -136,39 +138,39 @@ export function CleanupTable({
           )}
         >
           <SortHeader
-            label="Nr."
+            label={t("table.number")}
             sortKey="position"
             sort={sort}
             onSort={onSort}
             className="text-right"
           />
           <span role="columnheader">
-            <span className="sr-only">Cover</span>
+            <span className="sr-only">{t("table.cover")}</span>
           </span>
-          <span role="columnheader">Titel</span>
+          <span role="columnheader">{t("table.title")}</span>
           <SortHeader
-            label="Hinzugefügt"
+            label={t("table.added")}
             sortKey="added"
             sort={sort}
             onSort={onSort}
             className="hidden md:block"
           />
           <SortHeader
-            label="Plays"
+            label={t("table.plays")}
             sortKey="plays"
             sort={sort}
             onSort={onSort}
             className="text-right"
           />
           <SortHeader
-            label="Zuletzt gehört"
+            label={t("table.lastPlayed")}
             sortKey="lastPlayed"
             sort={sort}
             onSort={onSort}
             className="hidden md:block"
           />
           <span role="columnheader" className="hidden text-right xl:block">
-            Skips
+            {t("table.skips")}
           </span>
         </div>
         <div role="rowgroup">
@@ -209,13 +211,12 @@ function Row({
   skipIncludeHistory: boolean;
   contextSince: string | null;
 }) {
+  const { t } = useTranslation("cleanup");
   const { item, reasons } = row;
   const { track } = item;
   const skip = skipNumbers(item, skipOnlySource, skipIncludeHistory);
   const sourceKnown = item.sourcePlays + item.otherPlays > 0;
-  const sinceText = contextSince
-    ? ` seit ${DateFormatter.dayMonthYear(new Date(contextSince))}`
-    : "";
+  const hint = likedElsewhereHint();
   const added = item.addedAt ? new Date(item.addedAt) : null;
   const last = item.lastPlayedAt ? new Date(item.lastPlayedAt) : null;
   return (
@@ -246,7 +247,7 @@ function Row({
             target="_blank"
             rel="noreferrer"
             className="hover:underline"
-            title={`${track.name} – Song-Statistik in neuem Tab öffnen`}
+            title={t("table.openSong", { name: track.name })}
           >
             {track.name}
           </Link>
@@ -265,10 +266,23 @@ function Row({
         {sourceKnown && (
           <span
             className="tabular text-muted-foreground block truncate text-xs"
-            title={`Plays mit bekannter Quelle${sinceText}: ${item.sourcePlays} aus dieser Quelle, ${item.otherPlays} aus anderen Quellen (andere Playlist, Album, Suche, Einzeltitel)`}
+            title={
+              contextSince
+                ? t("table.sourcePlaysSince", {
+                    date: DateFormatter.dayMonthYear(new Date(contextSince)),
+                    here: item.sourcePlays,
+                    other: item.otherPlays,
+                  })
+                : t("table.sourcePlays", {
+                    here: item.sourcePlays,
+                    other: item.otherPlays,
+                  })
+            }
           >
-            {formatNumber(item.sourcePlays)}× hier ·{" "}
-            {formatNumber(item.otherPlays)}× woanders gehört
+            {t("table.hereElsewhere", {
+              here: formatNumber(item.sourcePlays),
+              other: formatNumber(item.otherPlays),
+            })}
           </span>
         )}
         {(reasons.length > 0 || row.elsewhereNote) && (
@@ -276,23 +290,21 @@ function Row({
             {reasons.map((r) => (
               <Chip
                 key={r.kind}
-                title={
-                  r.kind === "likedElsewhere" ? LIKED_ELSEWHERE_HINT : undefined
-                }
+                title={r.kind === "likedElsewhere" ? hint : undefined}
               >
                 {r.label}
               </Chip>
             ))}
             {row.elsewhereNote && (
-              <Chip tone="elsewhere" title={LIKED_ELSEWHERE_HINT}>
+              <Chip tone="elsewhere" title={hint}>
                 <ArrowRightLeft className="size-3" aria-hidden />{" "}
                 {likedElsewhereLabel(item)}
               </Chip>
             )}
             {row.protected && (
               <Chip tone="protect">
-                <ShieldCheck className="size-3" aria-hidden /> Geschützt, neu
-                hinzugefügt
+                <ShieldCheck className="size-3" aria-hidden />{" "}
+                {t("table.protected")}
               </Chip>
             )}
           </span>
@@ -316,9 +328,11 @@ function Row({
         </span>
         <span
           className="tabular text-muted-foreground hidden text-xs whitespace-nowrap sm:block"
-          title="Plays seit dem Hinzufügen"
+          title={t("table.playsSinceAdded")}
         >
-          {formatNumber(item.playsSinceAdded)} seit Hinzuf.
+          {t("table.playsSinceAddedShort", {
+            n: formatNumber(item.playsSinceAdded),
+          })}
         </span>
       </span>
       <span
@@ -333,7 +347,7 @@ function Row({
             {relativeTime(last)}
           </time>
         ) : (
-          "nie"
+          t("table.never")
         )}
       </span>
       <span
@@ -342,9 +356,12 @@ function Row({
       >
         {skip.events > 0 ? (
           <span
-            title={`${skip.skips} von ${skip.events} ${skipIncludeHistory ? "Wiedergaben (gemessen und Datenexport)" : "gemessenen Wiedergaben"} übersprungen`}
+            title={t(
+              skipIncludeHistory ? "table.skipTitleHistory" : "table.skipTitle",
+              { skips: skip.skips, events: skip.events },
+            )}
           >
-            {skip.skips} von {skip.events}
+            {t("table.skipCount", { skips: skip.skips, events: skip.events })}
           </span>
         ) : (
           "–"

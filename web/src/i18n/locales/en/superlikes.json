@@ -1,0 +1,24 @@
+{
+  "title": "Superlikes",
+  "subtitle": "Your multiple likes and contexts. Stored only in this app, Spotify stays unchanged.",
+  "context": "Context:",
+  "all": "All superlikes",
+  "ranking": "Ranking",
+  "periods": {
+    "last30": "30 days",
+    "last365": "12 months",
+    "all": "All time"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "ranking": "Give a song a superlike on its song page or via MCP.",
+    "context": "No song is assigned to this context."
+  },
+  "unknownSource": "Unknown",
+  "undoFailed": "Undo failed.",
+  "via": "via",
+  "lastSuperlike": "Last superlike",
+  "assignedAt": "Assigned on",
+  "undo": "Undo latest superlike",
+  "undoFor": "Undo latest superlike of {{name}}"
+}

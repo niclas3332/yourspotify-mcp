@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api/client";
+import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export function Spinner({
   className,
-  label = "Lädt …",
+  label,
 }: {
   className?: string;
   label?: string;
 }) {
+  const { t } = useTranslation("components");
   return (
     <span
       role="status"
@@ -19,7 +22,7 @@ export function Spinner({
       )}
     >
       <Loader2 className="size-4 animate-spin" aria-hidden />
-      <span>{label}</span>
+      <span>{label ?? t("states.loading")}</span>
     </span>
   );
 }
@@ -51,17 +54,23 @@ export function EmptyState({
   );
 }
 
-/** Error text for an API error (German). */
+/** Error text for an API error (in the UI language). */
 export function errorText(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.status === 403) return "Dafür fehlen dir die Rechte.";
-    if (err.status === 404) return "Nicht gefunden.";
+    if (err.status === 403) return i18n.t("common:errors.forbidden");
+    if (err.status === 404) return i18n.t("common:errors.notFound");
     if (err.status >= 500)
-      return `Der Server hat einen Fehler gemeldet (${err.status}${err.code ? `, ${err.code}` : ""}).`;
-    return err.message || err.code || `Fehler ${err.status}`;
+      return i18n.t("common:errors.server", {
+        detail: `${err.status}${err.code ? `, ${err.code}` : ""}`,
+      });
+    return (
+      err.message ||
+      err.code ||
+      i18n.t("common:errors.status", { status: err.status })
+    );
   }
-  if (err instanceof TypeError) return "Der Server ist nicht erreichbar.";
-  return "Unbekannter Fehler.";
+  if (err instanceof TypeError) return i18n.t("common:errors.unreachable");
+  return i18n.t("common:errors.unknown");
 }
 
 export function ErrorState({
@@ -73,6 +82,7 @@ export function ErrorState({
   retry?: () => void;
   className?: string;
 }) {
+  const { t } = useTranslation("components");
   return (
     <div
       role="alert"
@@ -82,14 +92,14 @@ export function ErrorState({
       )}
     >
       <AlertCircle className="size-4 shrink-0" aria-hidden />
-      <span>Konnte nicht geladen werden: {errorText(error)}</span>
+      <span>{t("states.loadError", { error: errorText(error) })}</span>
       {retry && (
         <button
           type="button"
           onClick={retry}
           className="text-foreground underline underline-offset-4"
         >
-          Erneut versuchen
+          {t("common:actions.retry")}
         </button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { BestPeriod } from "@/api/types";
 import { DateFormatter } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
@@ -6,14 +7,15 @@ import { Panel } from "../Panel";
 
 /** The two months with the most plays, with their share of all plays of the entity. */
 export function BestPeriodCard({ periods }: { periods: BestPeriod[] }) {
+  const { t } = useTranslation("entity");
   const top = periods.slice(0, 2);
   return (
     <Panel
-      title="Beste Monate"
-      description="Monate, in denen du am meisten gehört hast"
+      title={t("bestPeriod.title")}
+      description={t("bestPeriod.description")}
     >
       {top.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Keine Daten.</p>
+        <p className="text-muted-foreground text-sm">{t("noData")}</p>
       ) : (
         <ol className="grid gap-3">
           {top.map((p, i) => {
@@ -29,7 +31,11 @@ export function BestPeriodCard({ periods }: { periods: BestPeriod[] }) {
                     {DateFormatter.monthYear(buildFromDateId(p._id))}
                   </span>
                   <span className="tabular text-muted-foreground text-sm">
-                    {formatNumber(p.count)}-mal, {share} %
+                    {t("bestPeriod.countShare", {
+                      count: p.count,
+                      n: formatNumber(p.count),
+                      share,
+                    })}
                   </span>
                 </div>
                 <div

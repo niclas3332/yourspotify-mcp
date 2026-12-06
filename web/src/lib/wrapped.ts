@@ -1,6 +1,7 @@
 // Formatting for the Wrapped pages.
+import i18n from "@/i18n";
 import { DateFormatter } from "@/lib/date";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, numberLocale } from "@/lib/format";
 
 /** "2026-12-04" → local date (no UTC shift). */
 export function parseDay(day: string): Date | null {
@@ -19,8 +20,12 @@ export function formatWrappedPeriod(
   if (f && t) {
     return `${DateFormatter.dayMonthYear(f)} – ${DateFormatter.dayMonthYear(t)}`;
   }
-  if (f) return `ab ${DateFormatter.dayMonthYear(f)}`;
-  if (t) return `bis ${DateFormatter.dayMonthYear(t)}`;
+  if (f)
+    return i18n.t("wrapped:period.from", {
+      date: DateFormatter.dayMonthYear(f),
+    });
+  if (t)
+    return i18n.t("wrapped:period.to", { date: DateFormatter.dayMonthYear(t) });
   return "";
 }
 
@@ -29,7 +34,7 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${formatNumber(bytes)} B`;
   if (bytes < 1024 * 1024)
     return `${formatNumber(Math.round(bytes / 1024))} KB`;
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MB`;
+  return `${new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MB`;
 }
 
 /** Sandbox flags of the iframe (same as the server's CSP). */

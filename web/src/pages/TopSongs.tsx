@@ -1,4 +1,5 @@
 import { ListMusic } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api, PAGE_SIZE } from "@/api/endpoints";
 import type { TopSong } from "@/api/types";
 import { PlayCover } from "@/components/Cover";
@@ -32,6 +33,7 @@ const GRID =
   "grid-cols-[2rem_44px_minmax(0,1fr)_3.5rem_2rem] md:grid-cols-[2.5rem_44px_minmax(0,1fr)_3.5rem_4.5rem_8rem_2rem] lg:grid-cols-[2.5rem_44px_minmax(0,1.5fr)_minmax(0,1fr)_3.5rem_4.5rem_8rem_2rem]";
 
 export default function TopSongs() {
+  const { t } = useTranslation("stats");
   const { interval, user, guest } = useApp();
   const { openPlaylist } = usePlaylist();
   const key = intervalKey(interval);
@@ -55,23 +57,25 @@ export default function TopSongs() {
         },
       },
       {
-        suggestedName: `Top-Songs ${intervalToDisplay(interval.start, interval.end)}`,
+        suggestedName: t("topSongs.playlistName", {
+          interval: intervalToDisplay(interval.start, interval.end),
+        }),
       },
     );
 
   return (
     <>
       <PageHeader
-        title="Top-Songs"
-        subtitle="Die Songs, die du im gewählten Zeitraum am meisten gehört hast."
+        title={t("topSongs.title")}
+        subtitle={t("topSongs.subtitle")}
       />
       <TopListShell
-        title="Rangliste"
+        title={t("ranking")}
         actions={
           !guest && list.items.length > 0 ? (
             <Button size="sm" variant="outline" onClick={createPlaylist}>
               <ListMusic className="mr-1.5 size-4" aria-hidden />
-              Playlist erstellen
+              {t("createPlaylist")}
             </Button>
           ) : undefined
         }
@@ -79,35 +83,38 @@ export default function TopSongs() {
         error={list.error}
         retry={() => void list.refetch()}
         isEmpty={list.items.length === 0}
-        emptyTitle="Keine Songs in diesem Zeitraum"
+        emptyTitle={t("topSongs.empty")}
         hasMore={list.hasMore}
         isFetchingMore={list.isFetchingMore}
         loadMore={list.loadMore}
       >
         <p className="text-muted-foreground px-2 pb-3 text-xs">
-          Klicke Zeilen an, um sie auszuwählen (Strg/Cmd für mehrere, Umschalt
-          für einen Bereich). Rechtsklick öffnet das Menü.
+          {t("topSongs.selectionHint")}
         </p>
         <SelectableTrackList
-          label="Top-Songs"
+          label={t("topSongs.title")}
           selection={selection}
           header={
             <TopHeader className={GRID}>
               <ColumnHeader className="text-right">#</ColumnHeader>
               <ColumnHeader>
-                <span className="sr-only">Cover</span>
+                <span className="sr-only">{t("columns.cover")}</span>
               </ColumnHeader>
-              <ColumnHeader>Titel</ColumnHeader>
-              <ColumnHeader className="hidden lg:block">Album</ColumnHeader>
-              <ColumnHeader className="hidden text-right md:block">
-                Dauer
+              <ColumnHeader>{t("columns.title")}</ColumnHeader>
+              <ColumnHeader className="hidden lg:block">
+                {t("columns.album")}
               </ColumnHeader>
-              <ColumnHeader className="text-right">Gehört</ColumnHeader>
               <ColumnHeader className="hidden text-right md:block">
-                Gesamtzeit
+                {t("columns.duration")}
+              </ColumnHeader>
+              <ColumnHeader className="text-right">
+                {t("columns.listened")}
+              </ColumnHeader>
+              <ColumnHeader className="hidden text-right md:block">
+                {t("columns.totalTime")}
               </ColumnHeader>
               <ColumnHeader>
-                <span className="sr-only">Optionen</span>
+                <span className="sr-only">{t("columns.options")}</span>
               </ColumnHeader>
             </TopHeader>
           }

@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import {
   Bar,
@@ -55,12 +56,7 @@ import { cn } from "@/lib/utils";
 
 const NB = 30;
 
-const SPLITS: { value: SourceSplit; label: string }[] = [
-  { value: "day", label: "Tag" },
-  { value: "week", label: "Woche" },
-  { value: "month", label: "Monat" },
-  { value: "year", label: "Jahr" },
-];
+const SPLITS: SourceSplit[] = ["day", "week", "month", "year"];
 
 function isSplit(v: string | null): v is SourceSplit {
   return v === "day" || v === "week" || v === "month" || v === "year";
@@ -73,6 +69,7 @@ function typeColor(type: string): string {
 }
 
 export default function Sources() {
+  const { t } = useTranslation("sources");
   const { interval } = useApp();
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get("split");
@@ -95,10 +92,7 @@ export default function Sources() {
 
   return (
     <>
-      <PageHeader
-        title="Hörquellen"
-        subtitle="Woher du hörst: Lieblingssongs, Playlists, Alben oder einzelne Songs."
-      />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {q.error && !data && (
         <ErrorState error={q.error} retry={() => void q.refetch()} />
@@ -110,12 +104,9 @@ export default function Sources() {
         <Panel>
           <EmptyState
             icon={<Waypoints className="size-6" />}
-            title="Die Quelle wird ab jetzt gesammelt"
+            title={t("collecting.title")}
           >
-            Ab jetzt speichert der Server bei jedem Play, aus welcher Quelle er
-            gestartet wurde (Lieblingssongs, Playlist, Album, Suche). Sobald du
-            Musik hörst, erscheinen hier die ersten Werte. Ältere und
-            importierte Plays haben keine Quelle.
+            {t("collecting.text")}
           </EmptyState>
         </Panel>
       )}
@@ -127,38 +118,39 @@ export default function Sources() {
           <p className="bg-muted text-muted-foreground flex items-start gap-2 rounded-lg px-4 py-2.5 text-sm">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Die Quelle wird erst seit{" "}
-              {DateFormatter.longDate(new Date(data.contextSince))} gespeichert.
-              Ältere und importierte Plays zählen als „unbekannt“.
+              {t("since", {
+                date: DateFormatter.longDate(new Date(data.contextSince)),
+              })}
             </span>
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatTile
-              label="Plays mit bekannter Quelle"
+              label={t("stats.known")}
               value={formatNumber(data.totals.known)}
-              secondary={`von ${formatNumber(data.totals.plays)}`}
+              secondary={t("stats.ofPlays", {
+                n: formatNumber(data.totals.plays),
+              })}
             />
             <StatTile
-              label="Aus Lieblingssongs"
+              label={t("stats.fromCollection")}
               value={formatRatio(typeShare(data, "collection"), 0)}
             />
             <StatTile
-              label="Aus Playlists"
+              label={t("stats.fromPlaylists")}
               value={formatRatio(typeShare(data, "playlist"), 0)}
             />
             <StatTile
-              label="Plays ohne Quelle"
+              label={t("stats.unknown")}
               value={formatNumber(data.totals.unknown)}
-              secondary="unbekannt"
+              secondary={t("stats.unknownHint")}
             />
           </div>
 
           {data.totals.known === 0 ? (
             <Panel>
-              <EmptyState title="Keine Plays mit bekannter Quelle">
-                Im gewählten Zeitraum gibt es keine Plays, deren Quelle
-                gespeichert ist. Wähle oben einen späteren Zeitraum.
+              <EmptyState title={t("noKnown.title")}>
+                {t("noKnown.text")}
               </EmptyState>
             </Panel>
           ) : (
@@ -168,12 +160,15 @@ export default function Sources() {
                 <div className="grid min-w-0 gap-3">
                   <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                     <span className="text-muted-foreground text-sm" aria-hidden>
-                      Zeitachse
+                      {t("split.label")}
                     </span>
                     <Segmented
-                      label="Zeitachse für den Verlauf"
+                      label={t("split.ariaLabel")}
                       value={split}
-                      options={SPLITS}
+                      options={SPLITS.map((v) => ({
+                        value: v,
+                        label: t(`split.${v}`),
+                      }))}
                       onChange={setSplit}
                     />
                   </div>
@@ -204,13 +199,14 @@ function LoadingState() {
 
 /** Share per type as horizontal bars (sorted by count, as the server sends it). */
 function TypeDistribution({ data }: { data: SourcesResponse }) {
+  const { t } = useTranslation("sources");
   const rows = data.byType.filter((b) => b.count > 0);
   return (
     <Panel
-      title="Verteilung nach Art"
-      description="Anteil an den Plays mit bekannter Quelle"
+      title={t("distribution.title")}
+      description={t("distribution.description")}
     >
-      <ul className="grid gap-3" aria-label="Verteilung nach Art">
+      <ul className="grid gap-3" aria-label={t("distribution.title")}>
         {rows.map((b) => {
           const share = data.totals.known > 0 ? b.count / data.totals.known : 0;
           return (
@@ -261,6 +257,7 @@ function TimelineChart({
   data: SourcesResponse;
   split: SourceSplit;
 }) {
+  const { t } = useTranslation("sources");
   const colors = useChartColors();
   const ax = axisProps(colors);
   const types = presentTypes(data);
@@ -275,23 +272,23 @@ function TimelineChart({
     if (!active || !p) return null;
     const tipRows = [...types]
       .reverse()
-      .filter((t) => Number(p[t] ?? 0) > 0)
-      .map((t) => ({
-        color: typeColor(t),
-        value: formatNumber(Number(p[t] ?? 0)),
-        label: typeLabel(t),
+      .filter((type) => Number(p[type] ?? 0) > 0)
+      .map((type) => ({
+        color: typeColor(type),
+        value: formatNumber(Number(p[type] ?? 0)),
+        label: typeLabel(type),
       }));
     return (
       <TooltipBox
         title={
           split === "week"
-            ? `Woche ab ${label(p.date, true)}`
+            ? t("chart.weekFrom", { date: label(p.date, true) })
             : label(p.date, true)
         }
         rows={
           tipRows.length > 0
             ? tipRows
-            : [{ value: "–", label: "Keine Plays mit Quelle" }]
+            : [{ value: "–", label: t("chart.noPlays") }]
         }
       />
     );
@@ -299,29 +296,27 @@ function TimelineChart({
 
   return (
     <ChartCard
-      title="Verlauf nach Art"
-      description="Plays mit bekannter Quelle je Zeitabschnitt"
+      title={t("chart.byTypeTitle")}
+      description={t("chart.byTypeDescription")}
       height={280}
       empty={
-        rows.length === 0 ? (
-          <EmptyState title="Kein Verlauf in diesem Zeitraum" />
-        ) : undefined
+        rows.length === 0 ? <EmptyState title={t("chart.empty")} /> : undefined
       }
       legend={
         types.length >= 2 ? (
           <Legend
-            items={types.map((t) => ({
-              color: typeColor(t),
-              label: typeLabel(t),
+            items={types.map((type) => ({
+              color: typeColor(type),
+              label: typeLabel(type),
             }))}
           />
         ) : undefined
       }
       table={{
-        columns: ["Zeitraum", ...types.map(typeLabel)],
+        columns: [t("chart.period"), ...types.map(typeLabel)],
         rows: rows.map((r) => [
           label(r.date, true),
-          ...types.map((t) => formatNumber(Number(r[t] ?? 0))),
+          ...types.map((type) => formatNumber(Number(r[type] ?? 0))),
         ]),
       }}
       className="min-w-0"
@@ -352,13 +347,13 @@ function TimelineChart({
             cursor={{ fill: colors.grid }}
             isAnimationActive={false}
           />
-          {types.map((t) => (
+          {types.map((type) => (
             <Bar
-              key={t}
-              dataKey={t}
-              name={typeLabel(t)}
+              key={type}
+              dataKey={type}
+              name={typeLabel(type)}
               stackId="types"
-              fill={typeColor(t)}
+              fill={typeColor(type)}
               stroke={colors.surface}
               strokeWidth={1}
               maxBarSize={28}
@@ -379,14 +374,15 @@ function TopSources({
   data: SourcesResponse;
   split: SourceSplit;
 }) {
+  const { t } = useTranslation("sources");
   return (
     <Panel
-      title="Häufigste Quellen"
-      description="Klick auf eine Quelle zeigt Songs, Verlauf, Tageszeit und Skips. Skip-Quote = übersprungen beim Abspielen aus genau dieser Quelle (Skip-Tracker, gleicher Zeitraum)"
+      title={t("top.title")}
+      description={t("top.description")}
       bodyClassName="px-2 sm:px-3"
     >
       {data.sources.length === 0 ? (
-        <EmptyState title="Keine Quellen in diesem Zeitraum" />
+        <EmptyState title={t("top.empty")} />
       ) : (
         <ol className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
           {data.sources.map((s, i) => {
@@ -430,7 +426,7 @@ function TopSources({
                   </div>
                   <div className="shrink-0 text-right">
                     <span className="tabular block text-sm font-medium">
-                      {formatNumber(s.count)} Plays
+                      {t("plays", { count: s.count, n: formatNumber(s.count) })}
                     </span>
                     <span className="tabular text-muted-foreground block text-xs">
                       {formatRatio(s.share, 1)}

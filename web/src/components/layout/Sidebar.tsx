@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import {
   ArchiveRestore,
@@ -44,45 +45,72 @@ interface NavItem {
 }
 
 function useNavGroups(): { label: string; items: NavItem[] }[] {
+  const { t } = useTranslation("layout");
   const { prefs, guest } = useApp();
   const groups: { label: string; items: NavItem[] }[] = [
     {
-      label: "Allgemein",
+      label: t("sidebar.groups.general"),
       items: [
-        { to: "/", label: "Start", icon: Home },
+        { to: "/", label: t("sidebar.items.home"), icon: Home },
         // Wrapped pages are private (shared one by one with their own link).
         ...(guest
           ? []
           : [
               {
                 to: "/wrapped",
-                label: "Wrapped",
+                label: t("sidebar.items.wrapped"),
                 icon: Sparkles,
                 prefix: "/wrapped",
               },
             ]),
-        { to: "/sessions", label: "Längste Sessions", icon: Timer },
-        { to: "/all", label: "Alle Statistiken", icon: BarChart3 },
-        { to: "/calendar", label: "Hör-Kalender", icon: CalendarDays },
-        { to: "/sources", label: "Hörquellen", icon: Waypoints },
-        { to: "/skips", label: "Skips", icon: FastForward },
+        {
+          to: "/sessions",
+          label: t("sidebar.items.sessions"),
+          icon: Timer,
+        },
+        { to: "/all", label: t("sidebar.items.allStats"), icon: BarChart3 },
+        {
+          to: "/calendar",
+          label: t("sidebar.items.calendar"),
+          icon: CalendarDays,
+        },
+        { to: "/sources", label: t("sidebar.items.sources"), icon: Waypoints },
+        { to: "/skips", label: t("sidebar.items.skips"), icon: FastForward },
       ],
     },
     {
-      label: "Tops",
+      label: t("sidebar.groups.tops"),
       items: [
-        { to: "/top/songs", label: "Top-Songs", icon: Music2 },
-        { to: "/top/artists", label: "Top-Artists", icon: Mic2 },
-        { to: "/top/albums", label: "Top-Alben", icon: Disc3 },
-        { to: "/spotify-top", label: "Spotify-Top-Listen", icon: ListOrdered },
+        { to: "/top/songs", label: t("sidebar.items.topSongs"), icon: Music2 },
+        {
+          to: "/top/artists",
+          label: t("sidebar.items.topArtists"),
+          icon: Mic2,
+        },
+        {
+          to: "/top/albums",
+          label: t("sidebar.items.topAlbums"),
+          icon: Disc3,
+        },
+        {
+          to: "/spotify-top",
+          label: t("sidebar.items.spotifyTop"),
+          icon: ListOrdered,
+        },
         // Superlikes are personal and need a session (not in the guest view).
         ...(guest
           ? []
-          : [{ to: "/superlikes", label: "Superlikes", icon: Heart }]),
+          : [
+              {
+                to: "/superlikes",
+                label: t("sidebar.items.superlikes"),
+                icon: Heart,
+              },
+            ]),
       ],
     },
     {
-      label: "Bibliothek",
+      label: t("sidebar.groups.library"),
       items: [
         // Cleanup and backups change Spotify: owner only (not in the guest or admin view).
         ...(guest
@@ -90,28 +118,32 @@ function useNavGroups(): { label: string; items: NavItem[] }[] {
           : [
               {
                 to: "/cleanup",
-                label: "Aufräumen",
+                label: t("sidebar.items.cleanup"),
                 icon: Eraser,
                 prefix: "/cleanup",
               },
               {
                 to: "/backups",
-                label: "Playlist-Backups",
+                label: t("sidebar.items.backups"),
                 icon: ArchiveRestore,
                 prefix: "/backups",
               },
             ]),
-        { to: "/rediscover", label: "Vergessene Favoriten", icon: Rewind },
+        {
+          to: "/rediscover",
+          label: t("sidebar.items.rediscover"),
+          icon: Rewind,
+        },
       ],
     },
   ];
   if (prefs?.allowAffinity && !guest) {
     groups.push({
-      label: "Mit anderen",
+      label: t("sidebar.groups.others"),
       items: [
         {
           to: "/collaborative/affinity",
-          label: "Affinität",
+          label: t("sidebar.items.affinity"),
           icon: Users,
           prefix: "/collaborative",
         },
@@ -157,6 +189,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
+  const { t } = useTranslation("layout");
   const groups = useNavGroups();
   const location = useLocation();
   const navigate = useNavigate();
@@ -170,11 +203,10 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
   const share = async () => {
     const token = guest ? getPublicToken() : user?.publicToken;
     if (!token) {
-      toast.error("Es gibt noch keinen öffentlichen Link.", {
-        description:
-          "Erzeuge ihn unter Einstellungen → Konto → Öffentlicher Link.",
+      toast.error(t("sidebar.share.noLink"), {
+        description: t("sidebar.share.noLinkHint"),
         action: {
-          label: "Öffnen",
+          label: t("sidebar.share.open"),
           onClick: () => navigate("/settings/account"),
         },
       });
@@ -183,12 +215,11 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
     const link = buildShareLink(location, intervalDetail, token);
     try {
       await navigator.clipboard.writeText(link);
-      toast.success("Link zu dieser Seite kopiert", {
-        description:
-          "Er enthält den gewählten Zeitraum und deinen öffentlichen Token.",
+      toast.success(t("sidebar.share.copied"), {
+        description: t("sidebar.share.copiedHint"),
       });
     } catch {
-      toast.info("Link zu dieser Seite", {
+      toast.info(t("sidebar.share.link"), {
         description: link,
         duration: 15000,
       });
@@ -213,14 +244,14 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
         className="bg-card text-muted-foreground hover:text-foreground mx-1 flex h-10 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors"
       >
         <Search className="size-4" aria-hidden />
-        <span>Suchen</span>
+        <span>{t("common:actions.search")}</span>
         <kbd className="bg-muted ml-auto rounded px-1.5 py-0.5 font-sans text-[11px]">
-          {isMacPlatform() ? "⌘" : "Strg"} K
+          {isMacPlatform() ? "⌘" : t("common:keys.ctrl")} K
         </kbd>
       </button>
 
       <nav
-        aria-label="Hauptnavigation"
+        aria-label={t("sidebar.mainNavigation")}
         className="flex flex-1 flex-col gap-5 overflow-y-auto"
       >
         {groups.map((g) => (
@@ -249,7 +280,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
 
         <div className="grid gap-0.5">
           <p className="text-muted-foreground/80 px-3 pb-1 text-xs font-medium">
-            Konto
+            {t("sidebar.account")}
           </p>
           {!viewedBy && (
             <button
@@ -258,7 +289,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
               className={itemClass(false)}
             >
               <Item active={false} icon={Share2}>
-                Seite teilen
+                {t("sidebar.share.button")}
               </Item>
             </button>
           )}
@@ -272,7 +303,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
                 active={location.pathname.startsWith("/settings")}
                 icon={Settings}
               >
-                Einstellungen
+                {t("sidebar.settings")}
               </Item>
             </NavLink>
           )}
@@ -283,9 +314,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
               className={itemClass(false)}
             >
               <Item active={false} icon={DoorOpen}>
-                {viewedBy
-                  ? "Zurück zu meinem Account"
-                  : "Gastansicht verlassen"}
+                {viewedBy ? t("guest.backToAccount") : t("guest.leave")}
               </Item>
             </button>
           ) : (
@@ -295,7 +324,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
               className={itemClass(false)}
             >
               <Item active={false} icon={LogOut}>
-                Abmelden
+                {t("sidebar.logout")}
               </Item>
             </NavLink>
           )}
@@ -305,7 +334,11 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
       <div className="text-muted-foreground flex items-center justify-between gap-2 px-3 text-xs">
         <span className="truncate">
           {user
-            ? `${viewedBy ? "Ansicht: " : guest ? "Gast bei " : ""}${user.username}`
+            ? viewedBy
+              ? t("sidebar.viewing", { name: user.username })
+              : guest
+                ? t("sidebar.guestAt", { name: user.username })
+                : user.username
             : ""}
         </span>
         {version.data && (
@@ -317,7 +350,7 @@ export function Sidebar({ onNavigate, onOpenSearch }: SidebarProps) {
             {version.data.update && (
               <ArrowUpCircle
                 className="text-signal size-4"
-                aria-label="Eine neue Version ist verfügbar"
+                aria-label={t("sidebar.updateAvailable")}
               />
             )}
           </span>

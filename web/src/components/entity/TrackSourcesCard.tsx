@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Waypoints } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { api } from "@/api/endpoints";
 import { Cover } from "@/components/Cover";
@@ -21,6 +22,7 @@ import {
  * Parts without data are hidden; without any data the card is hidden.
  */
 export function TrackSourcesCard({ trackId }: { trackId: string }) {
+  const { t } = useTranslation("entity");
   const q = useQuery({
     queryKey: ["track-sources", trackId],
     queryFn: () => api.trackSources(trackId),
@@ -34,13 +36,16 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
 
   return (
     <Panel
-      title="Quellen"
-      description="Wo du den Song hörst und wo du ihn überspringst. Ein Skip zählt nur für die Quelle, in der er passiert ist."
+      title={t("trackSources.title")}
+      description={t("trackSources.description")}
       className="mt-5"
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {sources.length > 0 && (
-          <section aria-label="Quellen" className="grid content-start gap-2">
+          <section
+            aria-label={t("trackSources.title")}
+            className="grid content-start gap-2"
+          >
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
               {sources.map((s, i) => {
                 const link = sourceLink(s);
@@ -70,7 +75,7 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
                         <Link
                           to={sourceDetailHref(s.uri)}
                           className="truncate font-medium hover:underline"
-                          title={`Details zur Quelle „${name}“`}
+                          title={t("trackSources.details", { name })}
                         >
                           {name}
                         </Link>
@@ -80,11 +85,11 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
                             target="_blank"
                             rel="noreferrer"
                             className="text-muted-foreground hover:text-foreground shrink-0"
-                            title="In Spotify öffnen"
+                            title={t("trackSources.openInSpotify")}
                           >
                             <ExternalLink className="size-3.5" aria-hidden />
                             <span className="sr-only">
-                              „{name}“ in Spotify öffnen
+                              {t("trackSources.openNameInSpotify", { name })}
                             </span>
                           </a>
                         )}
@@ -93,9 +98,18 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
                         {name !== typeLabel(s.type) && (
                           <>{typeLabel(s.type)} · </>
                         )}
-                        {formatNumber(s.plays)} Plays
+                        {t("trackSources.plays", {
+                          count: s.plays,
+                          n: formatNumber(s.plays),
+                        })}
                         {s.events > 0 && (
-                          <> · {formatNumber(s.events)} Wiedergaben gemessen</>
+                          <>
+                            {" · "}
+                            {t("trackSources.measured", {
+                              count: s.events,
+                              n: formatNumber(s.events),
+                            })}
+                          </>
                         )}
                       </span>
                     </div>
@@ -110,19 +124,18 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
             </ul>
             {data.unknownPlays > 0 && (
               <p className="text-muted-foreground text-xs">
-                Dazu {formatNumber(data.unknownPlays)} Plays ohne bekannte
-                Quelle
-                {data.contextSince && (
-                  <>
-                    {" "}
-                    (vor dem{" "}
-                    {DateFormatter.dayMonthYear(
-                      new Date(data.contextSince),
-                    )}{" "}
-                    oder importiert)
-                  </>
-                )}
-                .
+                {data.contextSince
+                  ? t("trackSources.unknownPlaysSince", {
+                      count: data.unknownPlays,
+                      n: formatNumber(data.unknownPlays),
+                      date: DateFormatter.dayMonthYear(
+                        new Date(data.contextSince),
+                      ),
+                    })
+                  : t("trackSources.unknownPlays", {
+                      count: data.unknownPlays,
+                      n: formatNumber(data.unknownPlays),
+                    })}
               </p>
             )}
           </section>
@@ -134,7 +147,7 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
             className="bg-muted/60 grid content-start gap-2 rounded-lg px-4 py-3"
           >
             <h3 id="track-history" className="text-sm font-semibold">
-              Datenexport
+              {t("trackSources.historyTitle")}
             </h3>
             <dl className="grid gap-1.5 text-sm">
               {lines.map((l) => (
@@ -148,8 +161,7 @@ export function TrackSourcesCard({ trackId }: { trackId: string }) {
               ))}
             </dl>
             <p className="text-muted-foreground text-xs">
-              „Bewusst gestartet“: du hast den Song angeklickt. „Beim
-              Runterhören“: er lief automatisch als nächster Song.
+              {t("trackSources.historyHint")}
             </p>
           </section>
         )}

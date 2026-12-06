@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Ban, ListMusic, Mic2, MoreHorizontal, Undo2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api, isNeverListened } from "@/api/endpoints";
 import type { ArtistStats } from "@/api/types";
 import { ChartCard, TooltipBox } from "@/components/charts/chart-kit";
@@ -77,6 +78,7 @@ function BlacklistAction({
   artistId: string;
   artistName: string;
 }) {
+  const { t } = useTranslation("entity");
   const { user, refreshUser } = useApp();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -91,8 +93,8 @@ function BlacklistAction({
       await refreshUser();
       toast.success(
         blacklisted
-          ? `${artistName} wird wieder gezählt.`
-          : `${artistName} wird ab jetzt ausgeblendet.`,
+          ? t("artistPage.blacklist.unhidden", { name: artistName })
+          : t("artistPage.blacklist.hidden", { name: artistName }),
       );
       setOpen(false);
     } catch (err) {
@@ -109,7 +111,7 @@ function BlacklistAction({
           <Button
             variant="outline"
             size="icon"
-            aria-label={`Optionen für ${artistName}`}
+            aria-label={t("artistPage.blacklist.options", { name: artistName })}
           >
             <MoreHorizontal className="size-4" />
           </Button>
@@ -117,14 +119,14 @@ function BlacklistAction({
         <DropdownMenuContent align="end">
           {blacklisted ? (
             <DropdownMenuItem onSelect={() => setOpen(true)}>
-              <Undo2 aria-hidden /> Wieder in Statistiken zählen
+              <Undo2 aria-hidden /> {t("artistPage.blacklist.unhideMenu")}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
               variant="destructive"
               onSelect={() => setOpen(true)}
             >
-              <Ban aria-hidden /> Aus Statistiken ausblenden
+              <Ban aria-hidden /> {t("artistPage.blacklist.hideMenu")}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -134,13 +136,13 @@ function BlacklistAction({
           <DialogHeader>
             <DialogTitle>
               {blacklisted
-                ? `${artistName} wieder zählen?`
-                : `${artistName} ausblenden?`}
+                ? t("artistPage.blacklist.unhideTitle", { name: artistName })
+                : t("artistPage.blacklist.hideTitle", { name: artistName })}
             </DialogTitle>
             <DialogDescription>
               {blacklisted
-                ? "Der Artist erscheint wieder in allen Statistiken und Ranglisten."
-                : "Der Artist wird aus allen Statistiken und Ranglisten entfernt. Die Hördaten bleiben gespeichert, du kannst das jederzeit hier oder in den Einstellungen rückgängig machen."}
+                ? t("artistPage.blacklist.unhideDescription")
+                : t("artistPage.blacklist.hideDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -149,14 +151,16 @@ function BlacklistAction({
               onClick={() => setOpen(false)}
               disabled={busy}
             >
-              Abbrechen
+              {t("common:actions.cancel")}
             </Button>
             <Button
               variant={blacklisted ? "default" : "destructive"}
               onClick={() => void confirm()}
               disabled={busy}
             >
-              {blacklisted ? "Wieder zählen" : "Ausblenden"}
+              {blacklisted
+                ? t("artistPage.blacklist.confirmUnhide")
+                : t("artistPage.blacklist.confirmHide")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -166,6 +170,7 @@ function BlacklistAction({
 }
 
 export default function ArtistPage() {
+  const { t } = useTranslation("entity");
   const { id = "" } = useParams();
   const { guest } = useApp();
   const { openPlaylist } = usePlaylist();
@@ -198,7 +203,7 @@ export default function ArtistPage() {
   return (
     <>
       <EntityHeader
-        kind="Artist"
+        kind={t("common:entities.artist", { count: 1 })}
         name={s.artist.name}
         media={
           <Cover images={s.artist.images} size={160} kind="artist" alt="" />
@@ -216,7 +221,7 @@ export default function ArtistPage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <RankWidget
-          description="Unter allen Artists, die du gehört hast"
+          description={t("artistPage.rankDescription")}
           currentId={s.artist.id}
           rank={rank.data}
           loading={rank.isLoading}
@@ -234,13 +239,12 @@ export default function ArtistPage() {
               : undefined;
           }}
         />
-        <Panel title="Songs gehört">
+        <Panel title={t("songsPlayed")}>
           <p className="display tabular text-5xl font-bold">
             {formatNumber(s.total.count)}
           </p>
           <p className="text-muted-foreground mt-1 text-sm">
-            {s.total.count === 1 ? "Wiedergabe" : "Wiedergaben"} insgesamt, seit
-            dem ersten Mal
+            {t("artistPage.totalSinceFirst", { count: s.total.count })}
           </p>
         </Panel>
         <BestPeriodCard periods={s.bestPeriod} />
@@ -260,16 +264,21 @@ export default function ArtistPage() {
           }}
         />
         <ChartCard
-          title="Tagesverteilung"
-          description="Zu welcher Uhrzeit du diesen Artist hörst"
+          title={t("artistPage.day.title")}
+          description={t("artistPage.day.description")}
           height={220}
           empty={
             total === 0 ? (
-              <p className="text-muted-foreground text-sm">Keine Daten.</p>
+              <p className="text-muted-foreground text-sm">{t("noData")}</p>
             ) : undefined
           }
           table={{
-            columns: ["Uhrzeit", "Anteil", "Songs", "Minuten"],
+            columns: [
+              t("artistPage.day.columns.time"),
+              t("artistPage.day.columns.share"),
+              t("artistPage.day.columns.songs"),
+              t("artistPage.day.columns.minutes"),
+            ],
             rows: hours.map((h) => [
               DateFormatter.hourOfDay(h.hour),
               formatPercent(h.value, 1),
@@ -282,20 +291,29 @@ export default function ArtistPage() {
             data={hours}
             renderTooltip={(d, color) => (
               <TooltipBox
-                title={`${DateFormatter.hourOfDay(d.hour)} bis ${DateFormatter.hourOfDay((d.hour + 1) % 24)}`}
+                title={t("artistPage.day.hourRange", {
+                  from: DateFormatter.hourOfDay(d.hour),
+                  to: DateFormatter.hourOfDay((d.hour + 1) % 24),
+                })}
                 rows={[
                   {
                     color,
                     value: formatPercent(d.value, 1),
-                    label: "aller Wiedergaben",
+                    label: t("artistPage.day.ofAllPlays"),
                   },
                   {
-                    value: `${formatNumber(d.count)} von ${formatNumber(total)}`,
-                    label: "Songs",
+                    value: t("artistPage.day.ofTotal", {
+                      value: formatNumber(d.count),
+                      total: formatNumber(total),
+                    }),
+                    label: t("artistPage.day.columns.songs"),
                   },
                   {
-                    value: `${formatNumber(msToMinutes(d.duration))} von ${formatNumber(msToMinutes(totalDuration))}`,
-                    label: "Minuten",
+                    value: t("artistPage.day.ofTotal", {
+                      value: formatNumber(msToMinutes(d.duration)),
+                      total: formatNumber(msToMinutes(totalDuration)),
+                    }),
+                    label: t("artistPage.day.columns.minutes"),
                   },
                 ]}
               />
@@ -306,7 +324,7 @@ export default function ArtistPage() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Panel
-          title="Meistgehörte Songs"
+          title={t("mostPlayedSongs")}
           actions={
             !guest ? (
               <DropdownMenu>
@@ -315,7 +333,7 @@ export default function ArtistPage() {
                     variant="ghost"
                     size="icon"
                     className="size-8"
-                    aria-label="Optionen für die meistgehörten Songs"
+                    aria-label={t("artistPage.mostPlayedSongsOptions")}
                   >
                     <MoreHorizontal className="size-4" />
                   </Button>
@@ -329,7 +347,7 @@ export default function ArtistPage() {
                       )
                     }
                   >
-                    <ListMusic aria-hidden /> Playlist erstellen
+                    <ListMusic aria-hidden /> {t("createPlaylist")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -356,14 +374,14 @@ export default function ArtistPage() {
                   className="truncate text-sm font-medium"
                 />
                 <span className="tabular text-muted-foreground text-sm">
-                  {formatNumber(m.count)}-mal
+                  {t("times", { count: m.count, n: formatNumber(m.count) })}
                 </span>
                 <TrackOptions track={m.track} artistId={s.artist.id} />
               </li>
             ))}
           </ol>
         </Panel>
-        <Panel title="Meistgehörte Alben">
+        <Panel title={t("artistPage.mostPlayedAlbums")}>
           <ol className="grid gap-0.5">
             {s.albumMostListened.slice(0, 10).map((m, i) => (
               <li
@@ -379,7 +397,7 @@ export default function ArtistPage() {
                   className="truncate text-sm font-medium"
                 />
                 <span className="tabular text-muted-foreground text-sm">
-                  {formatNumber(m.count)}-mal
+                  {t("times", { count: m.count, n: formatNumber(m.count) })}
                 </span>
               </li>
             ))}
@@ -395,6 +413,7 @@ export default function ArtistPage() {
  * image and name, so it is clear which artist it is.
  */
 function NeverListenedArtist({ id }: { id: string }) {
+  const { t } = useTranslation("entity");
   const { artists, loaded } = useArtists([id]);
   const artist = artists[id];
 
@@ -403,7 +422,7 @@ function NeverListenedArtist({ id }: { id: string }) {
     <>
       {artist && (
         <EntityHeader
-          kind="Artist"
+          kind={t("common:entities.artist", { count: 1 })}
           name={artist.name}
           media={
             <Cover images={artist.images} size={160} kind="artist" alt="" />
@@ -413,10 +432,9 @@ function NeverListenedArtist({ id }: { id: string }) {
       <Panel className={artist ? undefined : "mt-6"}>
         <EmptyState
           icon={<Mic2 className="size-6" />}
-          title="Diesen Artist hast du noch nie gehört"
+          title={t("artistPage.neverListenedTitle")}
         >
-          Sobald du einen Song dieses Artists hörst, erscheinen hier seine
-          Statistiken.
+          {t("artistPage.neverListened")}
         </EmptyState>
       </Panel>
     </>

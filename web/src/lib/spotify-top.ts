@@ -4,17 +4,24 @@ import type {
   SpotifyTopKind,
   SpotifyTopRange,
 } from "@/api/types";
+import i18n from "@/i18n";
 
-export const KIND_OPTIONS: { value: SpotifyTopKind; label: string }[] = [
-  { value: "tracks", label: "Songs" },
-  { value: "artists", label: "Künstler" },
-];
+/** Options of the list kind switch (translated at call time). */
+export function kindOptions(): { value: SpotifyTopKind; label: string }[] {
+  return [
+    { value: "tracks", label: i18n.t("spotifyTop:kind.tracks") },
+    { value: "artists", label: i18n.t("spotifyTop:kind.artists") },
+  ];
+}
 
-export const RANGE_OPTIONS: { value: SpotifyTopRange; label: string }[] = [
-  { value: "short_term", label: "Letzte 4 Wochen" },
-  { value: "medium_term", label: "6 Monate" },
-  { value: "long_term", label: "ca. 1 Jahr" },
-];
+/** Options of the Spotify range switch (translated at call time). */
+export function rangeOptions(): { value: SpotifyTopRange; label: string }[] {
+  return [
+    { value: "short_term", label: i18n.t("spotifyTop:range.short_term") },
+    { value: "medium_term", label: i18n.t("spotifyTop:range.medium_term") },
+    { value: "long_term", label: i18n.t("spotifyTop:range.long_term") },
+  ];
+}
 
 /** URL value → kind (default tracks). */
 export function parseKind(v: string | null): SpotifyTopKind {
@@ -65,7 +72,7 @@ export function rankChangeText(c: RankChange): string {
     case "down":
       return `▼${c.by}`;
     case "new":
-      return "neu";
+      return i18n.t("spotifyTop:change.new");
     case "same":
       return "=";
     case "none":
@@ -77,13 +84,13 @@ export function rankChangeText(c: RankChange): string {
 export function rankChangeLabel(c: RankChange): string {
   switch (c.type) {
     case "up":
-      return `${c.by} ${c.by === 1 ? "Platz" : "Plätze"} gestiegen`;
+      return i18n.t("spotifyTop:changeLabel.up", { count: c.by });
     case "down":
-      return `${c.by} ${c.by === 1 ? "Platz" : "Plätze"} gefallen`;
+      return i18n.t("spotifyTop:changeLabel.down", { count: c.by });
     case "new":
-      return "Neu in der Liste";
+      return i18n.t("spotifyTop:changeLabel.new");
     case "same":
-      return "Unverändert";
+      return i18n.t("spotifyTop:changeLabel.same");
     case "none":
       return "";
   }

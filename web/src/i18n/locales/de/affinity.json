@@ -1,0 +1,69 @@
+{
+  "back": "Zur Auswahl",
+  "calculate": "Affinität berechnen",
+  "calculation": "Berechnung",
+  "calculating": "Affinität wird berechnet …",
+  "chooseFirst": "Wähle zuerst eine Person aus.",
+  "compareWhat": "Was soll verglichen werden?",
+  "createPlaylist": "Playlist erstellen",
+  "disabled": {
+    "text": "Die Affinität vergleicht die Hördaten mehrerer Personen. Deshalb muss ein Admin sie zuerst erlauben, unter Einstellungen, Bereich Admin.",
+    "title": "Affinität ist ausgeschaltet"
+  },
+  "invalid": {
+    "text": "Es fehlen Personen, Typ oder Modus. Starte die Berechnung neu über die Auswahl.",
+    "title": "Diese Adresse ist unvollständig"
+  },
+  "mode": "Modus",
+  "modes": {
+    "average": {
+      "label": "Durchschnitt",
+      "text": "Zählt den Durchschnitt der Anteile. Ein Eintrag kann oben stehen, wenn eine Person ihn sehr oft und die anderen ihn selten hören."
+    },
+    "minima": {
+      "label": "Minima",
+      "text": "Zählt für jeden Eintrag den kleinsten Anteil unter allen Personen. Oben steht, was alle gleichermaßen gern hören."
+    }
+  },
+  "noOthers": {
+    "text": "Auf dieser Instanz gibt es noch keine anderen Konten.",
+    "title": "Keine weiteren Personen"
+  },
+  "people": {
+    "description": "Wähle mindestens eine weitere Person aus.",
+    "title": "Personen",
+    "you": "(du)"
+  },
+  "period": "Zeitraum",
+  "result": {
+    "columns": {
+      "album": "Album",
+      "artist": "Artist",
+      "cover": "Cover",
+      "image": "Bild",
+      "options": "Optionen",
+      "title": "Titel"
+    },
+    "empty": "Im gewählten Zeitraum gibt es nichts, das alle gehört haben. Versuche einen längeren Zeitraum.",
+    "emptyTitle": "Keine Gemeinsamkeiten gefunden",
+    "likedMostBy": "Am meisten gemocht von",
+    "likedMostByName": "Am meisten gemocht von {{name}}",
+    "playlistName": "Affinität {{names}}",
+    "ranking": "Rangliste",
+    "subtitle": "{{names}}. Modus {{mode}}, Zeitraum <period>{{interval}}</period>.",
+    "title": {
+      "albums": "Gemeinsame Alben",
+      "artists": "Gemeinsame Artists",
+      "songs": "Gemeinsame Songs"
+    },
+    "unknownUser": "Unbekannt",
+    "you": "Du"
+  },
+  "subtitle": "Finde heraus, welche Musik du mit anderen Personen dieser Instanz gemeinsam hast.",
+  "title": "Affinität",
+  "types": {
+    "albums": "Alben",
+    "artists": "Artists",
+    "songs": "Songs"
+  }
+}

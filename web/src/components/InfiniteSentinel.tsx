@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Spinner } from "./States";
 
 /** Calls onVisible when scrolled into view (infinite lists). */
@@ -11,6 +12,7 @@ export function InfiniteSentinel({
   loading: boolean;
   hasMore: boolean;
 }) {
+  const { t } = useTranslation("components");
   const ref = useRef<HTMLDivElement>(null);
   const cb = useRef(onVisible);
   useEffect(() => {
@@ -43,7 +45,7 @@ export function InfiniteSentinel({
           className="text-muted-foreground text-sm underline underline-offset-4"
           onClick={onVisible}
         >
-          Mehr laden
+          {t("infiniteSentinel.loadMore")}
         </button>
       )}
     </div>

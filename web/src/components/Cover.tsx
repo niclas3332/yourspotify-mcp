@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Disc3, Mic2, Play } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { SpotifyImage } from "@/api/types";
 import { pickImage } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -73,6 +74,7 @@ export function PlayCover({
   kind = "album",
   ...rest
 }: PlayCoverProps) {
+  const { t } = useTranslation("components");
   const play = usePlay();
   const { guest } = useApp();
   if (guest)
@@ -92,8 +94,8 @@ export function PlayCover({
         onContextMenu={(e) => e.stopPropagation()}
         aria-label={
           trackName
-            ? `„${trackName}“ auf Spotify abspielen`
-            : "Auf Spotify abspielen"
+            ? t("cover.playTrack", { name: trackName })
+            : t("cover.play")
         }
         className={cn(
           "absolute inset-0 flex items-center justify-center bg-black/55 text-white opacity-0 transition-opacity group-hover/cover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:bg-black/25 [@media(hover:none)]:opacity-100",

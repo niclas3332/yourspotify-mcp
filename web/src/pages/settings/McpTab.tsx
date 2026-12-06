@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { PlugZap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { api } from "@/api/endpoints";
 import type { McpConnection } from "@/api/types";
@@ -35,48 +36,41 @@ function Steps({ items }: { items: string[] }) {
 }
 
 function McpSetup() {
+  const { t } = useTranslation("settings");
   const url = `${window.location.origin}/mcp`;
   return (
-    <Panel title="MCP-Server">
+    <Panel title={t("mcpTab.setup.title")}>
       <div className="grid gap-4 text-sm leading-relaxed">
-        <p className="text-muted-foreground">
-          MCP (Model Context Protocol) ist ein offener Standard, über den
-          KI-Assistenten wie Claude oder ChatGPT externe Werkzeuge nutzen.
-          Verbindest du einen Assistenten mit dieser Adresse, kann er deine
-          Hörstatistik abfragen und Spotify steuern, zum Beispiel „Was habe ich
-          diesen Monat am meisten gehört?“ beantworten.
-        </p>
+        <p className="text-muted-foreground">{t("mcpTab.setup.intro")}</p>
         <div className="grid gap-1.5">
-          <span className="font-medium">Adresse des Servers</span>
-          <CopyField value={url} label="MCP-Adresse" />
+          <span className="font-medium">{t("mcpTab.setup.address")}</span>
+          <CopyField value={url} label={t("mcpTab.setup.addressLabel")} />
         </div>
         <div className="grid gap-1.5">
-          <h3 className="font-medium">In Claude hinzufügen</h3>
+          <h3 className="font-medium">{t("mcpTab.setup.claudeTitle")}</h3>
           <Steps
             items={[
-              "claude.ai öffnen und zu Einstellungen, dann Konnektoren gehen.",
-              "„Benutzerdefinierten Konnektor hinzufügen“ wählen.",
-              "Die Adresse oben einfügen und speichern.",
+              t("mcpTab.setup.claudeStep1"),
+              t("mcpTab.setup.claudeStep2"),
+              t("mcpTab.setup.claudeStep3"),
             ]}
           />
           <p className="text-muted-foreground">
-            In der Claude-Desktop-App geht es genauso.
+            {t("mcpTab.setup.claudeDesktop")}
           </p>
         </div>
         <div className="grid gap-1.5">
-          <h3 className="font-medium">In ChatGPT hinzufügen</h3>
+          <h3 className="font-medium">{t("mcpTab.setup.chatgptTitle")}</h3>
           <Steps
             items={[
-              "Einstellungen öffnen und zu „Apps & Konnektoren“ gehen.",
-              "Unter „Erweitert“ den Entwicklermodus einschalten.",
-              "„Konnektor erstellen“ wählen und die Adresse oben einfügen.",
+              t("mcpTab.setup.chatgptStep1"),
+              t("mcpTab.setup.chatgptStep2"),
+              t("mcpTab.setup.chatgptStep3"),
             ]}
           />
         </div>
         <p className="bg-muted rounded-lg px-3 py-2">
-          Beim Verbinden öffnet sich ein Browserfenster. Dort meldest du dich
-          mit deinem Spotify-Konto an und gibst den Zugriff frei (OAuth). Nur
-          Admin-Konten können sich verbinden.
+          {t("mcpTab.setup.oauthNote")}
         </p>
       </div>
     </Panel>
@@ -84,6 +78,7 @@ function McpSetup() {
 }
 
 function McpConnections() {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const q = useQuery({
     queryKey: ["mcp-connections"],
@@ -96,8 +91,8 @@ function McpConnections() {
 
   return (
     <Panel
-      title="Verbundene Assistenten"
-      description="Diese Programme haben Zugriff über MCP."
+      title={t("mcpTab.connections.title")}
+      description={t("mcpTab.connections.description")}
     >
       {q.isLoading && <Spinner />}
       {q.isError && (
@@ -105,11 +100,10 @@ function McpConnections() {
       )}
       {q.data && list.length === 0 && (
         <EmptyState
-          title="Noch kein Assistent verbunden"
+          title={t("mcpTab.connections.emptyTitle")}
           icon={<PlugZap className="size-5" aria-hidden />}
         >
-          Sobald du den Server in Claude oder ChatGPT hinzufügst und den Zugriff
-          freigibst, erscheint die Verbindung hier.
+          {t("mcpTab.connections.emptyText")}
         </EmptyState>
       )}
       {list.length > 0 && (
@@ -121,17 +115,17 @@ function McpConnections() {
             >
               <div className="min-w-0 flex-1 basis-48">
                 <p className="truncate text-sm font-medium">
-                  {c.clientName || "Unbenannter Client"}
+                  {c.clientName || t("mcpTab.connections.unnamedClient")}
                 </p>
                 <p className="text-muted-foreground truncate text-xs">
                   {c.redirectHost}
                 </p>
                 <dl className="text-muted-foreground mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-xs">
-                  <dt>Verbunden seit</dt>
+                  <dt>{t("mcpTab.connections.connectedSince")}</dt>
                   <dd className="tabular">
                     {DateFormatter.dayMonthYear(new Date(c.createdAt))}
                   </dd>
-                  <dt>Zuletzt genutzt</dt>
+                  <dt>{t("mcpTab.connections.lastUsed")}</dt>
                   <dd>
                     {c.lastUsedAt ? (
                       <time
@@ -141,7 +135,7 @@ function McpConnections() {
                         {relativeTime(new Date(c.lastUsedAt))}
                       </time>
                     ) : (
-                      "noch nie"
+                      t("mcpTab.connections.never")
                     )}
                   </dd>
                 </dl>
@@ -152,7 +146,7 @@ function McpConnections() {
                 className="text-destructive-foreground"
                 onClick={() => setToRevoke(c)}
               >
-                Zugriff entziehen
+                {t("mcpTab.connections.revoke")}
               </Button>
             </li>
           ))}
@@ -160,18 +154,22 @@ function McpConnections() {
       )}
       <ConfirmDialog
         open={toRevoke !== null}
-        title="Zugriff entziehen?"
-        description={`${toRevoke?.clientName || "Dieser Client"} kann danach nicht mehr auf deine Daten zugreifen. Um ihn wieder zu nutzen, musst du ihn neu verbinden.`}
-        confirmLabel="Zugriff entziehen"
+        title={t("mcpTab.connections.confirmTitle")}
+        description={t("mcpTab.connections.confirmDescription", {
+          name: toRevoke?.clientName || t("mcpTab.connections.thisClient"),
+        })}
+        confirmLabel={t("mcpTab.connections.revoke")}
         destructive
         onClose={() => setToRevoke(null)}
         onConfirm={async () => {
           if (!toRevoke) return;
           try {
             await api.revokeMcpConnection(toRevoke.id);
-            toast.success("Zugriff entzogen");
+            toast.success(t("mcpTab.connections.revoked"));
           } catch (err) {
-            toast.error(`Entziehen fehlgeschlagen: ${errorText(err)}`);
+            toast.error(
+              t("mcpTab.connections.revokeFailed", { error: errorText(err) }),
+            );
           } finally {
             void queryClient.invalidateQueries({
               queryKey: ["mcp-connections"],

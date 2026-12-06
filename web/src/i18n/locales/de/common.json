@@ -13,6 +13,19 @@
     "search": "Suchen",
     "undo": "Rückgängig"
   },
+  "actionErrors": {
+    "alreadyUndone": "Diese Aktion wurde schon rückgängig gemacht.",
+    "missingScopes": "Deinem Spotify-Zugang fehlen Rechte für Playlists und Lieblingssongs. Verbinde Spotify neu.",
+    "notWritable": "Diese Playlist darfst du nicht ändern (gelöscht oder gehört jemand anderem).",
+    "reconnect": "Neu verbinden",
+    "spotifyRelogin": "Die Verbindung zu Spotify ist abgelaufen. Verbinde Spotify neu."
+  },
+  "duration": {
+    "days": "{{n}} T",
+    "hours": "{{n}} Std.",
+    "minutes": "{{n}} Min.",
+    "seconds": "{{n}} Sek."
+  },
   "entities": {
     "album_one": "Album",
     "album_other": "Alben",
@@ -23,9 +36,55 @@
     "song_one": "Song",
     "song_other": "Songs"
   },
+  "errors": {
+    "forbidden": "Dafür fehlen dir die Rechte.",
+    "notFound": "Nicht gefunden.",
+    "server": "Der Server hat einen Fehler gemeldet ({{detail}}).",
+    "status": "Fehler {{status}}",
+    "unknown": "Unbekannter Fehler.",
+    "unreachable": "Der Server ist nicht erreichbar."
+  },
+  "format": {
+    "percent": "{{value}} %"
+  },
+  "intervals": {
+    "all": "Gesamt",
+    "custom": "Eigener Zeitraum",
+    "month": "Dieser Monat",
+    "presets": {
+      "last10Years": "Letzte 10 Jahre",
+      "last12Months": "Letzte 12 Monate",
+      "last24Hours": "Letzte 24 Stunden",
+      "last2Years": "Letzte 2 Jahre",
+      "last30Days": "Letzte 30 Tage",
+      "last3Months": "Letzte 3 Monate",
+      "last7Days": "Letzte 7 Tage",
+      "lastMonth": "Letzter Monat",
+      "lastWeek": "Letzte Woche",
+      "lastYear": "Letztes Jahr",
+      "yesterday": "Gestern"
+    },
+    "today": "Heute",
+    "week": "Diese Woche",
+    "year": "Dieses Jahr"
+  },
+  "keys": {
+    "ctrl": "Strg"
+  },
   "language": {
     "de": "Deutsch",
     "en": "English",
     "label": "Sprache"
+  },
+  "play": {
+    "failed": "Der Song konnte nicht abgespielt werden.",
+    "playing": "Wird abgespielt",
+    "playingTrack": "„{{name}}“ wird abgespielt"
+  },
+  "spotifyErrors": {
+    "noActiveDevice": "Kein aktives Spotify-Gerät gefunden. Starte Spotify auf einem Gerät und versuche es erneut.",
+    "notPlayable": "Der Song ist im Land deines Spotify-Accounts nicht verfügbar.",
+    "premiumRequired": "Zum Abspielen aus dieser App brauchst du Spotify Premium.",
+    "relogin": "Die Verbindung zu Spotify ist abgelaufen. Melde dich unter Einstellungen → Konto neu bei Spotify an."
   }
 }

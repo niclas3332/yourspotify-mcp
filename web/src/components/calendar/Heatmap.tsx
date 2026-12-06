@@ -4,17 +4,19 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { TooltipBox } from "@/components/charts/chart-kit";
 import {
-  MONTHS_DE,
-  WEEKDAYS_DE,
   addDay,
   dayToLocalDate,
   minutesLabel,
+  monthShort,
+  weekdaysShort,
   type HeatCell,
   type Level,
   type YearGrid,
 } from "@/lib/calendar";
+import i18n from "@/i18n";
 import { DateFormatter } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -28,8 +30,13 @@ function levelColor(level: Level): string {
 
 function cellLabel(c: HeatCell): string {
   const date = DateFormatter.longDate(dayToLocalDate(c.date));
-  if (c.count === 0) return `${date}: keine Plays`;
-  return `${date}: ${formatNumber(c.count)} ${c.count === 1 ? "Play" : "Plays"}, ${minutesLabel(c.durationMs)}`;
+  if (c.count === 0) return i18n.t("calendar:heatmap.cellEmpty", { date });
+  return i18n.t("calendar:heatmap.cell", {
+    date,
+    count: c.count,
+    n: formatNumber(c.count),
+    minutes: minutesLabel(c.durationMs),
+  });
 }
 
 interface Props {
@@ -46,6 +53,7 @@ interface Props {
  * Enter/Space opens the day.
  */
 export function Heatmap({ grid, selected, onSelect, today }: Props) {
+  const { t } = useTranslation("calendar");
   const cells = grid.weeks.flat().filter((c): c is HeatCell => c !== null);
   const byDate = new Map(cells.map((c) => [c.date, c]));
   const first = cells[0]?.date;
@@ -120,18 +128,18 @@ export function Heatmap({ grid, selected, onSelect, today }: Props) {
                 key={m.month}
                 style={{ gridColumn: `${m.week + 2} / span 4`, gridRow: 1 }}
               >
-                {MONTHS_DE[m.month]}
+                {monthShort(m.month)}
               </span>
             ))}
           </div>
           <div
             role="grid"
-            aria-label="Plays pro Tag"
+            aria-label={t("heatmap.label")}
             className="grid grid-rows-7 gap-[3px]"
             style={cols}
             onMouseLeave={() => setHover(null)}
           >
-            {WEEKDAYS_DE.map((w, row) => (
+            {weekdaysShort().map((w, row) => (
               <div key={w} role="row" className="contents">
                 <span
                   aria-hidden
@@ -160,7 +168,9 @@ export function Heatmap({ grid, selected, onSelect, today }: Props) {
                       tabIndex={c.date === focusDate ? 0 : -1}
                       aria-selected={isSelected}
                       aria-label={
-                        future ? `${cellLabel(c)} (Zukunft)` : cellLabel(c)
+                        future
+                          ? t("heatmap.future", { label: cellLabel(c) })
+                          : cellLabel(c)
                       }
                       onClick={() => {
                         setFocus(c.date);
@@ -203,10 +213,13 @@ export function Heatmap({ grid, selected, onSelect, today }: Props) {
             title={DateFormatter.longDate(dayToLocalDate(hover.cell.date))}
             rows={[
               {
-                label: hover.cell.count === 1 ? "Play" : "Plays",
+                label: t("heatmap.plays", { count: hover.cell.count }),
                 value: formatNumber(hover.cell.count),
               },
-              { label: "gehört", value: minutesLabel(hover.cell.durationMs) },
+              {
+                label: t("heatmap.listened"),
+                value: minutesLabel(hover.cell.durationMs),
+              },
             ]}
           />
         </div>
@@ -217,12 +230,13 @@ export function Heatmap({ grid, selected, onSelect, today }: Props) {
 
 /** "Weniger ▢▢▢▢▢ Mehr" */
 export function HeatmapLegend() {
+  const { t } = useTranslation("calendar");
   return (
     <div
       className="text-muted-foreground flex items-center gap-1.5 text-xs"
-      aria-label="Legende: hellere Kästen bedeuten weniger Plays, dunklere mehr"
+      aria-label={t("legend.label")}
     >
-      <span>Weniger</span>
+      <span>{t("legend.less")}</span>
       {([0, 1, 2, 3, 4] as Level[]).map((l) => (
         <span
           key={l}
@@ -231,7 +245,7 @@ export function HeatmapLegend() {
           aria-hidden
         />
       ))}
-      <span>Mehr</span>
+      <span>{t("legend.more")}</span>
     </div>
   );
 }

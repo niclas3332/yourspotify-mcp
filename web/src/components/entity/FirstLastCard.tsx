@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { SpotifyImage } from "@/api/types";
 import { DateFormatter, relativeTime } from "@/lib/date";
 import { Panel } from "../Panel";
@@ -54,17 +55,26 @@ function Entry({
 
 /** First and last play. The last play is hidden when it is the first one. */
 export function FirstLastCard({ first, last, showTrack = true }: Props) {
+  const { t } = useTranslation("entity");
   const same = first.playedAt === last.playedAt;
   return (
-    <Panel title="Zuerst und zuletzt gehört">
+    <Panel title={t("firstLast.title")}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Entry label="Zum ersten Mal" entry={first} showTrack={showTrack} />
+        <Entry
+          label={t("firstLast.first")}
+          entry={first}
+          showTrack={showTrack}
+        />
         {same ? (
           <p className="text-muted-foreground self-center text-sm">
-            Bisher nur einmal gehört.
+            {t("firstLast.onlyOnce")}
           </p>
         ) : (
-          <Entry label="Zuletzt" entry={last} showTrack={showTrack} />
+          <Entry
+            label={t("firstLast.last")}
+            entry={last}
+            showTrack={showTrack}
+          />
         )}
       </div>
     </Panel>

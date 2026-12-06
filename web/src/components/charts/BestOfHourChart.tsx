@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Bar,
   BarChart,
@@ -20,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useIntervalQuery } from "@/hooks/use-interval-query";
+import i18n from "@/i18n";
 import { DateFormatter } from "@/lib/date";
 import { formatPercent } from "@/lib/format";
 import type { Interval } from "@/lib/intervals";
@@ -34,11 +36,7 @@ import {
 type Kind = "artists" | "albums" | "songs";
 type Row = HourRepartitionItem<{ name: string }>;
 
-const KINDS: { value: Kind; label: string; title: string }[] = [
-  { value: "artists", label: "Artists", title: "Beste Artists pro Stunde" },
-  { value: "albums", label: "Alben", title: "Beste Alben pro Stunde" },
-  { value: "songs", label: "Songs", title: "Beste Songs pro Stunde" },
-];
+const KINDS: Kind[] = ["artists", "albums", "songs"];
 
 const FETCH: Record<Kind, (i: Interval) => Promise<Row[]>> = {
   artists: (i) => api.bestArtistsOfHour(i.start, i.end),
@@ -65,7 +63,7 @@ function buildHours(rows: Row[]) {
   const top = [...totals.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, TOP)
-    .map(([id]) => ({ id, name: names.get(id) ?? "Unbekannt" }));
+    .map(([id]) => ({ id, name: names.get(id) ?? i18n.t("charts:unknown") }));
   const topIds = new Set(top.map((t) => t.id));
 
   let hasOther = false;
@@ -93,9 +91,9 @@ function buildHours(rows: Row[]) {
 
 /** Per hour of day, which artists/albums/songs make up the listening (top/hour-repartition), stacked to 100 %. */
 export function BestOfHourChart({ className }: { className?: string }) {
+  const { t } = useTranslation("charts");
   const colors = useChartColors();
   const [kind, setKind] = useState<Kind>("artists");
-  const meta = KINDS.find((k) => k.value === kind) ?? KINDS[0]!;
   const q = useIntervalQuery(["hour-repartition", kind], (i) => FETCH[kind](i));
   const { top, hasOther, data } = buildHours(q.data ?? []);
 
@@ -106,12 +104,15 @@ export function BestOfHourChart({ className }: { className?: string }) {
       color: colors.series[i] ?? colors.other,
     })),
     ...(hasOther
-      ? [{ key: OTHER_KEY, label: "Andere", color: colors.other }]
+      ? [{ key: OTHER_KEY, label: t("other"), color: colors.other }]
       : []),
   ];
   const ax = axisProps(colors);
   const hourLabel = (h: number) =>
-    `${DateFormatter.hourOfDay(h)} bis ${DateFormatter.hourOfDay((h + 1) % 24)}`;
+    t("bestOfHour.hourRange", {
+      from: DateFormatter.hourOfDay(h),
+      to: DateFormatter.hourOfDay((h + 1) % 24),
+    });
 
   const renderTooltip = ({ active, payload }: TooltipContentProps) => {
     const p = payload?.[0]?.payload as Point | undefined;
@@ -130,7 +131,7 @@ export function BestOfHourChart({ className }: { className?: string }) {
         rows={
           tipRows.length > 0
             ? tipRows
-            : [{ value: "–", label: "Nichts gehört" }]
+            : [{ value: "–", label: t("nothingListened") }]
         }
       />
     );
@@ -138,22 +139,22 @@ export function BestOfHourChart({ className }: { className?: string }) {
 
   return (
     <ChartCard
-      title={meta.title}
-      description="Anteil am Hören je Uhrzeit"
+      title={t(`bestOfHour.titles.${kind}`)}
+      description={t("bestOfHour.description")}
       className={className}
       actions={
         <Select value={kind} onValueChange={(v) => setKind(v as Kind)}>
           <SelectTrigger
             size="sm"
             className="h-8 w-28"
-            aria-label="Art auswählen"
+            aria-label={t("bestOfHour.chooseKind")}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="end">
             {KINDS.map((k) => (
-              <SelectItem key={k.value} value={k.value}>
-                {k.label}
+              <SelectItem key={k} value={k}>
+                {t(`bestOfHour.kinds.${k}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -165,8 +166,8 @@ export function BestOfHourChart({ className }: { className?: string }) {
       stale={q.stale}
       empty={
         !q.isLoading && !q.error && series.length === 0 ? (
-          <EmptyState title="Keine Daten in diesem Zeitraum">
-            Hier siehst du, welche {meta.label} du zu welcher Uhrzeit hörst.
+          <EmptyState title={t("noData")}>
+            {t(`bestOfHour.empty.${kind}`)}
           </EmptyState>
         ) : undefined
       }
@@ -178,7 +179,7 @@ export function BestOfHourChart({ className }: { className?: string }) {
         ) : undefined
       }
       table={{
-        columns: ["Uhrzeit", ...series.map((s) => s.label)],
+        columns: [t("columns.time"), ...series.map((s) => s.label)],
         rows: data.map((d) => [
           hourLabel(d.hour),
           ...series.map((s) => formatPercent(d[s.key] ?? 0, 1)),

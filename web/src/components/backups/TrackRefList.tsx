@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { TrackRef } from "@/api/types";
 import { PlayCover } from "@/components/Cover";
 import { InfiniteSentinel } from "@/components/InfiniteSentinel";
@@ -28,6 +29,7 @@ export function TrackRefList({
   label: string;
   mark?: "added" | "removed";
 }) {
+  const { t } = useTranslation("backups");
   const [limit, setLimit] = useState(STEP);
   const showAdded = rows.some((r) => r.addedAt !== undefined);
   return (
@@ -41,20 +43,20 @@ export function TrackRefList({
           )}
         >
           <span role="columnheader" className="text-right">
-            Nr.
+            {t("trackList.number")}
           </span>
           <span role="columnheader">
-            <span className="sr-only">Cover</span>
+            <span className="sr-only">{t("trackList.cover")}</span>
           </span>
-          <span role="columnheader">Titel</span>
+          <span role="columnheader">{t("trackList.title")}</span>
           <span role="columnheader" className="hidden lg:block">
-            Album
+            {t("trackList.album")}
           </span>
           <span role="columnheader" className="hidden lg:block">
-            {showAdded ? "Hinzugefügt" : ""}
+            {showAdded ? t("trackList.added") : ""}
           </span>
           <span role="columnheader" className="text-right">
-            Dauer
+            {t("trackList.duration")}
           </span>
         </div>
         <div role="rowgroup">
@@ -71,14 +73,14 @@ export function TrackRefList({
                 {mark === "added" ? (
                   <span
                     className="text-good font-semibold"
-                    aria-label="hinzugefügt"
+                    aria-label={t("trackList.markAdded")}
                   >
                     +
                   </span>
                 ) : mark === "removed" ? (
                   <span
                     className="text-bad font-semibold"
-                    aria-label="entfernt"
+                    aria-label={t("trackList.markRemoved")}
                   >
                     −
                   </span>

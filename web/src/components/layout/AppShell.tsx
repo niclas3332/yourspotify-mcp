@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { Eye, Menu, PlugZap, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { Sidebar } from "./Sidebar";
 
 /** Layout of all logged-in pages: sidebar (sheet on mobile), banners, content. */
 export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("layout");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
@@ -51,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         href="#main"
         className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Zum Inhalt springen
+        {t("appShell.skipToContent")}
       </a>
       <aside className="bg-sidebar border-sidebar-border sticky top-0 hidden h-dvh border-r lg:block">
         <Sidebar onOpenSearch={() => setSearchOpen(true)} />
@@ -62,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           variant="ghost"
           size="icon"
           onClick={() => setMobileOpen(true)}
-          aria-label="Navigation öffnen"
+          aria-label={t("appShell.openNavigation")}
         >
           <Menu className="size-5" />
         </Button>
@@ -71,16 +73,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           variant="ghost"
           size="icon"
           onClick={() => setSearchOpen(true)}
-          aria-label="Suchen"
+          aria-label={t("common:actions.search")}
         >
           <Search className="size-5" />
         </Button>
       </div>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="bg-sidebar w-[18rem] p-0">
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SheetTitle className="sr-only">
+            {t("appShell.navigationTitle")}
+          </SheetTitle>
           <SheetDescription className="sr-only">
-            Seiten von Your Spotify
+            {t("appShell.navigationDescription")}
           </SheetDescription>
           <Sidebar
             onNavigate={() => setMobileOpen(false)}
@@ -111,12 +115,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 /** Renders children only for a logged-in user or guest; otherwise → /login. */
 export function RequireUser({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("layout");
   const { loaded, user } = useApp();
   const location = useLocation();
   if (!loaded) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <Spinner label="Your Spotify wird geladen …" />
+        <Spinner label={t("appShell.loading")} />
       </div>
     );
   }
@@ -139,6 +144,7 @@ export function RequireOwner({ children }: { children: ReactNode }) {
 }
 
 function GuestBanner() {
+  const { t } = useTranslation("layout");
   const { guest, user, viewedBy, leaveGuestView } = useApp();
   if (!guest || !user) return null;
   return (
@@ -146,17 +152,12 @@ function GuestBanner() {
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm sm:px-6 lg:px-10">
         <Eye className="text-signal size-4 shrink-0" aria-hidden />
         <p className="min-w-0 flex-1">
-          {viewedBy ? (
-            <>
-              Du siehst den Account von <strong>{user.username}</strong> als
-              Admin. Änderungen sind nicht möglich.
-            </>
-          ) : (
-            <>
-              Du siehst die Statistiken von <strong>{user.username}</strong> als
-              Gast. Änderungen sind nicht möglich.
-            </>
-          )}
+          <Trans
+            t={t}
+            i18nKey={viewedBy ? "guest.adminBanner" : "guest.guestBanner"}
+            values={{ name: user.username }}
+            components={{ strong: <strong /> }}
+          />
         </p>
         <Button
           size="sm"
@@ -164,7 +165,7 @@ function GuestBanner() {
           className="h-8"
           onClick={leaveGuestView}
         >
-          {viewedBy ? "Zurück zu meinem Account" : "Gastansicht verlassen"}
+          {viewedBy ? t("guest.backToAccount") : t("guest.leave")}
         </Button>
       </div>
     </div>
@@ -174,6 +175,7 @@ function GuestBanner() {
 const DISMISS_KEY = "ys-reconnect-dismissed";
 
 function ReconnectBanner() {
+  const { t } = useTranslation("layout");
   const { guest, user } = useApp();
   const missing = user?.missingScopes ?? [];
   const noToken = user?.hasSpotifyToken === false;
@@ -206,24 +208,24 @@ function ReconnectBanner() {
   return (
     <div
       role="region"
-      aria-label="Spotify neu verbinden"
+      aria-label={t("reconnectBanner.title")}
       className="bg-card border-b"
     >
       <div className="mx-auto flex max-w-[1440px] items-start gap-3 px-4 py-3 sm:px-6 lg:px-10">
         <PlugZap className="text-signal mt-0.5 size-5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold">Spotify neu verbinden</p>
+          <p className="font-semibold">{t("reconnectBanner.title")}</p>
           <p className="text-muted-foreground mt-0.5 max-w-prose">
             {noToken
-              ? "Die Verbindung zu deinem Spotify-Konto fehlt. Ohne sie werden keine neuen Songs aufgezeichnet, und Skip-Tracker, Playlists und Lieblingssongs funktionieren nicht."
-              : "Neue Funktionen wie der Skip-Tracker, Playlists und Lieblingssongs brauchen zusätzliche Spotify-Berechtigungen. Verbinde dein Konto einmal neu, um sie freizugeben."}
+              ? t("reconnectBanner.noToken")
+              : t("reconnectBanner.missingScopes")}
           </p>
           <Button
             size="sm"
             className="mt-2.5 h-8"
             onClick={() => window.location.assign(spotifyLoginUrl())}
           >
-            Spotify neu verbinden
+            {t("reconnectBanner.title")}
           </Button>
         </div>
         <Button
@@ -231,7 +233,7 @@ function ReconnectBanner() {
           size="icon"
           className="size-8 shrink-0"
           onClick={dismiss}
-          aria-label="Hinweis ausblenden"
+          aria-label={t("reconnectBanner.dismiss")}
         >
           <X className="size-4" />
         </Button>

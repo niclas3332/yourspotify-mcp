@@ -1,23 +1,39 @@
-// Number and duration formatting (German UI).
+// Number and duration formatting (in the UI language).
 import type { SpotifyImage } from "@/api/types";
+import i18n, { currentLanguage } from "@/i18n";
 
-const nf = new Intl.NumberFormat("de-DE");
-const nfCompact = new Intl.NumberFormat("de-DE", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+/** Locale for numbers: German UI → de-DE, English UI → en-US. */
+export function numberLocale(): string {
+  return currentLanguage() === "de" ? "de-DE" : "en-US";
+}
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/** Cached Intl.NumberFormat for the current UI language. */
+function nf(options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const locale = numberLocale();
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, options);
+    formatters.set(key, f);
+  }
+  return f;
+}
 
 export function formatNumber(n: number): string {
-  return nf.format(n);
+  return nf().format(n);
 }
 
 export function formatCompact(n: number): string {
-  return Math.abs(n) >= 10000 ? nfCompact.format(n) : nf.format(n);
+  return Math.abs(n) >= 10000
+    ? nf({ notation: "compact", maximumFractionDigits: 1 }).format(n)
+    : nf().format(n);
 }
 
 /** 0.4567 → "45,7 %" */
 export function formatRatio(ratio: number, digits = 1): string {
-  return new Intl.NumberFormat("de-DE", {
+  return nf({
     style: "percent",
     minimumFractionDigits: 0,
     maximumFractionDigits: digits,
@@ -26,7 +42,9 @@ export function formatRatio(ratio: number, digits = 1): string {
 
 /** 45.67 → "45,67 %" */
 export function formatPercent(value: number, digits = 2): string {
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(value)} %`;
+  return i18n.t("common:format.percent", {
+    value: nf({ maximumFractionDigits: digits }).format(value),
+  });
 }
 
 /** Song length: 225000 → "3:45" */
@@ -41,18 +59,21 @@ export function formatTrackLength(ms: number): string {
 
 /** Listening time: "3 T 4 Std. 12 Min." (largest two or three units, no seconds above one hour). */
 export function formatDuration(ms: number): string {
-  if (ms <= 0) return "0 Min.";
+  const unit = (key: "days" | "hours" | "minutes" | "seconds", n: string) =>
+    i18n.t(`common:duration.${key}`, { n });
+  if (ms <= 0) return unit("minutes", "0");
   const totalSec = Math.floor(ms / 1000);
   const days = Math.floor(totalSec / 86400);
   const hours = Math.floor((totalSec % 86400) / 3600);
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
   const parts: string[] = [];
-  if (days > 0) parts.push(`${formatNumber(days)} T`);
-  if (hours > 0) parts.push(`${hours} Std.`);
-  if (minutes > 0 && days === 0) parts.push(`${minutes} Min.`);
-  if (days === 0 && hours === 0 && seconds > 0) parts.push(`${seconds} Sek.`);
-  return parts.length > 0 ? parts.join(" ") : "0 Min.";
+  if (days > 0) parts.push(unit("days", formatNumber(days)));
+  if (hours > 0) parts.push(unit("hours", String(hours)));
+  if (minutes > 0 && days === 0) parts.push(unit("minutes", String(minutes)));
+  if (days === 0 && hours === 0 && seconds > 0)
+    parts.push(unit("seconds", String(seconds)));
+  return parts.length > 0 ? parts.join(" ") : unit("minutes", "0");
 }
 
 /** Elapsed time between two dates: "2 Std. 13 Min." (your_spotify intervalToHoursAndMinutes). */
@@ -61,8 +82,9 @@ export function formatSpan(start: Date, end: Date): string {
   const diff = Math.max(0, end.getTime() - start.getTime());
   const hours = Math.floor(diff / (60 * minute));
   const minutes = Math.floor((diff - hours * 60 * minute) / minute);
-  if (hours === 0) return `${minutes} Min.`;
-  return `${hours} Std. ${minutes} Min.`;
+  const m = i18n.t("common:duration.minutes", { n: String(minutes) });
+  if (hours === 0) return m;
+  return `${i18n.t("common:duration.hours", { n: String(hours) })} ${m}`;
 }
 
 /** Minutes, formatted: 125000 ms → "2" */

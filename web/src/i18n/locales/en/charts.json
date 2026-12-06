@@ -1,0 +1,53 @@
+{
+  "artistDistribution": {
+    "description": "Share of your most played artists per time period",
+    "empty": "Here you see how your artists are spread over time.",
+    "title": "Artist distribution"
+  },
+  "bestArtists": {
+    "byCount": "By number of songs played",
+    "byTime": "By listening time",
+    "empty": "Your most played artists appear here.",
+    "minutes": "{{n}} min",
+    "times_one": "{{n}} time",
+    "times_other": "{{n}} times",
+    "title": "Top artists"
+  },
+  "bestOfHour": {
+    "chooseKind": "Choose type",
+    "description": "Share of listening by time of day",
+    "empty": {
+      "albums": "Here you see which albums you listen to at which time of day.",
+      "artists": "Here you see which artists you listen to at which time of day.",
+      "songs": "Here you see which songs you listen to at which time of day."
+    },
+    "hourRange": "{{from}} to {{to}}",
+    "kinds": {
+      "albums": "Albums",
+      "artists": "Artists",
+      "songs": "Songs"
+    },
+    "titles": {
+      "albums": "Top albums by hour",
+      "artists": "Top artists by hour",
+      "songs": "Top songs by hour"
+    }
+  },
+  "chartCard": {
+    "showChart": "Show as chart",
+    "showTable": "Show as table"
+  },
+  "columns": {
+    "period": "Period",
+    "time": "Time"
+  },
+  "intervalLine": {
+    "empty": "Choose another period or listen to a few songs."
+  },
+  "legend": "Legend",
+  "noData": "No data in this period",
+  "noHistory": "There is no history for this period.",
+  "nothingListened": "Nothing played",
+  "other": "Other",
+  "unknown": "Unknown"
+}

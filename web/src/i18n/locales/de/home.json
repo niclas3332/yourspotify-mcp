@@ -1,0 +1,83 @@
+{
+  "allStats": {
+    "albumYear": {
+      "description": "Wie alt die Musik ist, die du hörst",
+      "title": "Ø Erscheinungsjahr der Alben",
+      "valueLabel": "im Schnitt erschienen"
+    },
+    "artistsPerSong": {
+      "description": "Wie viele Artists im Schnitt an einem Song beteiligt sind",
+      "title": "Ø Artists pro Song",
+      "valueLabel": "Artists pro Song"
+    },
+    "differentArtists": {
+      "description": "Anzahl verschiedener Artists je Zeitabschnitt",
+      "title": "Verschiedene Artists",
+      "valueLabel": "Artists"
+    },
+    "songs": {
+      "description": "Anzahl Songs je Zeitabschnitt",
+      "title": "Songs gehört",
+      "valueLabel": "Songs"
+    },
+    "subtitle": "Alles über dein Hören im gewählten Zeitraum",
+    "time": {
+      "description": "Minuten je Zeitabschnitt",
+      "title": "Zeit gehört",
+      "valueLabel": "Minuten"
+    },
+    "title": "Alle Statistiken"
+  },
+  "bestCards": {
+    "bestArtist": "Bester Artist",
+    "bestSong": "Bester Song",
+    "coverOf": "Cover von {{name}}",
+    "differentSongs": "verschiedene Songs",
+    "empty": "In diesem Zeitraum hast du noch nichts gehört.",
+    "minutes": "Minuten",
+    "timesPlayed": "Mal gehört"
+  },
+  "latestWrapped": {
+    "fallback": "Ansehen und teilen",
+    "label": "Dein Wrapped"
+  },
+  "listeningByHour": {
+    "columns": {
+      "minutes": "Minuten",
+      "share": "Anteil",
+      "songs": "Songs",
+      "time": "Uhrzeit"
+    },
+    "descriptionDuration": "Anteil der Hörzeit je Uhrzeit",
+    "descriptionSongs": "Anteil der Songs je Uhrzeit",
+    "emptyText": "Hier siehst du, zu welcher Tageszeit du Musik hörst.",
+    "emptyTitle": "Keine Daten in diesem Zeitraum",
+    "footer": "{{amount}} von {{total}}",
+    "hourRange": "{{from}} bis {{to}}",
+    "minutesAmount": "{{value}} Min.",
+    "ofYourListening": "deines Hörens",
+    "songsAmount": "{{value}} Songs",
+    "title": "Tagesverteilung"
+  },
+  "page": {
+    "greeting": "Hallo, {{name}}",
+    "guestTitle": "Statistiken von {{name}}",
+    "subtitle": "So hast du im gewählten Zeitraum gehört",
+    "subtitleGuest": "Was im gewählten Zeitraum gehört wurde",
+    "timeline": {
+      "description": "Minuten gehört je Zeitabschnitt",
+      "title": "Zeitverlauf",
+      "valueLabel": "Minuten"
+    },
+    "title": "Start"
+  },
+  "statTiles": {
+    "artistsListened": "Artists gehört",
+    "different": "verschiedene",
+    "differentCount": "{{value}} verschiedene",
+    "minutesUnit": "Min.",
+    "period": "im gleich langen Zeitraum davor ({{range}})",
+    "songsListened": "Songs gehört",
+    "timeListened": "Zeit gehört"
+  }
+}

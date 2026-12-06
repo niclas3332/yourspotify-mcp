@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import { ChartCard, TooltipBox } from "@/components/charts/chart-kit";
 import { HourBarChart } from "@/components/charts/HourBarChart";
@@ -10,6 +11,7 @@ import { hourShares } from "@/lib/stats";
 
 /** Share of listening per hour of day (time_per_hour_of_day; count or duration per metricUsed). */
 export function ListeningByHour({ className }: { className?: string }) {
+  const { t } = useTranslation("home");
   const { user } = useApp();
   const metric = user?.settings.metricUsed ?? "number";
   const q = useIntervalQuery(["time-per-hour-of-day"], (i) =>
@@ -19,18 +21,21 @@ export function ListeningByHour({ className }: { className?: string }) {
   const total = data.reduce((a, d) => a + d.count, 0);
   const amount = (n: number) =>
     metric === "number"
-      ? `${formatNumber(n)} Songs`
-      : `${formatMinutes(n)} Min.`;
+      ? t("listeningByHour.songsAmount", { value: formatNumber(n) })
+      : t("listeningByHour.minutesAmount", { value: formatMinutes(n) });
   const hourLabel = (h: number) =>
-    `${DateFormatter.hourOfDay(h)} bis ${DateFormatter.hourOfDay((h + 1) % 24)}`;
+    t("listeningByHour.hourRange", {
+      from: DateFormatter.hourOfDay(h),
+      to: DateFormatter.hourOfDay((h + 1) % 24),
+    });
 
   return (
     <ChartCard
-      title="Tagesverteilung"
+      title={t("listeningByHour.title")}
       description={
         metric === "number"
-          ? "Anteil der Songs je Uhrzeit"
-          : "Anteil der Hörzeit je Uhrzeit"
+          ? t("listeningByHour.descriptionSongs")
+          : t("listeningByHour.descriptionDuration")
       }
       className={className}
       loading={q.isLoading}
@@ -39,16 +44,18 @@ export function ListeningByHour({ className }: { className?: string }) {
       stale={q.stale}
       empty={
         !q.isLoading && !q.error && total === 0 ? (
-          <EmptyState title="Keine Daten in diesem Zeitraum">
-            Hier siehst du, zu welcher Tageszeit du Musik hörst.
+          <EmptyState title={t("listeningByHour.emptyTitle")}>
+            {t("listeningByHour.emptyText")}
           </EmptyState>
         ) : undefined
       }
       table={{
         columns: [
-          "Uhrzeit",
-          "Anteil",
-          metric === "number" ? "Songs" : "Minuten",
+          t("listeningByHour.columns.time"),
+          t("listeningByHour.columns.share"),
+          metric === "number"
+            ? t("listeningByHour.columns.songs")
+            : t("listeningByHour.columns.minutes"),
         ],
         rows: data.map((d) => [
           hourLabel(d.hour),
@@ -66,10 +73,13 @@ export function ListeningByHour({ className }: { className?: string }) {
               {
                 color,
                 value: formatPercent(d.value, 1),
-                label: "deines Hörens",
+                label: t("listeningByHour.ofYourListening"),
               },
             ]}
-            footer={`${amount(d.count)} von ${amount(total)}`}
+            footer={t("listeningByHour.footer", {
+              amount: amount(d.count),
+              total: amount(total),
+            })}
           />
         )}
       />

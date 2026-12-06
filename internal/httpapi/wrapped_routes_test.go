@@ -242,3 +242,64 @@ func TestWrappedRoutesSeparateOrigin(t *testing.T) {
 		t.Fatalf("share page: %d %v %s", resp.StatusCode, resp.Header, body)
 	}
 }
+
+// The share page follows Accept-Language: German for "de…", else English;
+// without the header it stays German.
+func TestWrappedSharePageLanguage(t *testing.T) {
+	srv := newWrappedServer(t, false)
+	status, w := uploadZip(t, srv, "", map[string]string{"index.html": "<title>Jahr</title><p>hi</p>"})
+	if status != 200 {
+		t.Fatalf("upload: %d %v", status, w)
+	}
+	id := w["id"].(string)
+	status, w = send(t, http.MethodPost, srv.URL+"/api/wrapped/"+id+"/share", "application/json", strings.NewReader(`{"enabled":true}`))
+	if status != 200 {
+		t.Fatalf("share on: %d %v", status, w)
+	}
+	shareURL := w["shareUrl"].(string)
+
+	page := func(acceptLanguage string) (int, string) {
+		t.Helper()
+		req, _ := http.NewRequest(http.MethodGet, shareURL, nil)
+		if acceptLanguage != "" {
+			req.Header.Set("Accept-Language", acceptLanguage)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+
+	for header, want := range map[string][]string{
+		"en-US,en;q=0.9": {`<html lang="en">`, `<meta property="og:description" content="A music recap by Niclas">`},
+		"de-DE,de;q=0.9": {`<html lang="de">`, `<meta property="og:description" content="Ein Musik-Rückblick von Niclas">`},
+		"":               {`<html lang="de">`, `<meta property="og:description" content="Ein Musik-Rückblick von Niclas">`},
+	} {
+		code, body := page(header)
+		for _, s := range want {
+			if code != 200 || !strings.Contains(body, s) {
+				t.Fatalf("shared, Accept-Language %q: %d, misses %q:\n%s", header, code, s, body)
+			}
+		}
+	}
+
+	status, _ = send(t, http.MethodPost, srv.URL+"/api/wrapped/"+id+"/share", "application/json", strings.NewReader(`{"enabled":false}`))
+	if status != 200 {
+		t.Fatalf("share off: %d", status)
+	}
+	for header, want := range map[string][]string{
+		"en-US,en;q=0.9": {`<html lang="en">`, "<h1>Not found</h1>", "This link is invalid or has been disabled."},
+		"de-DE,de;q=0.9": {`<html lang="de">`, "<h1>Nicht gefunden</h1>", "Dieser Link ist ungültig oder wurde deaktiviert."},
+		"":               {`<html lang="de">`, "<h1>Nicht gefunden</h1>"},
+	} {
+		code, body := page(header)
+		for _, s := range want {
+			if code != 404 || !strings.Contains(body, s) {
+				t.Fatalf("not shared, Accept-Language %q: %d, misses %q:\n%s", header, code, s, body)
+			}
+		}
+	}
+}

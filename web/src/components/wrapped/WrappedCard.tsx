@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Share2, Sparkles } from "lucide-react";
 import type { WrappedEntry } from "@/api/types";
@@ -42,6 +43,7 @@ export function WrappedArt({
 
 /** Card of the Wrapped list; the whole card opens the Wrapped. */
 export function WrappedCard({ entry }: { entry: WrappedEntry }) {
+  const { t } = useTranslation("wrapped");
   const period = formatWrappedPeriod(entry.periodFrom, entry.periodTo);
   return (
     <Link
@@ -60,7 +62,7 @@ export function WrappedCard({ entry }: { entry: WrappedEntry }) {
           {entry.shared && (
             <span className="bg-good/10 text-good inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium">
               <Share2 className="size-3" aria-hidden />
-              Geteilt
+              {t("card.shared")}
             </span>
           )}
         </div>
@@ -74,8 +76,10 @@ export function WrappedCard({ entry }: { entry: WrappedEntry }) {
         )}
         <p className="text-muted-foreground mt-auto pt-2 text-xs">
           {[
-            entry.createdBy ? `von ${entry.createdBy}` : null,
-            `aktualisiert ${relativeTime(new Date(entry.updatedAt))}`,
+            entry.createdBy ? t("byline.by", { name: entry.createdBy }) : null,
+            t("byline.updated", {
+              time: relativeTime(new Date(entry.updatedAt)),
+            }),
           ]
             .filter(Boolean)
             .join(" · ")}

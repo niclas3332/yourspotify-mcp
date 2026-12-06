@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { Heart, Undo2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import type { SuperlikeItem } from "@/api/types";
 import { PlayCover } from "@/components/Cover";
@@ -14,19 +15,21 @@ import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/Panel";
 import { EmptyState, ErrorState, Spinner } from "@/components/States";
 import { Button } from "@/components/ui/button";
+import i18n from "@/i18n";
 import { toastActionError } from "@/lib/action-errors";
 import { DateFormatter } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
 
 const PERIODS = [
-  { key: "last30", label: "30 Tage", days: 30 },
-  { key: "last365", label: "12 Monate", days: 365 },
-  { key: "all", label: "Gesamt", days: 0 },
+  { key: "last30", days: 30 },
+  { key: "last365", days: 365 },
+  { key: "all", days: 0 },
 ] as const;
 type PeriodKey = (typeof PERIODS)[number]["key"];
 
 /** Ranking of the local superlikes, or the songs of one context. */
 export default function Superlikes() {
+  const { t } = useTranslation("superlikes");
   const [period, setPeriod] = useState<PeriodKey>("all");
   const [context, setContext] = useState<string | null>(null);
 
@@ -58,19 +61,18 @@ export default function Superlikes() {
 
   return (
     <>
-      <PageHeader
-        title="Superlikes"
-        subtitle="Deine Mehrfach-Likes und Kontexte. Nur in dieser App gespeichert, Spotify bleibt unverändert."
-      />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground mr-1 text-sm">Kontext:</span>
+        <span className="text-muted-foreground mr-1 text-sm">
+          {t("context")}
+        </span>
         <Button
           size="sm"
           variant={context === null ? "default" : "outline"}
           onClick={() => setContext(null)}
         >
-          Alle Superlikes
+          {t("all")}
         </Button>
         {(contexts.data ?? []).map((c) => (
           <Button
@@ -86,7 +88,7 @@ export default function Superlikes() {
       </div>
 
       <Panel
-        title={context ?? "Rangliste"}
+        title={context ?? t("ranking")}
         actions={
           context === null && (
             <div className="flex gap-1">
@@ -97,7 +99,7 @@ export default function Superlikes() {
                   variant={period === p.key ? "secondary" : "ghost"}
                   onClick={() => setPeriod(p.key)}
                 >
-                  {p.label}
+                  {t(`periods.${p.key}`)}
                 </Button>
               ))}
             </div>
@@ -114,11 +116,9 @@ export default function Superlikes() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Heart className="size-6" />}
-            title="Noch nichts da"
+            title={t("empty.title")}
           >
-            {context === null
-              ? "Gib einem Song auf seiner Songseite oder per MCP einen Superlike."
-              : "Diesem Kontext ist kein Song zugeordnet."}
+            {context === null ? t("empty.ranking") : t("empty.context")}
           </EmptyState>
         ) : (
           <SongList items={items} showCount={context === null} />
@@ -130,7 +130,7 @@ export default function Superlikes() {
 
 /** Readable name of a superlike source ("" = saved before sources existed). */
 function sourceLabel(source: string): string {
-  return source || "Unbekannt";
+  return source || i18n.t("superlikes:unknownSource");
 }
 
 function SongList({
@@ -140,6 +140,7 @@ function SongList({
   items: SuperlikeItem[];
   showCount: boolean;
 }) {
+  const { t: tr } = useTranslation("superlikes");
   const qc = useQueryClient();
   const ids = items.map((i) => i.track_id);
   const tracks = useQuery({
@@ -171,7 +172,7 @@ function SongList({
       void qc.invalidateQueries({ queryKey: ["superlikes"] });
       void qc.invalidateQueries({ queryKey: ["track-local", id] });
     },
-    onError: (e) => toastActionError(e, "Zurücknehmen fehlgeschlagen."),
+    onError: (e) => toastActionError(e, tr("undoFailed")),
   });
 
   return (
@@ -210,7 +211,7 @@ function SongList({
               )}
               {showCount && sources.length > 0 && (
                 <span className="text-muted-foreground block truncate text-xs">
-                  via{" "}
+                  {tr("via")}{" "}
                   {sources
                     .map((s) =>
                       sources.length > 1 || s.count > 1
@@ -224,7 +225,7 @@ function SongList({
             <time
               dateTime={date.toISOString()}
               className="text-muted-foreground tabular hidden text-xs sm:block"
-              title={showCount ? "Letzter Superlike" : "Zugeordnet am"}
+              title={showCount ? tr("lastSuperlike") : tr("assignedAt")}
             >
               {DateFormatter.dateTime(date)}
             </time>
@@ -238,8 +239,8 @@ function SongList({
                   size="icon"
                   variant="ghost"
                   className="size-8"
-                  title="Neuesten Superlike zurücknehmen"
-                  aria-label={`Neuesten Superlike von ${name} zurücknehmen`}
+                  title={tr("undo")}
+                  aria-label={tr("undoFor", { name })}
                   disabled={undo.isPending && undo.variables === it.track_id}
                   onClick={() => undo.mutate(it.track_id)}
                 >

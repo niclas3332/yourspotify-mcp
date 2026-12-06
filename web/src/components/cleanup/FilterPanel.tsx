@@ -1,11 +1,12 @@
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Panel } from "@/components/Panel";
 import { PresetNumber } from "@/components/PresetNumber";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Segmented } from "@/pages/settings/parts";
 import {
-  LIKED_ELSEWHERE_HINT,
   countryName,
+  likedElsewhereHint,
   type CleanupFilters,
 } from "@/lib/cleanup";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,7 @@ export function FilterPanel({
   country,
   unavailableCount = 0,
 }: Props) {
+  const { t } = useTranslation("cleanup");
   const set = (patch: Partial<CleanupFilters>) => onChange({ ...f, ...patch });
   const activeCount = [
     f.notPlayed,
@@ -82,21 +84,21 @@ export function FilterPanel({
 
   return (
     <Panel
-      title="Filter"
-      description="Wähle, welche Songs als Kandidaten zum Aufräumen gelten."
+      title={t("filterPanel.title")}
+      description={t("filterPanel.description")}
     >
       {activeCount >= 2 && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-sm">
-            Ein Song ist Treffer bei
+            {t("filterPanel.mode.prefix")}
           </span>
           <Segmented
-            label="Filter verknüpfen"
+            label={t("filterPanel.mode.label")}
             value={f.mode}
             onChange={(mode) => set({ mode })}
             options={[
-              { value: "any", label: "mind. einem Filter" },
-              { value: "all", label: "allen Filtern" },
+              { value: "any", label: t("filterPanel.mode.any") },
+              { value: "all", label: t("filterPanel.mode.all") },
             ]}
           />
         </div>
@@ -105,15 +107,15 @@ export function FilterPanel({
         <FilterRow
           checked={f.notPlayed}
           onChecked={(notPlayed) => set({ notPlayed })}
-          title="Lange nicht gehört"
-          description="Kein Play in den letzten Tagen (auch Songs, die du nie gehört hast)."
+          title={t("filterPanel.notPlayed.title")}
+          description={t("filterPanel.notPlayed.description")}
         >
           <PresetNumber
-            label="Tage ohne Play"
+            label={t("filterPanel.notPlayed.days")}
             value={f.notPlayedDays}
             presets={[90, 180, 365, 730]}
             onChange={(notPlayedDays) => set({ notPlayedDays })}
-            unit="Tage"
+            unit={t("filterPanel.unitDays")}
             min={1}
             max={3650}
             disabled={!f.notPlayed}
@@ -122,22 +124,22 @@ export function FilterPanel({
         <FilterRow
           checked={f.neverSinceAdded}
           onChecked={(neverSinceAdded) => set({ neverSinceAdded })}
-          title="Nie gehört seit Hinzufügen"
-          description="Seit der Song in der Quelle ist, hast du ihn kein einziges Mal gehört."
+          title={t("filterPanel.neverSinceAdded.title")}
+          description={t("filterPanel.neverSinceAdded.description")}
         />
         <FilterRow
           checked={f.skipped}
           onChecked={(skipped) => set({ skipped })}
-          title="Oft übersprungen"
-          description="Skip-Quote ab einem Wert, bei genug gemessenen Wiedergaben."
+          title={t("filterPanel.skipped.title")}
+          description={t("filterPanel.skipped.description")}
         >
           <div className="grid gap-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="text-muted-foreground w-28 text-sm">
-                Skip-Quote ab
+                {t("filterPanel.skipped.rate")}
               </span>
               <PresetNumber
-                label="Skip-Quote ab"
+                label={t("filterPanel.skipped.rate")}
                 value={f.skipRate}
                 presets={[30, 50, 70]}
                 onChange={(skipRate) => set({ skipRate })}
@@ -149,14 +151,14 @@ export function FilterPanel({
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="text-muted-foreground w-28 text-sm">
-                Mindestens
+                {t("filterPanel.skipped.minPlays")}
               </span>
               <PresetNumber
-                label="Mindestens gemessene Wiedergaben"
+                label={t("filterPanel.skipped.minPlaysLabel")}
                 value={f.skipMinPlays}
                 presets={[2, 3, 5, 10]}
                 onChange={(skipMinPlays) => set({ skipMinPlays })}
-                unit="Wiedergaben"
+                unit={t("filterPanel.unitPlays")}
                 min={1}
                 max={1000}
                 disabled={!f.skipped}
@@ -164,12 +166,15 @@ export function FilterPanel({
             </div>
             <div className={cn(!f.skipped && "pointer-events-none opacity-50")}>
               <Segmented
-                label="Welche Skips zählen"
+                label={t("filterPanel.skipped.scope")}
                 value={f.skipOnlySource ? "source" : "all"}
                 onChange={(v) => set({ skipOnlySource: v === "source" })}
                 options={[
-                  { value: "source", label: "Nur aus dieser Quelle" },
-                  { value: "all", label: "Alle Skips" },
+                  {
+                    value: "source",
+                    label: t("filterPanel.skipped.onlySource"),
+                  },
+                  { value: "all", label: t("filterPanel.skipped.allSkips") },
                 ]}
               />
             </div>
@@ -188,12 +193,10 @@ export function FilterPanel({
               />
               <div className="min-w-0">
                 <label htmlFor={historyId} className="text-sm">
-                  Skips aus dem Datenexport mitzählen
+                  {t("filterPanel.skipped.history")}
                 </label>
                 <p className="text-muted-foreground text-xs">
-                  Einträge aus dem importierten Spotify-Datenexport, auch unter
-                  30 Sekunden. Der Export kennt die Quelle nicht, diese Skips
-                  zählen also aus allen Quellen.
+                  {t("filterPanel.skipped.historyDescription")}
                 </p>
               </div>
             </div>
@@ -202,24 +205,26 @@ export function FilterPanel({
         <FilterRow
           checked={f.likedElsewhere}
           onChecked={(likedElsewhere) => set({ likedElsewhere })}
-          title="Woanders gern gehört"
-          description={`${LIKED_ELSEWHERE_HINT}.`}
+          title={t("filterPanel.likedElsewhere.title")}
+          description={`${likedElsewhereHint()}.`}
         />
         <FilterRow
           checked={f.unavailable}
           onChecked={(unavailable) => set({ unavailable })}
-          title="Nicht verfügbar"
-          description={`Spotify kann den Song ${land ? `in ${land} (Land deines Spotify-Accounts)` : "im Land deines Spotify-Accounts"} nicht abspielen, auch nicht als andere Version. ${unavailableCount === 0 ? "Betrifft keinen Song dieser Quelle." : `Betrifft ${unavailableCount} ${unavailableCount === 1 ? "Song" : "Songs"}.`}`}
+          title={t("filterPanel.unavailable.title")}
+          description={`${land ? t("filterPanel.unavailable.descriptionIn", { country: land }) : t("filterPanel.unavailable.description")} ${unavailableCount === 0 ? t("filterPanel.unavailable.affectsNone") : t("filterPanel.unavailable.affects", { count: unavailableCount })}`}
         />
         {allowDuplicates && (
           <FilterRow
             checked={f.duplicates}
             onChecked={(duplicates) => set({ duplicates })}
-            title="Doppelt"
+            title={t("filterPanel.duplicates.title")}
             description={
               duplicateCount > 0
-                ? `${duplicateCount} ${duplicateCount === 1 ? "Eintrag ist" : "Einträge sind"} ein zweites Vorkommen eines Songs.`
-                : "In dieser Playlist kommt kein Song doppelt vor."
+                ? t("filterPanel.duplicates.description", {
+                    count: duplicateCount,
+                  })
+                : t("filterPanel.duplicates.none")
             }
           />
         )}
@@ -229,15 +234,15 @@ export function FilterPanel({
         <FilterRow
           checked={f.protectNew}
           onChecked={(protectNew) => set({ protectNew })}
-          title="Neu hinzugefügte schützen"
-          description="Songs, die in den letzten Tagen hinzugekommen sind, werden nie vorgeschlagen."
+          title={t("filterPanel.protectNew.title")}
+          description={t("filterPanel.protectNew.description")}
         >
           <PresetNumber
-            label="Schutz für Songs hinzugefügt in den letzten"
+            label={t("filterPanel.protectNew.days")}
             value={f.protectDays}
             presets={[14, 30, 90]}
             onChange={(protectDays) => set({ protectDays })}
-            unit="Tage"
+            unit={t("filterPanel.unitDays")}
             min={1}
             max={3650}
             disabled={!f.protectNew}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { api } from "@/api/endpoints";
@@ -38,10 +39,11 @@ interface Row {
   round: boolean;
 }
 
-const SECTION_LABEL: Record<SearchKind, string> = {
-  track: "Songs",
-  artist: "Artists",
-  album: "Alben",
+/** Entity key in common:entities per search kind (plural is the section label). */
+const SECTION_ENTITY: Record<SearchKind, string> = {
+  track: "song",
+  artist: "artist",
+  album: "album",
 };
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -59,8 +61,11 @@ export function SearchDialog({
   onOpenChange,
   kinds = ["track", "artist", "album"],
   onPick,
-  title = "Suche",
+  title,
 }: Props) {
+  const { t } = useTranslation("components");
+  const sectionLabel = (kind: SearchKind) =>
+    t(`common:entities.${SECTION_ENTITY[kind]}`, { count: 2 });
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const query = useDebounced(text.trim(), 200);
@@ -144,7 +149,9 @@ export function SearchDialog({
     }
   };
 
-  const placeholder = `${kinds.map((k) => SECTION_LABEL[k]).join(", ")} suchen …`;
+  const placeholder = t("searchDialog.placeholder", {
+    kinds: kinds.map((k) => t(`searchDialog.placeholderKinds.${k}`)).join(", "),
+  });
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -158,11 +165,10 @@ export function SearchDialog({
           }}
         >
           <DialogPrimitive.Title className="sr-only">
-            {title}
+            {title ?? t("searchDialog.title")}
           </DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">
-            Mindestens drei Zeichen eingeben. Mit den Pfeiltasten auswählen, mit
-            Enter öffnen.
+            {t("searchDialog.hint")}
           </DialogPrimitive.Description>
           <div className="flex items-center gap-3 border-b px-4">
             <Search
@@ -192,12 +198,12 @@ export function SearchDialog({
             ref={listRef}
             id={listId}
             role="listbox"
-            aria-label="Suchergebnisse"
+            aria-label={t("searchDialog.results")}
             className="max-h-[60vh] overflow-y-auto p-2"
           >
             {text.trim().length < 3 && (
               <p className="text-muted-foreground px-3 py-6 text-sm">
-                Gib mindestens drei Zeichen ein.
+                {t("searchDialog.minChars")}
               </p>
             )}
             {enabled && result.isError && (
@@ -205,18 +211,18 @@ export function SearchDialog({
             )}
             {enabled && result.isSuccess && flat.length === 0 && (
               <p className="text-muted-foreground px-3 py-6 text-sm">
-                Keine Treffer für „{query}“.
+                {t("searchDialog.noResults", { query })}
               </p>
             )}
             {sections.map((section) => (
               <div
                 key={section.kind}
                 role="group"
-                aria-label={SECTION_LABEL[section.kind]}
+                aria-label={sectionLabel(section.kind)}
                 className="pb-2"
               >
                 <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-medium">
-                  {SECTION_LABEL[section.kind]}
+                  {sectionLabel(section.kind)}
                 </p>
                 {section.rows.map((row) => {
                   const isActive = row.key === activeRow?.key;

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { formatDuration, formatNumber, formatPercent } from "@/lib/format";
 import { percentOf } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -53,9 +54,10 @@ export function Cell({
 }
 
 export function RankCell({ rank }: { rank: number }) {
+  const { t } = useTranslation("stats");
   return (
     <Cell className="tabular text-muted-foreground text-right text-sm font-semibold">
-      <span aria-label={`Rang ${rank}`}>{rank}</span>
+      <span aria-label={t("rankCell.label", { rank })}>{rank}</span>
     </Cell>
   );
 }

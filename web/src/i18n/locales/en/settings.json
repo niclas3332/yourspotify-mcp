@@ -1,0 +1,263 @@
+{
+  "page": {
+    "title": "Settings",
+    "documentTitle": "Settings: {{tab}}",
+    "subtitle": "Account, appearance, statistics and administration of this server.",
+    "navLabel": "Settings sections",
+    "tabs": {
+      "account": "Account",
+      "statistics": "Statistics",
+      "admin": "Admin",
+      "mcp": "MCP"
+    }
+  },
+  "copyField": {
+    "copied": "Copied to clipboard",
+    "copyFailed": "Copying is not possible. Select the text and copy it by hand.",
+    "copyLabel": "Copy {{label}}"
+  },
+  "confirmDialog": {
+    "typeToConfirm": "Type <strong>{{text}}</strong> to confirm"
+  },
+  "searchSelect": {
+    "placeholder": "Search …",
+    "filterLabel": "Filter {{label}}",
+    "noResults": "No results."
+  },
+  "accountTab": {
+    "accountInfo": {
+      "title": "Account",
+      "accountId": "Account ID",
+      "name": "Name",
+      "registrations": "New registrations",
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed",
+      "renameLabel": "Rename account",
+      "renamePlaceholder": "New name (2 to 64 characters)",
+      "renameButton": "Rename",
+      "nameTooShort": "The name needs at least two characters.",
+      "renamed": "Account renamed to “{{name}}”",
+      "renameFailed": "Renaming failed: {{error}}"
+    },
+    "spotifyAccount": {
+      "title": "Linked Spotify account",
+      "expired": "The connection to Spotify has expired or was revoked. Reconnect your account so recording continues.",
+      "reconnect": "Reconnect Spotify",
+      "spotifyId": "Spotify ID",
+      "displayName": "Display name",
+      "email": "Email",
+      "product": "Plan"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "colorScheme": "Color scheme",
+      "colorSchemeDescription": "Light, dark or as set in the operating system.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "languageDescription": "Language of the interface. Defaults to the browser language."
+    },
+    "reconnect": {
+      "title": "Reconnect Spotify",
+      "label": "Log in to Spotify again",
+      "noToken": "The connection to Spotify is missing. Without it, no new songs are recorded.",
+      "missingScopes": "Permissions for new features are missing. They are granted after you log in again.",
+      "default": "Helps when recording is stuck or Spotify has dropped the connection.",
+      "button": "Reconnect",
+      "missingList": "Missing permissions:",
+      "scopes": {
+        "readPlaybackState": "Read playback state (skip tracker)",
+        "readCurrentlyPlaying": "Read current song",
+        "libraryRead": "Read Liked Songs",
+        "libraryModify": "Change Liked Songs",
+        "modifyPlaybackState": "Control playback",
+        "playlistModifyPrivate": "Change private playlists",
+        "playlistModifyPublic": "Change public playlists",
+        "playlistReadPrivate": "Read private playlists",
+        "readRecentlyPlayed": "Read recently played songs"
+      }
+    },
+    "publicLink": {
+      "title": "Public link",
+      "intro": "Anyone with this link can see your statistics but cannot change anything. If you create a new link, the old one stops working immediately. To share single pages with the selected period, use “Share page” in the sidebar.",
+      "fieldLabel": "Public link",
+      "none": "There is no public link yet.",
+      "regenerate": "Create new link",
+      "generate": "Create link",
+      "delete": "Delete link",
+      "regenerated": "New link created. The old link no longer works.",
+      "generated": "Public link created",
+      "generateFailed": "Could not create link: {{error}}",
+      "confirmTitle": "Delete public link?",
+      "confirmDescription": "Everyone who has the link loses access to your statistics.",
+      "deleted": "Public link deleted",
+      "deleteFailed": "Deleting failed: {{error}}"
+    }
+  },
+  "statisticsTab": {
+    "saveFailed": "Saving failed: {{error}}",
+    "blacklist": {
+      "title": "Excluded artists",
+      "description": "Songs by these artists do not count in any statistics. The data stays stored.",
+      "exclude": "Exclude artist",
+      "emptyTitle": "No artists excluded",
+      "emptyText": "For example, exclude audiobook narrators or sleep playlists so they do not distort your statistics.",
+      "unknownArtist": "Unknown artist",
+      "includeAgainLabel": "Include {{name}} again",
+      "alreadyExcluded": "{{name}} is already excluded",
+      "artistFallback": "Artist",
+      "confirmExcludeTitle": "Exclude {{name}}?",
+      "confirmExcludeDescription": "Songs by this artist will no longer appear in any statistics. You can undo this at any time.",
+      "confirmExcludeButton": "Exclude",
+      "excluded": "{{name}} excluded",
+      "excludeFailed": "Excluding failed: {{error}}",
+      "confirmIncludeTitle": "Include {{name}} again?",
+      "confirmIncludeDescription": "Songs by this artist will count in all statistics again.",
+      "confirmIncludeButton": "Include again",
+      "included": "{{name}} is included again",
+      "changeFailed": "Change failed: {{error}}"
+    },
+    "display": {
+      "title": "Time and analysis",
+      "serverDefault": "Server default",
+      "yourBrowser": "your browser",
+      "likeBrowser": "Same as browser",
+      "timezone": "Time zone",
+      "timezoneDescription": "Decides at which hour and on which day a song counts. The server default applies if you choose nothing.",
+      "timezonePlaceholder": "Search time zone …",
+      "timezoneSaved": "Time zone saved",
+      "dateFormat": "Date format",
+      "dateFormatExample": "A date looks like this:",
+      "dateFormatPlaceholder": "Search language or code …",
+      "dateFormatSaved": "Date format saved",
+      "metric": "Metric",
+      "metricDescription": "Whether tops and charts sort by number of plays or by listening time.",
+      "metricNumber": "Count",
+      "metricDuration": "Duration",
+      "metricNumberSaved": "Statistics now count plays",
+      "metricDurationSaved": "Statistics now count listening time"
+    },
+    "skipTracker": {
+      "title": "Skip tracker",
+      "label": "Measure skips",
+      "description": "While you listen, the server regularly checks what Spotify is playing and detects skipped songs this way. For this it needs the Spotify permission “user-read-playback-state”. You can see the results under <link>Skips</link>.",
+      "enabled": "Skip tracker turned on",
+      "disabled": "Skip tracker turned off",
+      "missingScope": "The permission is still missing. Reconnect Spotify under “Account”, otherwise nothing can be measured."
+    }
+  },
+  "adminTab": {
+    "accounts": {
+      "title": "Accounts",
+      "description": "All accounts on this server. Admins may change the server settings. “View” shows the statistics of an account without being able to change anything.",
+      "you": "(you)",
+      "firstSong": "First song on {{date}}",
+      "noSongs": "No songs recorded yet",
+      "adminLabel": "{{name}} is admin",
+      "admin": "Admin",
+      "viewLabel": "View account of {{name}}",
+      "view": "View",
+      "deleteLabel": "Delete account {{name}}",
+      "nowAdmin": "{{name}} is now admin",
+      "noLongerAdmin": "{{name}} is no longer admin",
+      "zeroAdmins": "There must be at least one admin",
+      "changeFailed": "Change failed: {{error}}",
+      "confirmDeleteTitle": "Delete account {{name}}?",
+      "confirmDeleteDescription": "The account and its entire listening history will be deleted permanently. This cannot be undone.",
+      "confirmDeleteButton": "Delete permanently",
+      "deleted": "Account {{name}} deleted",
+      "deleteFailed": "Deleting failed: {{error}}",
+      "ownAccount": "This is your own account. You will be logged out afterwards."
+    },
+    "server": {
+      "title": "Server",
+      "saveFailed": "Saving failed: {{error}}",
+      "registrations": "Allow registrations",
+      "registrationsDescription": "New people can log in with their Spotify account and create an account.",
+      "registrationsOn": "Registrations are allowed",
+      "registrationsOff": "Registrations are closed",
+      "affinity": "Allow affinity",
+      "affinityDescription": "All accounts can open the “Affinity” page and compare their music taste with other accounts.",
+      "affinityOn": "Affinity is allowed",
+      "affinityOff": "Affinity is turned off"
+    }
+  },
+  "mcpTab": {
+    "setup": {
+      "title": "MCP server",
+      "intro": "MCP (Model Context Protocol) is an open standard that lets AI assistants like Claude or ChatGPT use external tools. If you connect an assistant to this address, it can query your listening statistics and control Spotify, for example answer “What did I listen to most this month?”.",
+      "address": "Server address",
+      "addressLabel": "MCP address",
+      "claudeTitle": "Add in Claude",
+      "claudeStep1": "Open claude.ai and go to Settings, then Connectors.",
+      "claudeStep2": "Choose “Add custom connector”.",
+      "claudeStep3": "Paste the address above and save.",
+      "claudeDesktop": "It works the same way in the Claude desktop app.",
+      "chatgptTitle": "Add in ChatGPT",
+      "chatgptStep1": "Open Settings and go to “Apps & Connectors”.",
+      "chatgptStep2": "Under “Advanced”, turn on developer mode.",
+      "chatgptStep3": "Choose “Create connector” and paste the address above.",
+      "oauthNote": "When connecting, a browser window opens. There you log in with your Spotify account and grant access (OAuth). Only admin accounts can connect."
+    },
+    "connections": {
+      "title": "Connected assistants",
+      "description": "These programs have access via MCP.",
+      "emptyTitle": "No assistant connected yet",
+      "emptyText": "As soon as you add the server in Claude or ChatGPT and grant access, the connection appears here.",
+      "unnamedClient": "Unnamed client",
+      "connectedSince": "Connected since",
+      "lastUsed": "Last used",
+      "never": "never",
+      "revoke": "Revoke access",
+      "confirmTitle": "Revoke access?",
+      "confirmDescription": "{{name}} will no longer be able to access your data. To use it again, you have to reconnect it.",
+      "thisClient": "This client",
+      "revoked": "Access revoked",
+      "revokeFailed": "Revoking failed: {{error}}"
+    }
+  },
+  "importer": {
+    "title": "Import data",
+    "description": "Take over older listening history from your Spotify data export.",
+    "types": {
+      "privacy": {
+        "label": "Account data (StreamingHistory*.json)",
+        "text": "The normal account data from Spotify. Spotify usually needs a few days to a week until the data arrives. Then upload all files that start with StreamingHistory."
+      },
+      "fullPrivacy": {
+        "label": "Extended streaming history (Streaming_History_Audio*.json)",
+        "text": "The extended streaming history contains your entire listening history. Spotify often needs a few weeks for it. Then upload all files that start with Streaming_History_Audio."
+      }
+    },
+    "status": {
+      "progress": "Running",
+      "success": "Successful",
+      "failure": "Failed",
+      "failureRemoved": "Failed, cleaned up"
+    },
+    "alreadyImporting": "An import is already running for this account. Wait until it is finished.",
+    "initFailed": "The import could not start. The files probably do not have the expected format.",
+    "failed": "The import failed: {{error}}",
+    "started": "Import started",
+    "retried": "Retrying import",
+    "cleaned": "Import cleaned up",
+    "cleanFailed": "Cleaning up failed: {{error}}",
+    "running": "Import running",
+    "progress": "{{current}} of {{total}}",
+    "progressLabel": "Import progress",
+    "refreshHint": "The progress is updated every 2 seconds.",
+    "exportType": "Export type",
+    "requestExport": "You request the export in the <link>Spotify privacy settings</link>.",
+    "filesSelected_one": "{{count}} file selected",
+    "filesSelected_other": "{{count}} files selected",
+    "chooseFiles": "Choose files",
+    "filesHint": "{{prefix}}*.json, multiple files possible",
+    "wrongPrefix_one": "One file does not start with {{prefix}}. The import will probably not work.",
+    "wrongPrefix_other": "{{count}} files do not start with {{prefix}}. The import will probably not work.",
+    "namesMatch": "The file names match the selected export.",
+    "start": "Start import",
+    "history": "Previous imports",
+    "actionsLabel": "Actions for this import",
+    "clean": "Clean up"
+  }
+}

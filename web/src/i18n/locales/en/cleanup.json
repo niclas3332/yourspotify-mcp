@@ -1,0 +1,202 @@
+{
+  "archiveDialog": {
+    "archiveLabel": "Archive",
+    "description_one": "{{count}} song goes into an archive playlist and is then removed from “{{source}}”. You can undo this under “Recent actions”.",
+    "description_other": "{{count}} songs go into an archive playlist and are then removed from “{{source}}”. You can undo this under “Recent actions”.",
+    "existingTab": "Existing playlist",
+    "likedElsewhere_one": "One selected song is liked elsewhere. {{hint}}, for example into a matching mood playlist instead of the archive.",
+    "likedElsewhere_other": "{{count}} selected songs are liked elsewhere. {{hint}}, for example into a matching mood playlist instead of the archive.",
+    "loadingPlaylists": "Loading playlists …",
+    "move": "Move",
+    "newName": "Name of the new playlist",
+    "newPrivate": "New archives are private.",
+    "newTab": "New playlist",
+    "noOtherPlaylist": "You have no other playlist of your own yet. Create a new one.",
+    "pickPlaylist": "Select playlist",
+    "pickPlaylistAria": "Select archive playlist",
+    "removeOnly": "Remove only …",
+    "title": "Move to archive",
+    "withoutArchive": "Without archive?"
+  },
+  "filterPanel": {
+    "description": "Choose which songs count as candidates for cleanup.",
+    "duplicates": {
+      "description_one": "{{count}} entry is a repeated occurrence of a song.",
+      "description_other": "{{count}} entries are repeated occurrences of a song.",
+      "none": "No song appears twice in this playlist.",
+      "title": "Duplicates"
+    },
+    "likedElsewhere": {
+      "title": "Liked elsewhere"
+    },
+    "mode": {
+      "all": "all filters",
+      "any": "at least one filter",
+      "label": "Combine filters",
+      "prefix": "A song matches with"
+    },
+    "neverSinceAdded": {
+      "description": "You have not played the song a single time since it was added to the source.",
+      "title": "Never played since added"
+    },
+    "notPlayed": {
+      "days": "Days without a play",
+      "description": "No play in the last days (including songs you have never played).",
+      "title": "Not played for a long time"
+    },
+    "protectNew": {
+      "days": "Protect songs added in the last",
+      "description": "Songs added in the last days are never suggested.",
+      "title": "Protect newly added songs"
+    },
+    "skipped": {
+      "allSkips": "All skips",
+      "description": "Skip rate from a threshold, with enough measured plays.",
+      "history": "Include skips from the data export",
+      "historyDescription": "Entries from the imported Spotify data export, including those under 30 seconds. The export does not know the source, so these skips count from all sources.",
+      "minPlays": "At least",
+      "minPlaysLabel": "Minimum measured plays",
+      "onlySource": "Only from this source",
+      "rate": "Skip rate from",
+      "scope": "Which skips count",
+      "title": "Often skipped"
+    },
+    "title": "Filters",
+    "unavailable": {
+      "affects_one": "Affects {{count}} song.",
+      "affects_other": "Affects {{count}} songs.",
+      "affectsNone": "Affects no song in this source.",
+      "description": "Spotify cannot play the song in the country of your Spotify account, not even as another version.",
+      "descriptionIn": "Spotify cannot play the song in {{country}} (country of your Spotify account), not even as another version.",
+      "title": "Unavailable"
+    },
+    "unitDays": "days",
+    "unitPlays": "plays"
+  },
+  "likedElsewhereHint": "Skipped here, but liked elsewhere: better move it to another playlist",
+  "page": {
+    "allMatches": "Select all matches",
+    "allSongs": "All songs",
+    "archiveButton": "Move to archive …",
+    "clearSelection": "Clear selection",
+    "dedupeButton": "Remove duplicates",
+    "dedupeDialog": {
+      "confirm": "Remove duplicates",
+      "description_one": "Each song stays in “{{source}}” exactly once, at the position of its first occurrence. {{count}} extra entry will be removed.",
+      "description_other": "Each song stays in “{{source}}” exactly once, at the position of its first occurrence. {{count}} extra entries will be removed.",
+      "title": "Remove duplicates?"
+    },
+    "duplicates": {
+      "banner": "{{songs}} ({{entries}}).",
+      "entries_one": "{{count}} extra entry",
+      "entries_other": "{{count}} extra entries",
+      "songs_one": "{{count}} song appears more than once in this playlist",
+      "songs_other": "{{count}} songs appear more than once in this playlist"
+    },
+    "elsewhereSelected": "{{n}} liked elsewhere",
+    "empty": {
+      "matches": "No song matches the filters. Loosen the filters or turn on another one.",
+      "matchesTitle": "No matches",
+      "source": "There are no songs in this source.",
+      "sourceTitle": "The source is empty"
+    },
+    "loading": "Loading the source from Spotify … Large collections take a few seconds.",
+    "loadingNamed": "Loading “{{name}}” from Spotify … Large collections take a few seconds.",
+    "loadingSources": "Loading sources …",
+    "matches": "Matches",
+    "pickSource": "Select source",
+    "reload": "Reload from Spotify",
+    "removeDialog": {
+      "confirm": "Remove permanently",
+      "description": "The songs are removed from “{{source}}” and not put into any playlist. You can only undo this under “Recent actions” on this page.",
+      "elsewhere": "You like {{n}} of them elsewhere: better move them to another playlist.",
+      "title_one": "Remove {{count}} song without archive?",
+      "title_other": "Remove {{count}} songs without archive?"
+    },
+    "removeOnly": "Remove only …",
+    "selected_one": "{{count}} song selected",
+    "selected_other": "{{count}} songs selected",
+    "selectionHint": "Click selects or deselects a song, Shift+click selects a range. Columns with an arrow can be sorted.",
+    "sizeNote": "Download size estimated at very high quality (320 kbit/s), about 40 kB per second of music. “After” applies if you move all matches.",
+    "skipDataNone": "The skip tracker has not measured any plays yet. “Often skipped” only finds songs once there is measured data.",
+    "skipDataRecent": "Skip data only exists since {{date}}. Older skips are missing, so the rate is based on few plays.",
+    "stats": {
+      "about": "approx. {{size}}",
+      "after": "Download after",
+      "afterSecondary": "{{duration}}, approx. {{size}} less",
+      "before": "Download before",
+      "matches": "Matches",
+      "matchesShare": "{{percent}}% of songs",
+      "source": "Songs in the source"
+    },
+    "subtitle": "Move songs you hardly listen to anymore into an archive playlist – less storage for downloads.",
+    "summary": "Summary",
+    "title": "Clean up",
+    "toast": {
+      "archivedIn": "{{archived}} moved to “{{archive}}”.",
+      "deduped_one": "Removed {{count}} duplicate",
+      "deduped_other": "Removed {{count}} duplicates",
+      "dedupeError": "The duplicates could not be removed.",
+      "moveError": "The songs could not be moved.",
+      "removed_one": "Removed {{count}} song from “{{source}}”",
+      "removed_other": "Removed {{count}} songs from “{{source}}”",
+      "removedNoArchive": "Removed without archive.",
+      "restored_one": "Restored {{count}} song",
+      "restored_other": "Restored {{count}} songs",
+      "undoError": "The action could not be undone."
+    },
+    "view": "View",
+    "viewAll": "All ({{n}})",
+    "viewMatches": "Matches ({{n}})"
+  },
+  "reasons": {
+    "agoDays_one": "for {{count}} day",
+    "agoDays_other": "for {{count}} days",
+    "agoMonths": "for {{n}} months",
+    "agoYears": "for {{n}} years",
+    "duplicate": "Duplicate (same as #{{n}})",
+    "likedElsewhere": "Liked elsewhere",
+    "likedElsewhereCount": "Liked elsewhere ({{n}}× elsewhere)",
+    "neverPlayed": "Never played",
+    "neverSinceAdded": "Never played since added",
+    "notPlayedFor": "Not played {{ago}}",
+    "skipped": "{{ratio}} skipped ({{skips}} of {{events}})",
+    "unavailable": "Not available in your account's country",
+    "unavailableIn": "Not available in {{country}}"
+  },
+  "recentActions": {
+    "description": "Undo puts the songs back into the source at their old position and takes them out of the archive. For Liked Songs, Spotify resets the date added – the songs then appear at the top of the list.",
+    "empty": "Your cleanup actions appear here as soon as you move songs.",
+    "emptyTitle": "No actions yet",
+    "more": "and {{n}} more",
+    "moved_one": "Moved <strong>{{count}} song</strong> from “{{source}}” to “{{archive}}”",
+    "moved_other": "Moved <strong>{{count}} songs</strong> from “{{source}}” to “{{archive}}”",
+    "removed_one": "Removed <strong>{{count}} song</strong> from “{{source}}” (without archive)",
+    "removed_other": "Removed <strong>{{count}} songs</strong> from “{{source}}” (without archive)",
+    "title": "Recent actions",
+    "trackWithArtists": "“{{name}}” ({{artists}})",
+    "undoneAt": "undone {{time}}"
+  },
+  "suggestedArchiveName": "Archive – {{name}}",
+  "table": {
+    "added": "Added",
+    "cover": "Cover",
+    "hereElsewhere": "{{here}}× here · {{other}}× played elsewhere",
+    "label": "Songs of the source",
+    "lastPlayed": "Last played",
+    "never": "never",
+    "number": "#",
+    "openSong": "{{name}} – open song stats in a new tab",
+    "plays": "Plays",
+    "playsSinceAdded": "Plays since added",
+    "playsSinceAddedShort": "{{n}} since added",
+    "protected": "Protected, recently added",
+    "skipCount": "{{skips}} of {{events}}",
+    "skipTitle": "Skipped {{skips}} of {{events}} measured plays",
+    "skipTitleHistory": "Skipped {{skips}} of {{events}} plays (measured and data export)",
+    "skips": "Skips",
+    "sourcePlays": "Plays with a known source: {{here}} from this source, {{other}} from other sources (other playlist, album, search, single track)",
+    "sourcePlaysSince": "Plays with a known source since {{date}}: {{here}} from this source, {{other}} from other sources (other playlist, album, search, single track)",
+    "title": "Title"
+  }
+}

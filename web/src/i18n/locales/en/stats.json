@@ -1,0 +1,52 @@
+{
+  "columns": {
+    "album": "Album",
+    "artist": "Artist",
+    "cover": "Cover",
+    "duration": "Length",
+    "genres": "Genres",
+    "image": "Image",
+    "listened": "Plays",
+    "options": "Options",
+    "title": "Title",
+    "totalTime": "Total time"
+  },
+  "createPlaylist": "Create playlist",
+  "ranking": "Ranking",
+  "rankCell": {
+    "label": "Rank {{rank}}"
+  },
+  "sessions": {
+    "empty": "There are no listening sessions in this period. Choose a longer period above.",
+    "emptyTitle": "No sessions in this period",
+    "loading": "Calculating longest sessions … this can take a while.",
+    "panelTitle": "Top 5 sessions",
+    "songCount_one": "{{count}} song",
+    "songCount_other": "{{count}} songs",
+    "subtitle": "Your five longest listening sessions. A session ends when there is a break of more than 10 minutes between two songs.",
+    "title": "Longest sessions",
+    "unknownSong": "Unknown song"
+  },
+  "topAlbums": {
+    "empty": "No albums in this period",
+    "subtitle": "The albums you listened to most in the selected period.",
+    "title": "Top albums"
+  },
+  "topArtists": {
+    "differentSongs_one": "{{n}} song",
+    "differentSongs_other": "{{n}} different songs",
+    "empty": "No artists in this period",
+    "subtitle": "The artists you listened to most in the selected period.",
+    "title": "Top artists"
+  },
+  "topList": {
+    "empty": "Nothing was recorded in this period. Choose a longer period above."
+  },
+  "topSongs": {
+    "empty": "No songs in this period",
+    "playlistName": "Top songs {{interval}}",
+    "selectionHint": "Click rows to select them (Ctrl/Cmd for several, Shift for a range). Right-click opens the menu.",
+    "subtitle": "The songs you listened to most in the selected period.",
+    "title": "Top songs"
+  }
+}

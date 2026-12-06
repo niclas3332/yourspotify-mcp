@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -10,6 +11,7 @@ import { formatWrappedPeriod } from "@/lib/wrapped";
  * none). The whole banner opens the Wrapped.
  */
 export function LatestWrapped() {
+  const { t } = useTranslation("home");
   const q = useQuery({ queryKey: ["wrapped"], queryFn: api.wrappedList });
   const w = q.data?.[0];
   if (!w) return null;
@@ -29,13 +31,13 @@ export function LatestWrapped() {
       />
       <div className="relative min-w-0 flex-1">
         <p className="text-xs font-medium tracking-wide text-white/70 uppercase">
-          Dein Wrapped
+          {t("latestWrapped.label")}
         </p>
         <p className="display truncate text-xl font-bold sm:text-2xl">
           {w.title}
         </p>
         <p className="truncate text-sm text-white/75">
-          {w.summary || period || "Ansehen und teilen"}
+          {w.summary || period || t("latestWrapped.fallback")}
         </p>
       </div>
       <ChevronRight

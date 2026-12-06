@@ -3,26 +3,21 @@
 // user's time zone (GET /api/calendar), so date math here runs on UTC dates
 // and never on the browser's local time.
 import type { CalendarDay, Streak } from "@/api/types";
+import i18n from "@/i18n";
 import { DateFormatter } from "./date";
+import { numberLocale } from "./format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const MONTHS_DE = [
-  "Jan",
-  "Feb",
-  "Mär",
-  "Apr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Dez",
-];
-/** Monday first. */
-export const WEEKDAYS_DE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+/** Short month name, 0 = January (UI language). */
+export function monthShort(month: number): string {
+  return i18n.t(`calendar:months.${month}`);
+}
+
+/** Short weekday names, Monday first (UI language). */
+export function weekdaysShort(): string[] {
+  return Array.from({ length: 7 }, (_, i) => i18n.t(`calendar:weekdays.${i}`));
+}
 
 export type Level = 0 | 1 | 2 | 3 | 4;
 
@@ -227,7 +222,10 @@ export function daysSoFar(year: number, today: string): number {
 }
 
 export function dayCountLabel(n: number): string {
-  return n === 1 ? "1 Tag" : `${new Intl.NumberFormat("de-DE").format(n)} Tage`;
+  return i18n.t("calendar:days", {
+    count: n,
+    n: new Intl.NumberFormat(numberLocale()).format(n),
+  });
 }
 
 /** "03.03. – 14.03.2026", "28.12.2025 – 04.01.2026" or one day. */
@@ -245,7 +243,8 @@ export function streakDisplay(s: Streak | null): {
   value: string;
   detail: string;
 } {
-  if (!s || s.days <= 0) return { value: "–", detail: "Keine Serie" };
+  if (!s || s.days <= 0)
+    return { value: "–", detail: i18n.t("calendar:streak.none") };
   return {
     value: dayCountLabel(s.days),
     detail: formatDayRange(s.start, s.end),
@@ -254,15 +253,18 @@ export function streakDisplay(s: Streak | null): {
 
 /** Hint for the current streak: still open today? */
 export function currentStreakHint(s: Streak | null, today: string): string {
-  if (!s || s.days <= 0)
-    return "Hör heute etwas, um eine neue Serie zu starten.";
+  if (!s || s.days <= 0) return i18n.t("calendar:streak.startHint");
   if (s.end === today)
-    return `Seit ${DateFormatter.dayMonthYear(dayToLocalDate(s.start))}, heute schon dabei.`;
-  return "Heute noch nichts gehört – hör etwas, damit die Serie weiterläuft.";
+    return i18n.t("calendar:streak.activeToday", {
+      date: DateFormatter.dayMonthYear(dayToLocalDate(s.start)),
+    });
+  return i18n.t("calendar:streak.notYetToday");
 }
 
 /** "1 Min." style minutes for the tooltip. */
 export function minutesLabel(ms: number): string {
   const m = Math.round(ms / 60000);
-  return `${new Intl.NumberFormat("de-DE").format(m)} Min.`;
+  return i18n.t("calendar:minutes", {
+    n: new Intl.NumberFormat(numberLocale()).format(m),
+  });
 }

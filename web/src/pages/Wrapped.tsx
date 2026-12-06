@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Sparkles } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -9,6 +10,7 @@ import { UploadZipButton } from "@/components/wrapped/UploadZipButton";
 import { WrappedCard } from "@/components/wrapped/WrappedCard";
 
 export default function Wrapped() {
+  const { t } = useTranslation("wrapped");
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["wrapped"], queryFn: api.wrappedList });
@@ -16,12 +18,12 @@ export default function Wrapped() {
   return (
     <>
       <PageHeader
-        title="Wrapped"
-        subtitle="Rückblicke auf dein Hören, gebaut von einer KI über den MCP-Server. Jeden kannst du einzeln teilen."
+        title={t("list.title")}
+        subtitle={t("list.subtitle")}
         showInterval={false}
         actions={
           <UploadZipButton
-            label="ZIP hochladen"
+            label={t("list.uploadZip")}
             onDone={(entry) => {
               void queryClient.invalidateQueries({ queryKey: ["wrapped"] });
               navigate(`/wrapped/${encodeURIComponent(entry.id)}`);
@@ -36,19 +38,11 @@ export default function Wrapped() {
       {q.data && q.data.length === 0 && (
         <Panel>
           <EmptyState
-            title="Noch kein Wrapped"
+            title={t("list.emptyTitle")}
             icon={<Sparkles className="size-5" aria-hidden />}
           >
-            <p>
-              Verbinde Claude oder ChatGPT mit dem MCP-Server (Einstellungen →
-              MCP) und schreib zum Beispiel: „Bau mir ein Spotify Wrapped für
-              2026 und speichere es.“ Die KI wertet deine Daten aus, baut eine
-              eigene Seite und legt sie hier ab.
-            </p>
-            <p className="mt-2">
-              Du kannst auch eine fertige Seite als ZIP hochladen (index.html
-              plus Skripte, Bilder, SVGs).
-            </p>
+            <p>{t("list.emptyText")}</p>
+            <p className="mt-2">{t("list.emptyZip")}</p>
           </EmptyState>
         </Panel>
       )}

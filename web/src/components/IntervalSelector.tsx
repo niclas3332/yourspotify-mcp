@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { CalendarRange, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +31,7 @@ import {
   customRangePresets,
   detailFromName,
   detailKey,
+  presetLabel,
   type IntervalDetail,
 } from "@/lib/intervals";
 import { cn } from "@/lib/utils";
@@ -52,12 +54,13 @@ export function IntervalSelector({
   compact,
   className,
 }: Props) {
+  const { t } = useTranslation("components");
   const [customOpen, setCustomOpen] = useState(false);
   const key = detailKey(value);
   const customLabel =
     value.type === "custom"
       ? intervalToDisplay(value.start, value.end)
-      : "Eigener Zeitraum";
+      : t("common:intervals.custom");
 
   const select = (
     <Select
@@ -70,13 +73,16 @@ export function IntervalSelector({
           );
       }}
     >
-      <SelectTrigger className="h-9 w-full min-w-44" aria-label="Zeitraum">
+      <SelectTrigger
+        className="h-9 w-full min-w-44"
+        aria-label={t("intervalSelector.label")}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent position="popper">
         {INTERVAL_OPTIONS.map((o) => (
           <SelectItem key={o.name} value={o.name}>
-            {o.label}
+            {presetLabel(o.name)}
           </SelectItem>
         ))}
         <SelectItem value="custom">{customLabel}</SelectItem>
@@ -93,7 +99,7 @@ export function IntervalSelector({
           <div className="xl:hidden">{select}</div>
           <div
             role="radiogroup"
-            aria-label="Zeitraum"
+            aria-label={t("intervalSelector.label")}
             className="bg-muted hidden items-center gap-0.5 rounded-lg p-1 xl:inline-flex"
           >
             {INTERVAL_OPTIONS.map((o) => {
@@ -112,7 +118,7 @@ export function IntervalSelector({
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {o.label}
+                  {presetLabel(o.name)}
                 </button>
               );
             })}
@@ -157,6 +163,7 @@ function CustomRangeDialog({
   onClose: () => void;
   onApply: (start: Date, end: Date) => void;
 }) {
+  const { t } = useTranslation("components");
   const presets = customRangePresets();
   const [start, setStart] = useState(initial ? toInputDate(initial.start) : "");
   const [end, setEnd] = useState(() =>
@@ -184,15 +191,15 @@ function CustomRangeDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Eigener Zeitraum</DialogTitle>
+          <DialogTitle>{t("common:intervals.custom")}</DialogTitle>
           <DialogDescription>
-            Wähle eine Vorlage oder ein Start- und Enddatum.
+            {t("intervalSelector.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-5 sm:grid-cols-[minmax(0,13rem)_1fr]">
           <ul
             className="-mx-1 grid max-h-72 content-start gap-0.5 overflow-y-auto"
-            aria-label="Vorlagen"
+            aria-label={t("intervalSelector.presets")}
           >
             {presets.map((p) => {
               const active = preset?.label === p.label;
@@ -222,7 +229,7 @@ function CustomRangeDialog({
           </ul>
           <div className="grid content-start gap-4 border-t pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
             <div className="grid gap-1.5">
-              <Label htmlFor={startId}>Von</Label>
+              <Label htmlFor={startId}>{t("intervalSelector.from")}</Label>
               <Input
                 id={startId}
                 type="date"
@@ -235,7 +242,7 @@ function CustomRangeDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor={endId}>Bis (einschließlich)</Label>
+              <Label htmlFor={endId}>{t("intervalSelector.to")}</Label>
               <Input
                 id={endId}
                 type="date"
@@ -249,17 +256,17 @@ function CustomRangeDialog({
             </div>
             {!preset && s && e && s.getTime() > e.getTime() && (
               <p className="text-bad text-sm">
-                Das Startdatum liegt nach dem Enddatum.
+                {t("intervalSelector.startAfterEnd")}
               </p>
             )}
           </div>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Abbrechen
+            {t("common:actions.cancel")}
           </Button>
           <Button onClick={apply} disabled={invalid}>
-            Zeitraum übernehmen
+            {t("intervalSelector.apply")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,0 +1,64 @@
+{
+  "title": "Spotify-Top-Listen",
+  "subtitle": "Die Top-Listen, die Spotify für dich berechnet, und wie sie sich mit der Zeit ändern.",
+  "kind": {
+    "label": "Art der Liste",
+    "tracks": "Songs",
+    "artists": "Künstler"
+  },
+  "range": {
+    "label": "Zeitraum bei Spotify",
+    "short_term": "Letzte 4 Wochen",
+    "medium_term": "6 Monate",
+    "long_term": "ca. 1 Jahr"
+  },
+  "missingScopeGuest": "Dem Spotify-Zugang fehlt das Recht „{{scopes}}“. Neue Listen werden erst gespeichert, wenn der Besitzer Spotify neu verbindet.",
+  "missingScope": "Deinem Spotify-Zugang fehlt das Recht, deine Top-Listen zu lesen.",
+  "notFound": {
+    "title": "Diesen Schnappschuss gibt es nicht",
+    "showNewest": "Neuesten anzeigen",
+    "text": "Vielleicht gehört er zu einer anderen Liste."
+  },
+  "noList": {
+    "title": "Noch keine Liste gespeichert",
+    "text": "Spotify zeigt nur die aktuelle Top-Liste. Der Server speichert sie ab jetzt einmal am Tag, so entsteht hier ein Verlauf."
+  },
+  "listTitle": {
+    "tracks": "Top-Songs bei Spotify",
+    "artists": "Top-Künstler bei Spotify"
+  },
+  "emptyList": "Die Liste ist leer",
+  "snapshot": {
+    "label": "Schnappschuss",
+    "newest": "(neuester)",
+    "unchangedUntil": "unverändert bis",
+    "validUntil": "gültig bis",
+    "hint": "Der Server prüft die Liste einmal am Tag. Ein neuer Schnappschuss entsteht nur, wenn sich Spotifys Liste geändert hat.",
+    "saved_one": "{{count}} Schnappschuss gespeichert.",
+    "saved_other": "{{count}} Schnappschüsse gespeichert."
+  },
+  "summary": {
+    "first": "Erster gespeicherter Stand, noch kein Vergleich.",
+    "changes": "Ggü. dem Schnappschuss davor: {{up}} gestiegen, {{down}} gefallen, {{new}} neu, {{same}} unverändert"
+  },
+  "entry": {
+    "bestRank": "bester Platz {{rank}}",
+    "bestRankShort": "best. {{rank}}",
+    "since": "dabei seit {{date}}"
+  },
+  "dropped": {
+    "title": "Rausgefallen ({{n}})",
+    "description": "Im Schnappschuss davor in der Liste, jetzt nicht mehr. Platz = alter Platz."
+  },
+  "change": {
+    "new": "neu"
+  },
+  "changeLabel": {
+    "up_one": "{{count}} Platz gestiegen",
+    "up_other": "{{count}} Plätze gestiegen",
+    "down_one": "{{count}} Platz gefallen",
+    "down_other": "{{count}} Plätze gefallen",
+    "new": "Neu in der Liste",
+    "same": "Unverändert"
+  }
+}

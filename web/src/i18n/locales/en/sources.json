@@ -1,0 +1,132 @@
+{
+  "title": "Listening sources",
+  "subtitle": "Where you listen from: Liked Songs, playlists, albums or single songs.",
+  "types": {
+    "collection": "Liked Songs",
+    "playlist": "Playlists",
+    "album": "Albums",
+    "artist": "Artists",
+    "show": "Podcasts",
+    "none": "Search/single track/radio",
+    "other": "Other"
+  },
+  "names": {
+    "collection": "Liked Songs",
+    "playlist": "Unknown playlist",
+    "none": "Search/single track/radio",
+    "album": "Unknown album",
+    "artist": "Unknown artist",
+    "show": "Unknown podcast",
+    "unknown": "Unknown source"
+  },
+  "skipRate": "{{rate}} skipped ({{skips}} of {{events}})",
+  "countWithSkips": "{{n}}, {{skips}} of them skipped",
+  "history": {
+    "entries": "In the data export",
+    "chosen": "Started yourself",
+    "passive": "Played automatically"
+  },
+  "collecting": {
+    "title": "Sources are collected from now on",
+    "text": "From now on the server stores for every play which source it was started from (Liked Songs, playlist, album, search). As soon as you listen to music, the first values appear here. Older and imported plays have no source."
+  },
+  "since": "The source has only been stored since {{date}}. Older and imported plays count as “unknown”.",
+  "stats": {
+    "known": "Plays with known source",
+    "ofPlays": "of {{n}}",
+    "fromCollection": "From Liked Songs",
+    "fromPlaylists": "From playlists",
+    "unknown": "Plays without source",
+    "unknownHint": "unknown"
+  },
+  "noKnown": {
+    "title": "No plays with a known source",
+    "text": "There are no plays with a stored source in the selected period. Choose a later period above."
+  },
+  "split": {
+    "label": "Time axis",
+    "ariaLabel": "Time axis for the history",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year"
+  },
+  "distribution": {
+    "title": "Distribution by type",
+    "description": "Share of the plays with a known source"
+  },
+  "chart": {
+    "byTypeTitle": "History by type",
+    "byTypeDescription": "Plays with a known source per period",
+    "weekFrom": "Week of {{date}}",
+    "noPlays": "No plays with a source",
+    "empty": "No history in this period",
+    "period": "Period",
+    "plays": "Plays"
+  },
+  "top": {
+    "title": "Top sources",
+    "description": "Click a source to see songs, history, time of day and skips. Skip rate = skipped while playing from exactly this source (skip tracker, same period)",
+    "empty": "No sources in this period"
+  },
+  "plays_one": "{{n}} play",
+  "plays_other": "{{n}} plays",
+  "playsExact_one": "{{n}} play",
+  "playsExact_other": "{{n}} plays",
+  "detail": {
+    "source": "Listening source",
+    "typeSource": "{{type}} · Listening source",
+    "allSources": "All sources",
+    "openInSpotify": "Open in Spotify",
+    "artistStats": "Artist stats",
+    "albumStats": "Album stats",
+    "noneSelected": {
+      "title": "No source selected",
+      "text": "Choose a source under “Listening sources”."
+    },
+    "since": "The source has only been stored since {{date}}. Older and imported plays are missing here.",
+    "emptyPeriod": {
+      "title": "Nothing from this source in the selected period",
+      "text": "Choose a different period above."
+    },
+    "songs": {
+      "title": "Songs from this source",
+      "description": "Most played first. Skips = skipped while playing from this source.",
+      "descriptionLimited": "Most played first (the first {{nb}}). Skips = skipped while playing from this source.",
+      "empty": "No songs"
+    },
+    "mostSkipped": {
+      "title": "Most skipped",
+      "description": "Highest skip rate in this source, from 2 measured plays",
+      "empty": {
+        "title": "Nothing skipped",
+        "text": "The skip tracker has not measured and skipped any song more than once in this source."
+      }
+    },
+    "tiles": {
+      "plays": "Plays",
+      "share": "{{share}} of all plays with a source",
+      "listeningTime": "Listening time",
+      "songs": "Different songs",
+      "skipRate": "Skip rate",
+      "notMeasured": "not measured yet"
+    },
+    "lastPlayed": "last played {{time}}",
+    "skippedOf": "{{skips}} of {{total}} skipped",
+    "timeline": {
+      "title": "History",
+      "description": "Plays from this source per period"
+    },
+    "hours": {
+      "title": "Time of day",
+      "description": "When you listen from this source (plays per hour)",
+      "range": "{{hour}}:00 – {{hour}}:59",
+      "empty": "No plays",
+      "hour": "Hour"
+    },
+    "artists": {
+      "title": "Artists",
+      "description": "Most played from this source"
+    }
+  }
+}

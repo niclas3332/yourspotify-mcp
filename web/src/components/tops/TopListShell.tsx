@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { EmptyState, ErrorState, Spinner } from "../States";
 import { InfiniteSentinel } from "../InfiniteSentinel";
 import { Panel } from "../Panel";
@@ -31,6 +32,7 @@ export function TopListShell({
   loadMore,
   children,
 }: Props) {
+  const { t } = useTranslation("stats");
   return (
     <Panel title={title} actions={actions} bodyClassName="px-2 sm:px-3">
       {isLoading ? (
@@ -41,8 +43,7 @@ export function TopListShell({
         </div>
       ) : isEmpty ? (
         <EmptyState className="px-3" title={emptyTitle}>
-          In diesem Zeitraum wurde nichts aufgezeichnet. Wähle oben einen
-          längeren Zeitraum.
+          {t("topList.empty")}
         </EmptyState>
       ) : (
         <>

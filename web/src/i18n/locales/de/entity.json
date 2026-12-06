@@ -1,0 +1,112 @@
+{
+  "albumPage": {
+    "neverListened": "Sobald du einen Song dieses Albums hörst, erscheinen hier seine Statistiken.",
+    "neverListenedTitle": "Dieses Album hast du noch nie gehört",
+    "noSongs": "Keine Songs.",
+    "plays": "Wiedergaben",
+    "rankDescription": "Unter allen Alben, die du gehört hast",
+    "songsLength": "Länge dieser Songs"
+  },
+  "artistPage": {
+    "blacklist": {
+      "confirmHide": "Ausblenden",
+      "confirmUnhide": "Wieder zählen",
+      "hidden": "{{name}} wird ab jetzt ausgeblendet.",
+      "hideDescription": "Der Artist wird aus allen Statistiken und Ranglisten entfernt. Die Hördaten bleiben gespeichert, du kannst das jederzeit hier oder in den Einstellungen rückgängig machen.",
+      "hideMenu": "Aus Statistiken ausblenden",
+      "hideTitle": "{{name}} ausblenden?",
+      "options": "Optionen für {{name}}",
+      "unhidden": "{{name}} wird wieder gezählt.",
+      "unhideDescription": "Der Artist erscheint wieder in allen Statistiken und Ranglisten.",
+      "unhideMenu": "Wieder in Statistiken zählen",
+      "unhideTitle": "{{name}} wieder zählen?"
+    },
+    "day": {
+      "columns": {
+        "minutes": "Minuten",
+        "share": "Anteil",
+        "songs": "Songs",
+        "time": "Uhrzeit"
+      },
+      "description": "Zu welcher Uhrzeit du diesen Artist hörst",
+      "hourRange": "{{from}} bis {{to}}",
+      "ofAllPlays": "aller Wiedergaben",
+      "ofTotal": "{{value}} von {{total}}",
+      "title": "Tagesverteilung"
+    },
+    "mostPlayedAlbums": "Meistgehörte Alben",
+    "mostPlayedSongsOptions": "Optionen für die meistgehörten Songs",
+    "neverListened": "Sobald du einen Song dieses Artists hörst, erscheinen hier seine Statistiken.",
+    "neverListenedTitle": "Diesen Artist hast du noch nie gehört",
+    "rankDescription": "Unter allen Artists, die du gehört hast",
+    "totalSinceFirst_one": "Wiedergabe insgesamt, seit dem ersten Mal",
+    "totalSinceFirst_other": "Wiedergaben insgesamt, seit dem ersten Mal"
+  },
+  "bestPeriod": {
+    "countShare_one": "{{n}}-mal, {{share}} %",
+    "countShare_other": "{{n}}-mal, {{share}} %",
+    "description": "Monate, in denen du am meisten gehört hast",
+    "title": "Beste Monate"
+  },
+  "context": "Kontext",
+  "createPlaylist": "Playlist erstellen",
+  "firstLast": {
+    "first": "Zum ersten Mal",
+    "last": "Zuletzt",
+    "onlyOnce": "Bisher nur einmal gehört.",
+    "title": "Zuerst und zuletzt gehört"
+  },
+  "mostPlayedSongs": "Meistgehörte Songs",
+  "noData": "Keine Daten.",
+  "rank": {
+    "loading": "Lädt",
+    "none": "Kein Rang verfügbar.",
+    "title": "Rang"
+  },
+  "songPage": {
+    "neverListened": "Sobald du den Song hörst, erscheinen hier seine Statistiken.",
+    "neverListenedTitle": "Diesen Song hast du noch nie gehört",
+    "noEntries": "Keine Einträge.",
+    "playCount": "Anzahl gehört",
+    "rankDescription": "Unter allen Songs, die du gehört hast",
+    "recentlyPlayed": "Zuletzt gespielt",
+    "total_one": "Wiedergabe insgesamt",
+    "total_other": "Wiedergaben insgesamt"
+  },
+  "songsPlayed": "Songs gehört",
+  "times_one": "{{n}}-mal",
+  "times_other": "{{n}}-mal",
+  "trackLocal": {
+    "addContext": "Kontext hinzufügen",
+    "addFailed": "Kontext speichern fehlgeschlagen.",
+    "contexts": "Kontexte",
+    "description": "Nur in dieser App gespeichert, Spotify bleibt unverändert.",
+    "noContexts": "Noch keinem Kontext zugeordnet.",
+    "placeholder": "z. B. Suff / Party",
+    "removeContext": "{{name}} entfernen",
+    "removeFailed": "Kontext entfernen fehlgeschlagen.",
+    "superlike": "Superlike",
+    "superlikeCount_one": "Superlike",
+    "superlikeCount_other": "Superlikes",
+    "superlikeFailed": "Superlike fehlgeschlagen.",
+    "title": "Superlikes & Kontexte",
+    "undoFailed": "Zurücknehmen fehlgeschlagen."
+  },
+  "trackSources": {
+    "description": "Wo du den Song hörst und wo du ihn überspringst. Ein Skip zählt nur für die Quelle, in der er passiert ist.",
+    "details": "Details zur Quelle „{{name}}“",
+    "historyHint": "„Bewusst gestartet“: du hast den Song angeklickt. „Beim Runterhören“: er lief automatisch als nächster Song.",
+    "historyTitle": "Datenexport",
+    "measured_one": "{{n}} Wiedergabe gemessen",
+    "measured_other": "{{n}} Wiedergaben gemessen",
+    "openInSpotify": "In Spotify öffnen",
+    "openNameInSpotify": "„{{name}}“ in Spotify öffnen",
+    "plays_one": "{{n}} Play",
+    "plays_other": "{{n}} Plays",
+    "title": "Quellen",
+    "unknownPlays_one": "Dazu {{n}} Play ohne bekannte Quelle.",
+    "unknownPlays_other": "Dazu {{n}} Plays ohne bekannte Quelle.",
+    "unknownPlaysSince_one": "Dazu {{n}} Play ohne bekannte Quelle (vor dem {{date}} oder importiert).",
+    "unknownPlaysSince_other": "Dazu {{n}} Plays ohne bekannte Quelle (vor dem {{date}} oder importiert)."
+  }
+}

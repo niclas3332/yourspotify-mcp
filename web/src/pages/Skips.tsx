@@ -1,4 +1,5 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Loader2 } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -54,19 +55,21 @@ function MoreButton({
   onClick: () => void;
   loading: boolean;
 }) {
+  const { t } = useTranslation("skips");
   return (
     <div className="mt-4 flex justify-center">
       <Button variant="outline" onClick={onClick} disabled={loading}>
         {loading && (
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
         )}
-        Mehr laden
+        {t("loadMore")}
       </Button>
     </div>
   );
 }
 
 export default function Skips() {
+  const { t } = useTranslation("skips");
   const { user, guest, interval } = useApp();
   // Both lists come in one response and share nb/offset; the server allows nb ≤ 100,
   // so more rows are loaded as further pages (offset) and appended per list.
@@ -112,10 +115,7 @@ export default function Skips() {
 
   return (
     <>
-      <PageHeader
-        title="Skips"
-        subtitle="Welche Songs du überspringst und welche du bis zum Ende hörst."
-      />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       {q.error && !data && (
         <ErrorState error={q.error} retry={() => void q.refetch()} />
@@ -127,11 +127,11 @@ export default function Skips() {
         <section aria-labelledby="skips-measured" className="grid gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 id="skips-measured" className="display text-xl font-semibold">
-              Gemessene Skips
+              {t("measured.heading")}
             </h2>
             {since && (
               <p className="text-muted-foreground text-sm">
-                Skip-Tracker misst {since}
+                {t("measured.since", { since })}
               </p>
             )}
           </div>
@@ -139,17 +139,17 @@ export default function Skips() {
           {(q.isLoading || state === "data") && (
             <div className="grid gap-4 sm:grid-cols-3">
               <StatTile
-                label="Wiedergaben erfasst"
+                label={t("measured.events")}
                 loading={q.isLoading}
                 value={data && formatNumber(data.totals.events)}
               />
               <StatTile
-                label="Davon übersprungen"
+                label={t("measured.skipped")}
                 loading={q.isLoading}
                 value={data && formatNumber(data.totals.skips)}
               />
               <StatTile
-                label="Skip-Quote"
+                label={t("measured.rate")}
                 loading={q.isLoading}
                 value={data && formatRate(overallRate(data.totals))}
               />
@@ -158,44 +158,40 @@ export default function Skips() {
 
           {state === "data" && partial && data?.trackedSince && (
             <p className="bg-signal-soft text-signal rounded-lg px-4 py-2.5 text-sm">
-              Der Skip-Tracker läuft erst seit{" "}
-              {DateFormatter.longDate(new Date(data.trackedSince))}. Für die
-              Zeit davor im gewählten Zeitraum gibt es keine Messwerte.
+              {t("measured.partial", {
+                date: DateFormatter.longDate(new Date(data.trackedSince)),
+              })}
             </p>
           )}
 
           <Panel
-            title="Songs nach Skips"
+            title={t("measured.panelTitle")}
             description={
-              state === "data"
-                ? "Gezählt, wenn du einen Song vor dem Ende weiterschaltest. Unter dem Song steht „übersprungen/Wiedergaben“ je Quelle."
-                : undefined
+              state === "data" ? t("measured.panelDescription") : undefined
             }
           >
             {q.isLoading && <TableSkeleton />}
 
             {state === "disabled" && (
               <EmptyState
-                title="Der Skip-Tracker ist ausgeschaltet"
+                title={t("disabled.title")}
                 action={
                   !guest && (
                     <Button asChild variant="outline">
                       <Link to="/settings/statistics">
-                        Zu den Einstellungen
+                        {t("disabled.toSettings")}
                       </Link>
                     </Button>
                   )
                 }
               >
-                Schalte ihn in den Einstellungen unter Statistik ein. Ab dann
-                misst der Server, welche Songs du vor dem Ende weiterschaltest.
-                Bis dahin siehst du unten nur die Schätzung aus dem Verlauf.
+                {t("disabled.text")}
               </EmptyState>
             )}
 
             {state === "waiting" && (
               <EmptyState
-                title="Noch keine Messwerte"
+                title={t("waiting.title")}
                 action={
                   !guest &&
                   missingScope && (
@@ -204,23 +200,19 @@ export default function Skips() {
                         window.location.assign(spotifyLoginUrl("/skips"))
                       }
                     >
-                      Spotify neu verbinden
+                      {t("waiting.reconnect")}
                     </Button>
                   )
                 }
               >
-                Der Skip-Tracker zeichnet ab jetzt auf, solange du Spotify
-                hörst. Dafür braucht er die Spotify-Berechtigung „
-                {PLAYBACK_SCOPE}“.
-                {missingScope &&
-                  " Diese Berechtigung fehlt noch. Verbinde Spotify neu, damit gemessen werden kann."}
+                {t("waiting.text", { scope: PLAYBACK_SCOPE })}
+                {missingScope && ` ${t("waiting.missingScope")}`}
               </EmptyState>
             )}
 
             {state === "empty" && (
-              <EmptyState title="Keine Wiedergaben in diesem Zeitraum">
-                Der Skip-Tracker hat im gewählten Zeitraum nichts erfasst. Wähle
-                oben einen anderen Zeitraum.
+              <EmptyState title={t("empty.title")}>
+                {t("empty.text")}
               </EmptyState>
             )}
 
@@ -229,8 +221,8 @@ export default function Skips() {
                 {data.songs.length > 0 ? (
                   <MeasuredTable songs={data.songs} />
                 ) : (
-                  <EmptyState title="Keine Songs übersprungen">
-                    Im gewählten Zeitraum hast du jeden Song zu Ende gehört.
+                  <EmptyState title={t("noSkips.title")}>
+                    {t("noSkips.text")}
                   </EmptyState>
                 )}
                 {moreSongs && (
@@ -244,25 +236,22 @@ export default function Skips() {
         <section aria-labelledby="skips-history" className="grid gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 id="skips-history" className="display text-xl font-semibold">
-              Aus dem Datenexport
+              {t("history.heading")}
             </h2>
             {historyRange && (
               <p className="text-muted-foreground text-sm">
-                Export vom{" "}
-                {DateFormatter.longDate(new Date(historyRange.first))} bis{" "}
-                {DateFormatter.longDate(new Date(historyRange.last))}
+                {t("history.range", {
+                  first: DateFormatter.longDate(new Date(historyRange.first)),
+                  last: DateFormatter.longDate(new Date(historyRange.last)),
+                })}
               </p>
             )}
           </div>
 
           {data && !historyRange && (
             <Panel>
-              <EmptyState title="Kein Datenexport importiert">
-                Diesen Bereich füllt der Import des erweiterten
-                Streaming-Verlaufs („Extended streaming history“) von Spotify.
-                Er enthält auch Wiedergaben unter 30 Sekunden und zeigt, ob du
-                einen Song bewusst gestartet hast oder ob er beim Runterhören
-                lief.
+              <EmptyState title={t("history.noImport.title")}>
+                {t("history.noImport.text")}
               </EmptyState>
             </Panel>
           )}
@@ -270,31 +259,37 @@ export default function Skips() {
           {historyRange && historyTotals && (
             <div className="grid gap-4 sm:grid-cols-3">
               <StatTile
-                label="Einträge im Zeitraum"
+                label={t("history.entries")}
                 value={formatNumber(historyTotals.entries)}
-                secondary={`davon ${formatNumber(historyTotals.skips)} übersprungen`}
+                secondary={t("history.ofWhichSkipped", {
+                  n: formatNumber(historyTotals.skips),
+                })}
               />
               <StatTile
-                label="Bewusst gestartet"
+                label={t("history.chosen")}
                 value={formatNumber(historyTotals.chosen)}
-                secondary={`davon ${formatNumber(historyTotals.chosenSkips)} übersprungen`}
+                secondary={t("history.ofWhichSkipped", {
+                  n: formatNumber(historyTotals.chosenSkips),
+                })}
               />
               <StatTile
-                label="Beim Runterhören"
+                label={t("history.passive")}
                 value={formatNumber(historyTotals.passive)}
-                secondary={`davon ${formatNumber(historyTotals.passiveSkips)} übersprungen`}
+                secondary={t("history.ofWhichSkipped", {
+                  n: formatNumber(historyTotals.passiveSkips),
+                })}
               />
             </div>
           )}
 
           {historyRange && data && (
             <Panel
-              title="Songs nach Skips im Datenexport"
-              description="Auch Wiedergaben unter 30 Sekunden. „Bewusst gestartet“: du hast den Song angeklickt. „Beim Runterhören“: er lief automatisch als nächster Song."
+              title={t("history.panelTitle")}
+              description={t("history.panelDescription")}
             >
               {data.history.length === 0 ? (
-                <EmptyState title="Keine Skips im Datenexport">
-                  Im gewählten Zeitraum enthält der Export keine Skips.
+                <EmptyState title={t("history.noSkips.title")}>
+                  {t("history.noSkips.text")}
                 </EmptyState>
               ) : (
                 <>
@@ -310,24 +305,16 @@ export default function Skips() {
 
         <section aria-labelledby="skips-estimated" className="grid gap-4">
           <h2 id="skips-estimated" className="display text-xl font-semibold">
-            Geschätzt aus dem Verlauf
+            {t("estimated.heading")}
           </h2>
           <Panel
-            title="Früh beendete Songs"
-            description={
-              <>
-                Geschätzt aus den Abständen im Verlauf: Startet der nächste Song
-                deutlich vor dem Ende dieses Songs, zählt er als früh beendet.
-                Spotify speichert Wiedergaben unter 30 Sekunden gar nicht,
-                schnelle Skips fehlen hier also.
-              </>
-            }
+            title={t("estimated.panelTitle")}
+            description={t("estimated.panelDescription")}
           >
             {q.isLoading && <TableSkeleton />}
             {data && data.estimated.length === 0 && (
-              <EmptyState title="Keine früh beendeten Songs">
-                Im gewählten Zeitraum gibt es keine Songs, die laut Verlauf vor
-                dem Ende abgebrochen wurden.
+              <EmptyState title={t("estimated.empty.title")}>
+                {t("estimated.empty.text")}
               </EmptyState>
             )}
             {data && data.estimated.length > 0 && (

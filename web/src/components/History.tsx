@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api, PAGE_SIZE } from "@/api/endpoints";
 import type { HistoryItem } from "@/api/types";
 import { PlayCover } from "@/components/Cover";
@@ -33,11 +34,8 @@ interface HistoryProps {
 }
 
 /** Listening history (gethistory), 20 per page, multi-select and "Zur Playlist hinzufügen". */
-export function History({
-  fixedRange,
-  title = "Dein Verlauf",
-  description,
-}: HistoryProps = {}) {
+export function History({ fixedRange, title, description }: HistoryProps = {}) {
+  const { t } = useTranslation("components");
   const { interval, user } = useApp();
   const [follow, setFollow] = useState(true);
   const switchId = useId();
@@ -59,16 +57,13 @@ export function History({
     list.items.map((i) => i.track.id),
     key,
   );
-  const mod = isMacPlatform() ? "⌘" : "Strg";
+  const mod = isMacPlatform() ? "⌘" : t("common:keys.ctrl");
 
   return (
     <Panel
       id="history"
-      title={title}
-      description={
-        description ??
-        `Klick wählt einen Song, ${mod}+Klick fügt weitere hinzu, Umschalt+Klick wählt einen Bereich. Rechtsklick öffnet das Menü.`
-      }
+      title={title ?? t("history.title")}
+      description={description ?? t("history.description", { mod })}
       actions={
         fixedRange ? undefined : (
           <div className="flex items-center gap-2">
@@ -81,7 +76,7 @@ export function History({
               htmlFor={switchId}
               className="text-sm font-normal whitespace-nowrap"
             >
-              Intervall folgen
+              {t("history.followInterval")}
             </Label>
           </div>
         )
@@ -89,7 +84,7 @@ export function History({
       bodyClassName="px-2 sm:px-3"
     >
       {list.isLoading && (
-        <Spinner className="px-3 py-6" label="Verlauf wird geladen …" />
+        <Spinner className="px-3 py-6" label={t("history.loading")} />
       )}
       {list.isError && (
         <ErrorState
@@ -99,18 +94,18 @@ export function History({
         />
       )}
       {!list.isLoading && !list.isError && list.items.length === 0 && (
-        <EmptyState className="px-3" title="Keine Songs in diesem Zeitraum">
+        <EmptyState className="px-3" title={t("history.emptyTitle")}>
           {fixedRange
-            ? "An diesem Tag wurde nichts aufgezeichnet."
+            ? t("history.emptyDay")
             : follow
-              ? "Wähle einen längeren Zeitraum oder schalte „Intervall folgen“ aus, um deinen ganzen Verlauf zu sehen."
-              : "Sobald du Musik auf Spotify hörst, erscheint sie hier nach ein paar Minuten."}
+              ? t("history.emptyFollow")
+              : t("history.emptyAll")}
         </EmptyState>
       )}
       {list.items.length > 0 && (
         <>
           <SelectableTrackList
-            label="Verlauf"
+            label={t("history.label")}
             selection={selection}
             header={
               <div
@@ -122,27 +117,29 @@ export function History({
               >
                 {/* sr-only on the cell itself would take it out of the grid */}
                 <span role="columnheader">
-                  <span className="sr-only">Cover</span>
+                  <span className="sr-only">{t("history.columns.cover")}</span>
                 </span>
-                <span role="columnheader">Titel</span>
+                <span role="columnheader">{t("history.columns.title")}</span>
                 <span role="columnheader" className="hidden lg:block">
-                  Album
+                  {t("history.columns.album")}
                 </span>
                 <span
                   role="columnheader"
                   className="hidden text-right sm:block"
                 >
-                  Dauer
+                  {t("history.columns.duration")}
                 </span>
                 <span
                   role="columnheader"
                   className="hidden text-right sm:block"
                 >
-                  Gehört
+                  {t("history.columns.listened")}
                 </span>
                 {/* sr-only on the cell itself would take it out of the grid */}
                 <span role="columnheader">
-                  <span className="sr-only">Optionen</span>
+                  <span className="sr-only">
+                    {t("history.columns.options")}
+                  </span>
                 </span>
               </div>
             }

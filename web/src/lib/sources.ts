@@ -7,6 +7,7 @@ import type {
   SourceSplit,
   SourcesResponse,
 } from "@/api/types";
+import i18n from "@/i18n";
 import { addDay, dayToUtc, utcToDay } from "./calendar";
 import { formatNumber, formatRatio } from "./format";
 
@@ -22,18 +23,11 @@ export const SOURCE_TYPES = [
   "none",
 ] as const;
 
-const TYPE_LABELS: Record<string, string> = {
-  collection: "Lieblingssongs",
-  playlist: "Playlists",
-  album: "Alben",
-  artist: "Künstler",
-  show: "Podcasts",
-  none: "Suche/Einzeltitel/Radio",
-};
-
-/** German label of a source type. */
+/** Label of a source type in the UI language. */
 export function typeLabel(type: string): string {
-  return TYPE_LABELS[type] ?? "Sonstige";
+  return (SOURCE_TYPES as readonly string[]).includes(type)
+    ? i18n.t(`sources:types.${type}`)
+    : i18n.t("sources:types.other");
 }
 
 /** Index into the --series-N palette (0-based); -1 = "Andere" colour. */
@@ -46,19 +40,19 @@ export function sourceName(ref: Pick<SourceRef, "type" | "name">): string {
   if (ref.name) return ref.name;
   switch (ref.type) {
     case "collection":
-      return "Lieblingssongs";
+      return i18n.t("sources:names.collection");
     case "playlist":
-      return "Unbekannte Playlist";
+      return i18n.t("sources:names.playlist");
     case "none":
-      return "Suche/Einzeltitel/Radio";
+      return i18n.t("sources:names.none");
     case "album":
-      return "Unbekanntes Album";
+      return i18n.t("sources:names.album");
     case "artist":
-      return "Unbekannter Künstler";
+      return i18n.t("sources:names.artist");
     case "show":
-      return "Unbekannter Podcast";
+      return i18n.t("sources:names.show");
     default:
-      return "Unbekannte Quelle";
+      return i18n.t("sources:names.unknown");
   }
 }
 
@@ -181,7 +175,11 @@ export function timelineRows(
 /** "43 % übersprungen (3 von 7)" or null without measured playbacks. */
 export function skipRateText(skips: number, events: number): string | null {
   if (events <= 0) return null;
-  return `${formatRatio(skips / events, 0)} übersprungen (${formatNumber(skips)} von ${formatNumber(events)})`;
+  return i18n.t("sources:skipRate", {
+    rate: formatRatio(skips / events, 0),
+    skips: formatNumber(skips),
+    events: formatNumber(events),
+  });
 }
 
 /** Compact skips per source: "Lieblingssongs 4/5 · Mood 0/3" (only sources with playbacks). */
@@ -199,7 +197,10 @@ export function formatSourceSkips(
 
 /** "12, davon 3 übersprungen" */
 export function countWithSkips(count: number, skips: number): string {
-  return `${formatNumber(count)}, davon ${formatNumber(skips)} übersprungen`;
+  return i18n.t("sources:countWithSkips", {
+    n: formatNumber(count),
+    skips: formatNumber(skips),
+  });
 }
 
 /** Data-export lines of the song page; parts without data are left out. */
@@ -208,16 +209,19 @@ export function historyLines(
 ): { label: string; value: string }[] {
   if (!h || h.entries <= 0) return [];
   const lines = [
-    { label: "Im Datenexport", value: countWithSkips(h.entries, h.skips) },
+    {
+      label: i18n.t("sources:history.entries"),
+      value: countWithSkips(h.entries, h.skips),
+    },
   ];
   if (h.chosen > 0)
     lines.push({
-      label: "Bewusst gestartet",
+      label: i18n.t("sources:history.chosen"),
       value: countWithSkips(h.chosen, h.chosenSkips),
     });
   if (h.passive > 0)
     lines.push({
-      label: "Beim Runterhören",
+      label: i18n.t("sources:history.passive"),
       value: countWithSkips(h.passive, h.passiveSkips),
     });
   return lines;

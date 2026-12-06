@@ -1,0 +1,92 @@
+{
+  "appShell": {
+    "loading": "Your Spotify wird geladen …",
+    "navigationDescription": "Seiten von Your Spotify",
+    "navigationTitle": "Navigation",
+    "openNavigation": "Navigation öffnen",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "guest": {
+    "adminBanner": "Du siehst den Account von <strong>{{name}}</strong> als Admin. Änderungen sind nicht möglich.",
+    "backToAccount": "Zurück zu meinem Account",
+    "guestBanner": "Du siehst die Statistiken von <strong>{{name}}</strong> als Gast. Änderungen sind nicht möglich.",
+    "leave": "Gastansicht verlassen"
+  },
+  "login": {
+    "documentTitle": "Anmelden – Your Spotify",
+    "errors": {
+      "accessDenied": "Du hast die Anmeldung bei Spotify abgebrochen.",
+      "failed": "Die Anmeldung ist fehlgeschlagen ({{code}}). Versuche es noch einmal.",
+      "registrationsDisabled": "Neue Konten sind auf diesem Server gerade nicht erlaubt.",
+      "state": "Die Anmeldung ist abgelaufen oder wurde in einem anderen Tab gestartet. Versuche es noch einmal."
+    },
+    "hour": "{{hour}} Uhr",
+    "intro": "Melde dich mit deinem Spotify-Konto an. Ab dann zeichnet dieser Server auf, was du hörst, und zeigt dir Tops, Verläufe, Sessions und Skips.",
+    "remember": "Angemeldet bleiben (beim nächsten Besuch direkt zu Spotify)",
+    "selfHosted": "Selbst gehostet. Deine Daten bleiben auf diesem Server.",
+    "signIn": "Mit Spotify anmelden",
+    "title": "Was du hörst, Stunde für Stunde."
+  },
+  "logout": {
+    "loading": "Du wirst abgemeldet …"
+  },
+  "notFound": {
+    "home": "Zur Startseite",
+    "subtitle": "Diese Adresse gibt es in Your Spotify nicht.",
+    "title": "Seite nicht gefunden"
+  },
+  "reconnectBanner": {
+    "dismiss": "Hinweis ausblenden",
+    "missingScopes": "Neue Funktionen wie der Skip-Tracker, Playlists und Lieblingssongs brauchen zusätzliche Spotify-Berechtigungen. Verbinde dein Konto einmal neu, um sie freizugeben.",
+    "noToken": "Die Verbindung zu deinem Spotify-Konto fehlt. Ohne sie werden keine neuen Songs aufgezeichnet, und Skip-Tracker, Playlists und Lieblingssongs funktionieren nicht.",
+    "title": "Spotify neu verbinden"
+  },
+  "registrationsDisabled": {
+    "documentTitle": "Registrierung geschlossen – Your Spotify",
+    "text": "Auf diesem Server kann sich im Moment niemand neu registrieren. Ein Admin kann Registrierungen unter Einstellungen → Admin wieder erlauben. Wenn du schon ein Konto hast, melde dich mit demselben Spotify-Konto an.",
+    "title": "Neue Konten sind gerade nicht erlaubt",
+    "toLogin": "Zur Anmeldung"
+  },
+  "sidebar": {
+    "account": "Konto",
+    "groups": {
+      "general": "Allgemein",
+      "library": "Bibliothek",
+      "others": "Mit anderen",
+      "tops": "Tops"
+    },
+    "guestAt": "Gast bei {{name}}",
+    "items": {
+      "affinity": "Affinität",
+      "allStats": "Alle Statistiken",
+      "backups": "Playlist-Backups",
+      "calendar": "Hör-Kalender",
+      "cleanup": "Aufräumen",
+      "home": "Start",
+      "rediscover": "Vergessene Favoriten",
+      "sessions": "Längste Sessions",
+      "skips": "Skips",
+      "sources": "Hörquellen",
+      "spotifyTop": "Spotify-Top-Listen",
+      "superlikes": "Superlikes",
+      "topAlbums": "Top-Alben",
+      "topArtists": "Top-Artists",
+      "topSongs": "Top-Songs",
+      "wrapped": "Wrapped"
+    },
+    "logout": "Abmelden",
+    "mainNavigation": "Hauptnavigation",
+    "settings": "Einstellungen",
+    "share": {
+      "button": "Seite teilen",
+      "copied": "Link zu dieser Seite kopiert",
+      "copiedHint": "Er enthält den gewählten Zeitraum und deinen öffentlichen Token.",
+      "link": "Link zu dieser Seite",
+      "noLink": "Es gibt noch keinen öffentlichen Link.",
+      "noLinkHint": "Erzeuge ihn unter Einstellungen → Konto → Öffentlicher Link.",
+      "open": "Öffnen"
+    },
+    "updateAvailable": "Eine neue Version ist verfügbar",
+    "viewing": "Ansicht: {{name}}"
+  }
+}

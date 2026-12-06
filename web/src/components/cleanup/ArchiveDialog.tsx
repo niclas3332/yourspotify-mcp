@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowRightLeft, Loader2, Trash2 } from "lucide-react";
 import { api } from "@/api/endpoints";
 import type { PlaylistRef } from "@/api/types";
@@ -25,11 +26,12 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  LIKED_ELSEWHERE_HINT,
+  likedElsewhereHint,
   loadArchiveChoice,
   suggestedArchiveName,
   type StoredArchive,
 } from "@/lib/cleanup";
+import { playlistName } from "@/lib/backups";
 
 interface Props {
   source: PlaylistRef;
@@ -52,12 +54,13 @@ export function ArchiveDialog({
   onMove,
   onRemoveOnly,
 }: Props) {
+  const { t } = useTranslation("cleanup");
   const playlists = useQuery({
     queryKey: ["playlists"],
     queryFn: api.playlists,
     staleTime: 60_000,
   });
-  const suggested = suggestedArchiveName(source.name);
+  const suggested = suggestedArchiveName(playlistName(source));
   const [stored] = useState(() => loadArchiveChoice(source.id));
   // null = not chosen yet: "existing" when a fitting playlist exists, else "create"
   const [tab, setTab] = useState<"existing" | "create" | null>(
@@ -79,7 +82,6 @@ export function ArchiveDialog({
     : undefined;
   const playlistId = picked || byName?.id || "";
   const activeTab = tab ?? (byName ? "existing" : "create");
-  const songs = `${count} ${count === 1 ? "Song" : "Songs"}`;
   const canSubmit =
     !saving &&
     (activeTab === "create" ? name.trim().length > 0 : playlistId !== "");
@@ -104,11 +106,12 @@ export function ArchiveDialog({
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>In Ablage verschieben</DialogTitle>
+          <DialogTitle>{t("archiveDialog.title")}</DialogTitle>
           <DialogDescription>
-            {songs} kommen in eine Ablage-Playlist und werden danach aus „
-            {source.name}“ entfernt. Du kannst das unter „Letzte Aktionen“
-            rückgängig machen.
+            {t("archiveDialog.description", {
+              count,
+              source: playlistName(source),
+            })}
           </DialogDescription>
         </DialogHeader>
         {likedElsewhere > 0 && (
@@ -118,11 +121,10 @@ export function ArchiveDialog({
               aria-hidden
             />
             <span>
-              {likedElsewhere === 1
-                ? "Ein ausgewählter Song wird"
-                : `${likedElsewhere} ausgewählte Songs werden`}{" "}
-              woanders gern gehört. {LIKED_ELSEWHERE_HINT}, zum Beispiel in eine
-              passende Mood-Playlist statt in die Ablage.
+              {t("archiveDialog.likedElsewhere", {
+                count: likedElsewhere,
+                hint: likedElsewhereHint(),
+              })}
             </span>
           </p>
         )}
@@ -138,13 +140,17 @@ export function ArchiveDialog({
             onValueChange={(v) => setTab(v as "existing" | "create")}
           >
             <TabsList className="w-full">
-              <TabsTrigger value="existing">Bestehende Playlist</TabsTrigger>
-              <TabsTrigger value="create">Neue Playlist</TabsTrigger>
+              <TabsTrigger value="existing">
+                {t("archiveDialog.existingTab")}
+              </TabsTrigger>
+              <TabsTrigger value="create">
+                {t("archiveDialog.newTab")}
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="existing" className="grid gap-2 pt-3">
-              <Label>Ablage</Label>
+              <Label>{t("archiveDialog.archiveLabel")}</Label>
               {playlists.isLoading && (
-                <Spinner label="Playlists werden geladen …" />
+                <Spinner label={t("archiveDialog.loadingPlaylists")} />
               )}
               {playlists.isError && (
                 <ErrorState
@@ -154,13 +160,17 @@ export function ArchiveDialog({
               )}
               {playlists.data && options.length === 0 && (
                 <p className="text-muted-foreground text-sm">
-                  Du hast noch keine andere eigene Playlist. Lege eine neue an.
+                  {t("archiveDialog.noOtherPlaylist")}
                 </p>
               )}
               {options.length > 0 && (
                 <Select value={playlistId} onValueChange={setPicked}>
-                  <SelectTrigger aria-label="Ablage-Playlist auswählen">
-                    <SelectValue placeholder="Playlist auswählen" />
+                  <SelectTrigger
+                    aria-label={t("archiveDialog.pickPlaylistAria")}
+                  >
+                    <SelectValue
+                      placeholder={t("archiveDialog.pickPlaylist")}
+                    />
                   </SelectTrigger>
                   <SelectContent position="popper" className="max-h-72">
                     {options.map((p) => (
@@ -176,7 +186,7 @@ export function ArchiveDialog({
               )}
             </TabsContent>
             <TabsContent value="create" className="grid gap-2 pt-3">
-              <Label htmlFor={nameId}>Name der neuen Playlist</Label>
+              <Label htmlFor={nameId}>{t("archiveDialog.newName")}</Label>
               <Input
                 id={nameId}
                 value={name}
@@ -184,7 +194,7 @@ export function ArchiveDialog({
                 maxLength={100}
               />
               <p className="text-muted-foreground text-xs">
-                Neue Ablagen sind privat.
+                {t("archiveDialog.newPrivate")}
               </p>
             </TabsContent>
           </Tabs>
@@ -196,17 +206,19 @@ export function ArchiveDialog({
               onClick={onClose}
               disabled={saving}
             >
-              Abbrechen
+              {t("common:actions.cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit}>
               {saving && (
                 <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
               )}
-              Verschieben
+              {t("archiveDialog.move")}
             </Button>
           </DialogFooter>
           <div className="flex flex-wrap items-center gap-x-2 border-t pt-3 text-sm">
-            <span className="text-muted-foreground">Ohne Ablage?</span>
+            <span className="text-muted-foreground">
+              {t("archiveDialog.withoutArchive")}
+            </span>
             <Button
               type="button"
               variant="ghost"
@@ -219,7 +231,7 @@ export function ArchiveDialog({
               }}
             >
               <Trash2 className="mr-1.5 size-4" aria-hidden />
-              Nur entfernen …
+              {t("archiveDialog.removeOnly")}
             </Button>
           </div>
         </form>

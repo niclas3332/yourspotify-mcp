@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api, PAGE_SIZE } from "@/api/endpoints";
 import type { TopAlbum } from "@/api/types";
 import { Cover } from "@/components/Cover";
@@ -21,6 +22,7 @@ const GRID =
   "grid-cols-[2rem_44px_minmax(0,1fr)_3.5rem] md:grid-cols-[2.5rem_44px_minmax(0,1fr)_4.5rem_8rem]";
 
 export default function TopAlbums() {
+  const { t } = useTranslation("stats");
   const { interval, user } = useApp();
   const list = useInfiniteList<TopAlbum>(
     ["top-albums", intervalKey(interval), user?.settings.metricUsed],
@@ -30,30 +32,32 @@ export default function TopAlbums() {
   return (
     <>
       <PageHeader
-        title="Top-Alben"
-        subtitle="Die Alben, die du im gewählten Zeitraum am meisten gehört hast."
+        title={t("topAlbums.title")}
+        subtitle={t("topAlbums.subtitle")}
       />
       <TopListShell
-        title="Rangliste"
+        title={t("ranking")}
         isLoading={list.isLoading}
         error={list.error}
         retry={() => void list.refetch()}
         isEmpty={list.items.length === 0}
-        emptyTitle="Keine Alben in diesem Zeitraum"
+        emptyTitle={t("topAlbums.empty")}
         hasMore={list.hasMore}
         isFetchingMore={list.isFetchingMore}
         loadMore={list.loadMore}
       >
-        <div role="grid" aria-readonly aria-label="Top-Alben">
+        <div role="grid" aria-readonly aria-label={t("topAlbums.title")}>
           <TopHeader className={GRID}>
             <ColumnHeader className="text-right">#</ColumnHeader>
             <ColumnHeader>
-              <span className="sr-only">Cover</span>
+              <span className="sr-only">{t("columns.cover")}</span>
             </ColumnHeader>
-            <ColumnHeader>Album</ColumnHeader>
-            <ColumnHeader className="text-right">Gehört</ColumnHeader>
+            <ColumnHeader>{t("columns.album")}</ColumnHeader>
+            <ColumnHeader className="text-right">
+              {t("columns.listened")}
+            </ColumnHeader>
             <ColumnHeader className="hidden text-right md:block">
-              Gesamtzeit
+              {t("columns.totalTime")}
             </ColumnHeader>
           </TopHeader>
           <div role="rowgroup">

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type {
   EstimatedSkip,
@@ -38,6 +39,7 @@ function SongCell({
   /** small extra line under the artist */
   extra?: ReactNode;
 }) {
+  const { t } = useTranslation("skips");
   return (
     <div className="flex min-w-0 items-center gap-3">
       {track ? (
@@ -62,7 +64,7 @@ function SongCell({
               !fallbackName && "text-muted-foreground",
             )}
           >
-            {fallbackName || "Unbekannter Song"}
+            {fallbackName || t("table.unknownSong")}
           </span>
         )}
         {artist ? (
@@ -110,31 +112,32 @@ const rowClass = "hover:bg-accent/60 border-t transition-colors";
 
 /** Measured skips per song (skip tracker). */
 export function MeasuredTable({ songs }: { songs: SkipSong[] }) {
+  const { t } = useTranslation("skips");
   return (
     <Table
-      label="Gemessene Skips pro Song"
+      label={t("table.measuredLabel")}
       head={
         <>
           <th scope="col" className={cn(th, "w-8 text-right")}>
-            <span className="sr-only">Platz</span>
+            <span className="sr-only">{t("table.rank")}</span>
           </th>
           <th scope="col" className={cn(th, "w-[38%]")}>
-            Song
+            {t("table.song")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Wiedergaben
+            {t("table.plays")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Skips
+            {t("table.skips")}
           </th>
           <th scope="col" className={cn(th, "w-36 text-right")}>
-            Skip-Quote
+            {t("table.skipRate")}
           </th>
           <th scope="col" className={cn(th, "hidden w-52 lg:table-cell")}>
-            Ø gehört
+            {t("table.avgListened")}
           </th>
           <th scope="col" className={cn(th, "hidden w-36 md:table-cell")}>
-            Zuletzt übersprungen
+            {t("table.lastSkipped")}
           </th>
         </>
       }
@@ -154,7 +157,9 @@ export function MeasuredTable({ songs }: { songs: SkipSong[] }) {
                 formatSourceSkips(s.sources) && (
                   <span
                     className="text-muted-foreground block truncate text-xs"
-                    title={`Übersprungen/Wiedergaben je Quelle: ${formatSourceSkips(s.sources)}`}
+                    title={t("table.perSource", {
+                      sources: formatSourceSkips(s.sources),
+                    })}
                   >
                     {s.sources
                       .filter((src) => src.events > 0)
@@ -183,7 +188,9 @@ export function MeasuredTable({ songs }: { songs: SkipSong[] }) {
           <td className={td}>
             <RateMeter
               rate={s.skipRate}
-              label={`Skip-Quote von „${s.track?.name ?? "Unbekannter Song"}“`}
+              label={t("table.rateOf", {
+                name: s.track?.name ?? t("table.unknownSong"),
+              })}
             />
           </td>
           <td
@@ -218,25 +225,26 @@ export function MeasuredTable({ songs }: { songs: SkipSong[] }) {
 
 /** Songs that often ended early, estimated from gaps in the history. */
 export function EstimatedTable({ items }: { items: EstimatedSkip[] }) {
+  const { t } = useTranslation("skips");
   return (
     <Table
-      label="Geschätzte Skips pro Song"
+      label={t("table.estimatedLabel")}
       head={
         <>
           <th scope="col" className={cn(th, "w-8 text-right")}>
-            <span className="sr-only">Platz</span>
+            <span className="sr-only">{t("table.rank")}</span>
           </th>
           <th scope="col" className={cn(th, "w-[46%]")}>
-            Song
+            {t("table.song")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Wiedergaben
+            {t("table.plays")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Früh beendet
+            {t("table.earlyEnds")}
           </th>
           <th scope="col" className={cn(th, "w-36 text-right")}>
-            Quote
+            {t("table.share")}
           </th>
         </>
       }
@@ -258,7 +266,9 @@ export function EstimatedTable({ items }: { items: EstimatedSkip[] }) {
           <td className={td}>
             <RateMeter
               rate={s.rate}
-              label={`Anteil früh beendet von „${s.track?.name ?? "Unbekannter Song"}“`}
+              label={t("table.earlyRateOf", {
+                name: s.track?.name ?? t("table.unknownSong"),
+              })}
             />
           </td>
         </tr>
@@ -269,31 +279,32 @@ export function EstimatedTable({ items }: { items: EstimatedSkip[] }) {
 
 /** Skips per song from the Spotify data export (also plays < 30 s), split into chosen vs passive. */
 export function HistoryTable({ items }: { items: HistorySkipSong[] }) {
+  const { t } = useTranslation("skips");
   return (
     <Table
-      label="Skips aus dem Datenexport pro Song"
+      label={t("table.historyLabel")}
       head={
         <>
           <th scope="col" className={cn(th, "w-8 text-right")}>
-            <span className="sr-only">Platz</span>
+            <span className="sr-only">{t("table.rank")}</span>
           </th>
           <th scope="col" className={cn(th, "w-[38%]")}>
-            Song
+            {t("table.song")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Einträge
+            {t("table.entries")}
           </th>
           <th scope="col" className={cn(th, "text-right")}>
-            Skips
+            {t("table.skips")}
           </th>
           <th scope="col" className={cn(th, "w-36 text-right")}>
-            Skip-Quote
+            {t("table.skipRate")}
           </th>
           <th scope="col" className={cn(th, "hidden w-40 md:table-cell")}>
-            Bewusst gestartet
+            {t("history.chosen")}
           </th>
           <th scope="col" className={cn(th, "hidden w-40 md:table-cell")}>
-            Beim Runterhören
+            {t("history.passive")}
           </th>
         </>
       }
@@ -312,8 +323,12 @@ export function HistoryTable({ items }: { items: HistorySkipSong[] }) {
               fallbackArtist={s.artistName}
               extra={
                 <span className="text-muted-foreground block truncate text-xs md:hidden">
-                  bewusst {s.chosenSkips}/{s.chosen} · Runterhören{" "}
-                  {s.passiveSkips}/{s.passive}
+                  {t("table.compactSplit", {
+                    chosenSkips: s.chosenSkips,
+                    chosen: s.chosen,
+                    passiveSkips: s.passiveSkips,
+                    passive: s.passive,
+                  })}
                 </span>
               }
             />
@@ -327,7 +342,9 @@ export function HistoryTable({ items }: { items: HistorySkipSong[] }) {
           <td className={td}>
             <RateMeter
               rate={s.skipRate}
-              label={`Skip-Quote im Datenexport von „${s.track?.name ?? s.trackName}“`}
+              label={t("table.historyRateOf", {
+                name: s.track?.name ?? s.trackName,
+              })}
             />
           </td>
           <td
@@ -337,7 +354,10 @@ export function HistoryTable({ items }: { items: HistorySkipSong[] }) {
             )}
           >
             {s.chosen > 0
-              ? `${formatNumber(s.chosenSkips)} von ${formatNumber(s.chosen)} übersprungen`
+              ? t("table.skippedOf", {
+                  skips: formatNumber(s.chosenSkips),
+                  total: formatNumber(s.chosen),
+                })
               : "–"}
           </td>
           <td
@@ -347,7 +367,10 @@ export function HistoryTable({ items }: { items: HistorySkipSong[] }) {
             )}
           >
             {s.passive > 0
-              ? `${formatNumber(s.passiveSkips)} von ${formatNumber(s.passive)} übersprungen`
+              ? t("table.skippedOf", {
+                  skips: formatNumber(s.passiveSkips),
+                  total: formatNumber(s.passive),
+                })
               : "–"}
           </td>
         </tr>

@@ -8,6 +8,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import type { DateId, MostListenedArtistItem } from "@/api/types";
 import { EmptyState } from "@/components/States";
@@ -91,6 +92,7 @@ function buildDistribution(
 
 /** Share of the top artists per time bucket (most_listened_artist), stacked to 100 %. */
 export function ArtistDistributionChart({ className }: { className?: string }) {
+  const { t } = useTranslation("charts");
   const colors = useChartColors();
   const q = useIntervalQuery(["most-listened-artist"], (i) =>
     api.mostListenedArtist(i.start, i.end, i.timesplit),
@@ -108,7 +110,7 @@ export function ArtistDistributionChart({ className }: { className?: string }) {
       color: colors.series[i] ?? colors.other,
     })),
     ...(hasOther
-      ? [{ key: OTHER_KEY, label: "Andere", color: colors.other }]
+      ? [{ key: OTHER_KEY, label: t("other"), color: colors.other }]
       : []),
   ];
   const ax = axisProps(colors);
@@ -131,7 +133,7 @@ export function ArtistDistributionChart({ className }: { className?: string }) {
         rows={
           tipRows.length > 0
             ? tipRows
-            : [{ value: "–", label: "Nichts gehört" }]
+            : [{ value: "–", label: t("nothingListened") }]
         }
       />
     );
@@ -139,8 +141,8 @@ export function ArtistDistributionChart({ className }: { className?: string }) {
 
   return (
     <ChartCard
-      title="Artist-Verteilung"
-      description="Anteil deiner meistgehörten Artists je Zeitabschnitt"
+      title={t("artistDistribution.title")}
+      description={t("artistDistribution.description")}
       className={className}
       loading={q.isLoading}
       error={q.error}
@@ -148,10 +150,8 @@ export function ArtistDistributionChart({ className }: { className?: string }) {
       stale={q.stale}
       empty={
         !q.isLoading && !q.error && series.length === 0 ? (
-          <EmptyState title="Keine Daten in diesem Zeitraum">
-            {ungrouped
-              ? "Für diesen Zeitraum gibt es keinen Verlauf."
-              : "Hier siehst du, wie sich deine Artists über die Zeit verteilen."}
+          <EmptyState title={t("noData")}>
+            {ungrouped ? t("noHistory") : t("artistDistribution.empty")}
           </EmptyState>
         ) : undefined
       }
@@ -163,7 +163,7 @@ export function ArtistDistributionChart({ className }: { className?: string }) {
         ) : undefined
       }
       table={{
-        columns: ["Zeitraum", ...series.map((s) => s.label)],
+        columns: [t("columns.period"), ...series.map((s) => s.label)],
         rows: data.map((d) => [
           formatBucketLong(d.date, d.precision),
           ...series.map((s) => formatPercent(d[s.key] ?? 0, 1)),

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import {
   Archive,
@@ -37,8 +38,8 @@ import { toastActionError } from "@/lib/action-errors";
 import { needsSpotifyReconnect } from "@/lib/auth";
 import {
   DEFAULT_FILTERS,
-  LIKED_ELSEWHERE_HINT,
   countLikedElsewhere,
+  likedElsewhereHint,
   archiveBody,
   duplicateIds,
   evaluateTracks,
@@ -54,10 +55,12 @@ import {
 } from "@/lib/cleanup";
 import { DateFormatter } from "@/lib/date";
 import { formatDuration, formatNumber, imageFromUrl } from "@/lib/format";
+import { playlistName } from "@/lib/backups";
 
 const LIKED = "liked";
 
 export default function Cleanup() {
+  const { t } = useTranslation("cleanup");
   const { sourceId = LIKED } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -157,15 +160,10 @@ export default function Cleanup() {
   const undo = async (actionId: number) => {
     try {
       const res = await api.cleanupUndo(actionId);
-      toast.success(
-        `${res.restored} ${res.restored === 1 ? "Song" : "Songs"} wiederhergestellt`,
-      );
+      toast.success(t("page.toast.restored", { count: res.restored }));
       invalidateAfterChange();
     } catch (err) {
-      toastActionError(
-        err,
-        "Die Aktion konnte nicht rückgängig gemacht werden.",
-      );
+      toastActionError(err, t("page.toast.undoError"));
       void queryClient.invalidateQueries({ queryKey: ["cleanup-actions"] });
     }
   };
@@ -201,21 +199,27 @@ export default function Cleanup() {
       );
       selection.clear();
       toast.success(
-        `${res.removed} ${res.removed === 1 ? "Song" : "Songs"} aus „${data.source.name}“ entfernt`,
+        t("page.toast.removed", {
+          count: res.removed,
+          source: playlistName(data.source),
+        }),
         {
           description: res.archive
-            ? `${res.archived} in „${res.archive.name}“ abgelegt.`
-            : "Ohne Ablage entfernt.",
+            ? t("page.toast.archivedIn", {
+                archived: res.archived,
+                archive: res.archive.name,
+              })
+            : t("page.toast.removedNoArchive"),
           duration: 15000,
           action: {
-            label: "Rückgängig",
+            label: t("common:actions.undo"),
             onClick: () => void undo(res.actionId),
           },
         },
       );
       invalidateAfterChange();
     } catch (err) {
-      toastActionError(err, "Die Songs konnten nicht verschoben werden.");
+      toastActionError(err, t("page.toast.moveError"));
       throw err;
     }
   };
@@ -224,12 +228,10 @@ export default function Cleanup() {
     if (!data) return;
     try {
       const res = await api.cleanupDedupe(data.source.id, dupIds);
-      toast.success(
-        `${res.fixed} ${res.fixed === 1 ? "Duplikat" : "Duplikate"} entfernt`,
-      );
+      toast.success(t("page.toast.deduped", { count: res.fixed }));
       invalidateAfterChange();
     } catch (err) {
-      toastActionError(err, "Die Duplikate konnten nicht bereinigt werden.");
+      toastActionError(err, t("page.toast.dedupeError"));
     }
   };
 
@@ -239,8 +241,8 @@ export default function Cleanup() {
   return (
     <>
       <PageHeader
-        title="Aufräumen"
-        subtitle="Songs, die du kaum noch hörst, in eine Ablage-Playlist verschieben – weniger Speicher beim Herunterladen."
+        title={t("page.title")}
+        subtitle={t("page.subtitle")}
         showInterval={false}
         actions={
           <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -262,8 +264,8 @@ export default function Cleanup() {
               size="icon"
               onClick={() => void tracks.refetch()}
               disabled={tracks.isFetching}
-              aria-label="Neu von Spotify laden"
-              title="Neu von Spotify laden"
+              aria-label={t("page.reload")}
+              title={t("page.reload")}
             >
               <RefreshCw
                 className={tracks.isFetching ? "size-4 animate-spin" : "size-4"}
@@ -285,7 +287,9 @@ export default function Cleanup() {
           />
         )}
 
-        {tracks.isLoading && <LoadingPanel name={source?.name} />}
+        {tracks.isLoading && (
+          <LoadingPanel name={source && playlistName(source)} />
+        )}
         {tracks.error && !data && !reconnect && (
           <Panel>
             <ErrorState
@@ -311,83 +315,104 @@ export default function Cleanup() {
             {filters.skipped && skipState !== "ok" && (
               <p className="bg-signal-soft text-signal rounded-lg px-4 py-2.5 text-sm">
                 {skipState === "none"
-                  ? "Der Skip-Tracker hat noch keine Wiedergabe gemessen. „Oft übersprungen“ findet erst etwas, wenn Messwerte da sind."
-                  : `Skip-Daten gibt es erst seit ${DateFormatter.longDate(new Date(data.skipTrackerSince!))}. Ältere Skips fehlen, die Quote beruht auf wenigen Wiedergaben.`}
+                  ? t("page.skipDataNone")
+                  : t("page.skipDataRecent", {
+                      date: DateFormatter.longDate(
+                        new Date(data.skipTrackerSince!),
+                      ),
+                    })}
               </p>
             )}
 
             <section
-              aria-label="Zusammenfassung"
+              aria-label={t("page.summary")}
               className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
               <StatTile
-                label="Songs in der Quelle"
+                label={t("page.stats.source")}
                 value={formatNumber(summary.total)}
                 secondary={formatDuration(summary.durationBefore)}
               />
               <StatTile
-                label="Treffer"
+                label={t("page.stats.matches")}
                 value={formatNumber(summary.matches)}
                 secondary={
                   summary.total > 0
-                    ? `${Math.round((summary.matches / summary.total) * 100)} % der Songs`
+                    ? t("page.stats.matchesShare", {
+                        percent: Math.round(
+                          (summary.matches / summary.total) * 100,
+                        ),
+                      })
                     : undefined
                 }
               />
               <StatTile
-                label="Download vorher"
-                value={`ca. ${formatBytes(summary.bytesBefore)}`}
+                label={t("page.stats.before")}
+                value={t("page.stats.about", {
+                  size: formatBytes(summary.bytesBefore),
+                })}
                 secondary={formatDuration(summary.durationBefore)}
               />
               <StatTile
-                label="Download nachher"
-                value={`ca. ${formatBytes(summary.bytesAfter)}`}
-                secondary={`${formatDuration(summary.durationAfter)}, ca. ${formatBytes(summary.bytesBefore - summary.bytesAfter)} weniger`}
+                label={t("page.stats.after")}
+                value={t("page.stats.about", {
+                  size: formatBytes(summary.bytesAfter),
+                })}
+                secondary={t("page.stats.afterSecondary", {
+                  duration: formatDuration(summary.durationAfter),
+                  size: formatBytes(summary.bytesBefore - summary.bytesAfter),
+                })}
               />
             </section>
             <p className="text-muted-foreground -mt-3 text-xs">
-              Download-Größe geschätzt bei sehr hoher Qualität (320 kbit/s),
-              also etwa 40 kB pro Sekunde Musik. „Nachher“ gilt, wenn du alle
-              Treffer verschiebst.
+              {t("page.sizeNote")}
             </p>
 
             {allowDuplicates && dupIds.length > 0 && (
               <div className="bg-card flex flex-wrap items-center gap-3 rounded-xl border px-5 py-3 text-sm">
                 <CopyX className="text-signal size-5 shrink-0" aria-hidden />
                 <p className="min-w-0 flex-1">
-                  {dupIds.length}{" "}
-                  {dupIds.length === 1 ? "Song kommt" : "Songs kommen"} in
-                  dieser Playlist mehrfach vor ({dupRows} überzählige{" "}
-                  {dupRows === 1 ? "Eintrag" : "Einträge"}).
+                  {t("page.duplicates.banner", {
+                    songs: t("page.duplicates.songs", {
+                      count: dupIds.length,
+                    }),
+                    entries: t("page.duplicates.entries", { count: dupRows }),
+                  })}
                 </p>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setDialog("dedupe")}
                 >
-                  Duplikate bereinigen
+                  {t("page.dedupeButton")}
                 </Button>
               </div>
             )}
 
             <Panel
-              title={view === "matches" ? "Treffer" : "Alle Songs"}
-              description="Klick wählt einen Song an oder ab, Umschalt+Klick einen Bereich. Spalten mit Pfeil lassen sich sortieren."
+              title={
+                view === "matches" ? t("page.matches") : t("page.allSongs")
+              }
+              description={t("page.selectionHint")}
               bodyClassName="px-2 sm:px-3"
             >
               <div className="flex flex-wrap items-center gap-2 px-2 pb-3">
                 <Segmented
-                  label="Ansicht"
+                  label={t("page.view")}
                   value={view}
                   onChange={setView}
                   options={[
                     {
                       value: "matches",
-                      label: `Treffer (${formatNumber(summary.matches)})`,
+                      label: t("page.viewMatches", {
+                        n: formatNumber(summary.matches),
+                      }),
                     },
                     {
                       value: "all",
-                      label: `Alle (${formatNumber(summary.total)})`,
+                      label: t("page.viewAll", {
+                        n: formatNumber(summary.total),
+                      }),
                     },
                   ]}
                 />
@@ -397,19 +422,21 @@ export default function Cleanup() {
                   disabled={matchIndices.length === 0}
                   onClick={() => selection.selectIndices(matchIndices)}
                 >
-                  Alle Treffer auswählen
+                  {t("page.allMatches")}
                 </Button>
               </div>
               {rows.length === 0 ? (
                 <EmptyState
                   className="px-3"
                   title={
-                    view === "matches" ? "Keine Treffer" : "Die Quelle ist leer"
+                    view === "matches"
+                      ? t("page.empty.matchesTitle")
+                      : t("page.empty.sourceTitle")
                   }
                 >
                   {view === "matches"
-                    ? "Kein Song passt zu den Filtern. Lockere die Filter oder schalte einen weiteren ein."
-                    : "In dieser Quelle sind keine Songs."}
+                    ? t("page.empty.matches")
+                    : t("page.empty.source")}
                 </EmptyState>
               ) : (
                 <CleanupTable
@@ -430,15 +457,15 @@ export default function Cleanup() {
                     className="bg-popover text-popover-foreground flex flex-wrap items-center gap-2 rounded-2xl border py-1.5 pr-1.5 pl-4 text-sm shadow-lg sm:rounded-full"
                   >
                     <span className="tabular font-medium">
-                      {count} {count === 1 ? "Song" : "Songs"} ausgewählt
+                      {t("page.selected", { count })}
                     </span>
                     {elsewhereSelected > 0 && (
                       <span
                         className="text-muted-foreground inline-flex items-center gap-1 text-xs"
-                        title={LIKED_ELSEWHERE_HINT}
+                        title={likedElsewhereHint()}
                       >
                         <ArrowRightLeft className="size-3.5" aria-hidden />
-                        {elsewhereSelected} woanders gern gehört
+                        {t("page.elsewhereSelected", { n: elsewhereSelected })}
                       </span>
                     )}
                     <Button
@@ -447,7 +474,7 @@ export default function Cleanup() {
                       onClick={() => setDialog("archive")}
                     >
                       <Archive className="mr-1.5 size-4" aria-hidden />
-                      In Ablage verschieben …
+                      {t("page.archiveButton")}
                     </Button>
                     <Button
                       size="sm"
@@ -456,14 +483,14 @@ export default function Cleanup() {
                       onClick={() => setDialog("remove")}
                     >
                       <Trash2 className="mr-1.5 size-4" aria-hidden />
-                      Nur entfernen …
+                      {t("page.removeOnly")}
                     </Button>
                     <Button
                       size="icon"
                       variant="ghost"
                       className="size-8 rounded-full"
                       onClick={selection.clear}
-                      aria-label="Auswahl aufheben"
+                      aria-label={t("page.clearSelection")}
                     >
                       <X className="size-4" />
                     </Button>
@@ -491,9 +518,9 @@ export default function Cleanup() {
         <ConfirmDialog
           open={dialog === "remove"}
           destructive
-          title={`${count} ${count === 1 ? "Song" : "Songs"} ohne Ablage entfernen?`}
-          description={`Die Songs werden aus „${data.source.name}“ entfernt und in keiner Playlist abgelegt. Rückgängig geht nur über „Letzte Aktionen“ auf dieser Seite.${elsewhereSelected > 0 ? ` ${elsewhereSelected} davon hörst du woanders gern: lieber in eine andere Playlist verschieben.` : ""}`}
-          confirmLabel="Endgültig entfernen"
+          title={t("page.removeDialog.title", { count })}
+          description={`${t("page.removeDialog.description", { source: playlistName(data.source) })}${elsewhereSelected > 0 ? ` ${t("page.removeDialog.elsewhere", { n: elsewhereSelected })}` : ""}`}
+          confirmLabel={t("page.removeDialog.confirm")}
           onConfirm={() => apply(null).catch(() => undefined)}
           onClose={() => setDialog(null)}
         />
@@ -501,9 +528,12 @@ export default function Cleanup() {
       {data && (
         <ConfirmDialog
           open={dialog === "dedupe"}
-          title="Duplikate bereinigen?"
-          description={`Jeder Song bleibt in „${data.source.name}“ genau einmal, an der Stelle seines ersten Vorkommens. ${dupRows} überzählige ${dupRows === 1 ? "Eintrag wird" : "Einträge werden"} entfernt.`}
-          confirmLabel="Duplikate entfernen"
+          title={t("page.dedupeDialog.title")}
+          description={t("page.dedupeDialog.description", {
+            count: dupRows,
+            source: playlistName(data.source),
+          })}
+          confirmLabel={t("page.dedupeDialog.confirm")}
           onConfirm={dedupe}
           onClose={() => setDialog(null)}
         />
@@ -525,6 +555,7 @@ function SourcePicker({
   loading: boolean;
   onChange: (id: string) => void;
 }) {
+  const { t } = useTranslation("cleanup");
   // While the list loads, show the current source as the only entry.
   const items = sources ?? (current ? [current] : []);
   return (
@@ -533,10 +564,13 @@ function SourcePicker({
       onValueChange={onChange}
       disabled={loading && !current}
     >
-      <SelectTrigger className="w-full sm:w-72" aria-label="Quelle auswählen">
+      <SelectTrigger
+        className="w-full sm:w-72"
+        aria-label={t("page.pickSource")}
+      >
         <SelectValue
           placeholder={
-            loading ? "Quellen werden geladen …" : "Quelle auswählen"
+            loading ? t("page.loadingSources") : t("page.pickSource")
           }
         />
       </SelectTrigger>
@@ -545,7 +579,7 @@ function SourcePicker({
           <SelectItem key={s.id} value={s.id}>
             <span className="flex min-w-0 items-center gap-2">
               <Cover images={imageFromUrl(s.image)} size={24} />
-              <span className="truncate">{s.name}</span>
+              <span className="truncate">{playlistName(s)}</span>
               {s.trackCount > 0 && (
                 <span className="text-muted-foreground tabular text-xs">
                   {formatNumber(s.trackCount)}
@@ -560,11 +594,12 @@ function SourcePicker({
 }
 
 function LoadingPanel({ name }: { name?: string }) {
+  const { t } = useTranslation("cleanup");
   return (
     <Panel>
       <Spinner
         className="py-2"
-        label={`${name ? `„${name}“` : "Die Quelle"} wird von Spotify geladen … Bei großen Sammlungen dauert das einige Sekunden.`}
+        label={name ? t("page.loadingNamed", { name }) : t("page.loading")}
       />
       <div className="mt-4 grid gap-3" aria-hidden>
         {Array.from({ length: 6 }, (_, i) => (

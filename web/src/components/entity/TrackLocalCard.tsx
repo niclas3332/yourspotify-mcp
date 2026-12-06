@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Undo2, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import { Panel } from "@/components/Panel";
 import { Spinner } from "@/components/States";
@@ -14,6 +15,7 @@ import { formatNumber } from "@/lib/format";
  * song. Stored only in this app, Spotify is not changed.
  */
 export function TrackLocalCard({ trackId }: { trackId: string }) {
+  const { t } = useTranslation("entity");
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const local = useQuery({
@@ -34,12 +36,12 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
   const like = useMutation({
     mutationFn: () => api.superlike(trackId),
     onSuccess: refresh,
-    onError: (e) => toastActionError(e, "Superlike fehlgeschlagen."),
+    onError: (e) => toastActionError(e, t("trackLocal.superlikeFailed")),
   });
   const unlike = useMutation({
     mutationFn: () => api.removeSuperlike(trackId),
     onSuccess: refresh,
-    onError: (e) => toastActionError(e, "Zurücknehmen fehlgeschlagen."),
+    onError: (e) => toastActionError(e, t("trackLocal.undoFailed")),
   });
   const addContext = useMutation({
     mutationFn: (n: string) => api.addContext(trackId, n),
@@ -47,12 +49,12 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
       setName("");
       refresh();
     },
-    onError: (e) => toastActionError(e, "Kontext speichern fehlgeschlagen."),
+    onError: (e) => toastActionError(e, t("trackLocal.addFailed")),
   });
   const removeContext = useMutation({
     mutationFn: (n: string) => api.removeContext(trackId, n),
     onSuccess: refresh,
-    onError: (e) => toastActionError(e, "Kontext entfernen fehlgeschlagen."),
+    onError: (e) => toastActionError(e, t("trackLocal.removeFailed")),
   });
 
   const count = local.data?.superlikes ?? 0;
@@ -71,8 +73,8 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
 
   return (
     <Panel
-      title="Superlikes & Kontexte"
-      description="Nur in dieser App gespeichert, Spotify bleibt unverändert."
+      title={t("trackLocal.title")}
+      description={t("trackLocal.description")}
       className="mt-5"
     >
       {local.isLoading ? (
@@ -84,11 +86,11 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
               {formatNumber(count)}
             </p>
             <p className="text-muted-foreground mt-1 text-sm">
-              {count === 1 ? "Superlike" : "Superlikes"}
+              {t("trackLocal.superlikeCount", { count })}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="sm" onClick={() => like.mutate()} disabled={busy}>
-                <Heart className="size-4" /> Superlike
+                <Heart className="size-4" /> {t("trackLocal.superlike")}
               </Button>
               <Button
                 size="sm"
@@ -96,15 +98,17 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
                 onClick={() => unlike.mutate()}
                 disabled={busy || count === 0}
               >
-                <Undo2 className="size-4" /> Rückgängig
+                <Undo2 className="size-4" /> {t("common:actions.undo")}
               </Button>
             </div>
           </div>
           <div>
-            <p className="text-muted-foreground mb-2 text-xs">Kontexte</p>
+            <p className="text-muted-foreground mb-2 text-xs">
+              {t("trackLocal.contexts")}
+            </p>
             {assigned.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                Noch keinem Kontext zugeordnet.
+                {t("trackLocal.noContexts")}
               </p>
             ) : (
               <ul className="flex flex-wrap gap-2">
@@ -117,8 +121,10 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
                     <button
                       type="button"
                       className="hover:bg-accent rounded-full p-0.5"
-                      aria-label={`${c.name} entfernen`}
-                      title="Entfernen"
+                      aria-label={t("trackLocal.removeContext", {
+                        name: c.name,
+                      })}
+                      title={t("common:actions.remove")}
                       onClick={() => removeContext.mutate(c.name)}
                       disabled={removeContext.isPending}
                     >
@@ -132,9 +138,9 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="z. B. Suff / Party"
+                placeholder={t("trackLocal.placeholder")}
                 list={`contexts-${trackId}`}
-                aria-label="Kontext hinzufügen"
+                aria-label={t("trackLocal.addContext")}
                 maxLength={60}
               />
               <datalist id={`contexts-${trackId}`}>
@@ -149,7 +155,7 @@ export function TrackLocalCard({ trackId }: { trackId: string }) {
                 className="h-10"
                 disabled={!name.trim() || addContext.isPending}
               >
-                Hinzufügen
+                {t("common:actions.add")}
               </Button>
             </form>
           </div>

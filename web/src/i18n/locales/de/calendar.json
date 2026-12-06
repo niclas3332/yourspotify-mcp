@@ -1,0 +1,69 @@
+{
+  "title": "Hör-Kalender",
+  "subtitle": "An welchen Tagen du Musik gehört hast – und wie viel.",
+  "prevYear": "Jahr davor",
+  "nextYear": "Jahr danach",
+  "selectYear": "Jahr auswählen",
+  "closeDay": "Tag schließen",
+  "stats": {
+    "label": "Kennzahlen",
+    "plays": "Plays {{year}}",
+    "activeDays": "Aktive Tage",
+    "ofDays": "von {{n}} Tagen",
+    "topDay": "Top-Tag",
+    "topDayPlays_one": "{{n}} Play",
+    "topDayPlays_other": "{{n}} Plays",
+    "longestStreak": "Längste Serie {{year}}",
+    "longestStreakEver": "Längste Serie überhaupt",
+    "currentStreak": "Aktuelle Serie"
+  },
+  "panel": {
+    "title": "Plays pro Tag {{year}}",
+    "description": "Ein Kasten pro Tag, Wochen als Spalten (Montag oben). Klick oder Enter zeigt den Verlauf des Tages.",
+    "timezone": "Tage in der Zeitzone {{timezone}}."
+  },
+  "day": {
+    "title": "Verlauf am {{date}}",
+    "description": "Alle Songs dieses Tages (00:00–23:59 Uhr, {{timezone}}).",
+    "yourTimezone": "deine Zeitzone"
+  },
+  "heatmap": {
+    "label": "Plays pro Tag",
+    "cell_one": "{{date}}: {{n}} Play, {{minutes}}",
+    "cell_other": "{{date}}: {{n}} Plays, {{minutes}}",
+    "cellEmpty": "{{date}}: keine Plays",
+    "future": "{{label}} (Zukunft)",
+    "plays_one": "Play",
+    "plays_other": "Plays",
+    "listened": "gehört"
+  },
+  "legend": {
+    "label": "Legende: hellere Kästen bedeuten weniger Plays, dunklere mehr",
+    "less": "Weniger",
+    "more": "Mehr"
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mär",
+    "Apr",
+    "Mai",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Okt",
+    "Nov",
+    "Dez"
+  ],
+  "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+  "days_one": "{{n}} Tag",
+  "days_other": "{{n}} Tage",
+  "minutes": "{{n}} Min.",
+  "streak": {
+    "none": "Keine Serie",
+    "startHint": "Hör heute etwas, um eine neue Serie zu starten.",
+    "activeToday": "Seit {{date}}, heute schon dabei.",
+    "notYetToday": "Heute noch nichts gehört – hör etwas, damit die Serie weiterläuft."
+  }
+}

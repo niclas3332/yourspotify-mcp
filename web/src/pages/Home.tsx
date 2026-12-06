@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import { IntervalLineCard } from "@/components/charts/IntervalLineCard";
 import { History } from "@/components/History";
@@ -15,6 +16,7 @@ import { formatNumber } from "@/lib/format";
 import { msToMinutes } from "@/lib/stats";
 
 export default function Home() {
+  const { t } = useTranslation("home");
   const { user, guest } = useApp();
   const name = user?.username;
   return (
@@ -23,16 +25,12 @@ export default function Home() {
         title={
           name
             ? guest
-              ? `Statistiken von ${name}`
-              : `Hallo, ${name}`
-            : "Start"
+              ? t("page.guestTitle", { name })
+              : t("page.greeting", { name })
+            : t("page.title")
         }
-        documentTitle="Start"
-        subtitle={
-          guest
-            ? "Was im gewählten Zeitraum gehört wurde"
-            : "So hast du im gewählten Zeitraum gehört"
-        }
+        documentTitle={t("page.title")}
+        subtitle={guest ? t("page.subtitleGuest") : t("page.subtitle")}
       />
       <div className="grid gap-4 lg:gap-5">
         {!guest && <LatestWrapped />}
@@ -47,13 +45,13 @@ export default function Home() {
         </div>
         <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
           <IntervalLineCard
-            title="Zeitverlauf"
-            description="Minuten gehört je Zeitabschnitt"
+            title={t("page.timeline.title")}
+            description={t("page.timeline.description")}
             queryKey="time-per"
             fetch={(i) => api.timePer(i.start, i.end, i.timesplit)}
             value={(r) => msToMinutes(r.count)}
             valueFormat={formatNumber}
-            valueLabel="Minuten"
+            valueLabel={t("page.timeline.valueLabel")}
           />
           <ListeningByHour />
         </div>

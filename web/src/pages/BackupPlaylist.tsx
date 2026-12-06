@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import {
   ArrowLeft,
@@ -28,6 +29,7 @@ import {
   metaChanges,
   onlyDetailsChanged,
   otherItemType,
+  playlistName,
   readdBlockedReason,
 } from "@/lib/backups";
 import { DateFormatter, relativeTime } from "@/lib/date";
@@ -35,6 +37,7 @@ import { formatDuration, formatNumber, imageFromUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function BackupPlaylist() {
+  const { t } = useTranslation("backups");
   const { playlistId = "", versionId } = useParams();
   const q = useQuery({
     queryKey: ["backup", playlistId],
@@ -47,7 +50,7 @@ export default function BackupPlaylist() {
   return (
     <>
       <PageHeader
-        title={data?.playlist.name ?? "Playlist-Backup"}
+        title={data ? playlistName(data.playlist) : t("playlist.fallbackTitle")}
         leading={
           data && <Cover images={imageFromUrl(data.playlist.image)} size={64} />
         }
@@ -65,14 +68,14 @@ export default function BackupPlaylist() {
             <Button asChild variant="outline" size="sm">
               <Link to="/backups">
                 <ArrowLeft className="mr-1.5 size-4" aria-hidden />
-                Alle Backups
+                {t("playlist.allBackups")}
               </Link>
             </Button>
             {data?.playlist.url && !data.playlist.deleted && (
               <Button asChild variant="outline" size="sm">
                 <a href={data.playlist.url} target="_blank" rel="noreferrer">
                   <ExternalLink className="mr-1.5 size-4" aria-hidden />
-                  In Spotify öffnen
+                  {t("playlist.openInSpotify")}
                 </a>
               </Button>
             )}
@@ -81,13 +84,12 @@ export default function BackupPlaylist() {
       />
 
       {q.isLoading && (
-        <Spinner className="py-6" label="Versionen werden geladen …" />
+        <Spinner className="py-6" label={t("playlist.loading")} />
       )}
       {notFound && (
         <Panel>
-          <EmptyState title="Keine Sicherung gefunden">
-            Für diese Playlist gibt es noch keine gespeicherte Version. Starte
-            unter „Playlist-Backups“ eine Sicherung.
+          <EmptyState title={t("playlist.notFoundTitle")}>
+            {t("playlist.notFoundText")}
           </EmptyState>
         </Panel>
       )}
@@ -103,17 +105,15 @@ export default function BackupPlaylist() {
         <div className="grid gap-6">
           {data.playlist.deleted && (
             <p className="bg-signal-soft text-signal rounded-lg px-4 py-2.5 text-sm">
-              Diese Playlist wurde auf Spotify gelöscht. Die gesicherten
-              Versionen bleiben erhalten; du kannst sie als neue Playlist
-              wiederherstellen oder exportieren.
+              {t("playlist.deletedNotice")}
             </p>
           )}
           {data.versions.length === 0 ? (
             <Panel>
-              <EmptyState title="Keine Versionen">
+              <EmptyState title={t("playlist.noVersions")}>
                 {data.playlist.readable
-                  ? "Die erste Version wird bei der nächsten Sicherung gespeichert."
-                  : "Spotify gibt die Songs fremder Playlists nicht mehr heraus – nur Name und Bild."}
+                  ? t("playlist.noVersionsReadable")
+                  : t("playlist.noVersionsNotReadable")}
               </EmptyState>
             </Panel>
           ) : (
@@ -149,16 +149,27 @@ function PlaylistMeta({
   playlist: BackupPlaylist;
   versions: number;
 }) {
+  const { t } = useTranslation("backups");
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      {p.deleted && <Badge tone="bad">gelöscht</Badge>}
+      {p.deleted && <Badge tone="bad">{t("playlist.deleted")}</Badge>}
       <span>
         {[
-          p.owner && !p.isLiked ? `von ${p.owner.name}` : null,
-          `${formatNumber(p.trackCount)} Songs`,
-          `${formatNumber(versions)} ${versions === 1 ? "Version" : "Versionen"}`,
+          p.owner && !p.isLiked
+            ? t("playlist.owner", { name: p.owner.name })
+            : null,
+          t("playlist.songs", {
+            n: formatNumber(p.trackCount),
+            count: p.trackCount,
+          }),
+          t("playlist.versions", {
+            count: versions,
+            n: formatNumber(versions),
+          }),
           p.lastCheckedAt
-            ? `zuletzt geprüft ${relativeTime(new Date(p.lastCheckedAt))}`
+            ? t("playlist.lastChecked", {
+                time: relativeTime(new Date(p.lastCheckedAt)),
+              })
             : null,
         ]
           .filter(Boolean)
@@ -177,10 +188,11 @@ function Timeline({
   versions: BackupVersion[];
   selectedId: number | undefined;
 }) {
+  const { t } = useTranslation("backups");
   return (
     <Panel
-      title="Versionen"
-      description="Neueste zuerst"
+      title={t("timeline.title")}
+      description={t("timeline.description")}
       bodyClassName="px-2 sm:px-3"
       className="lg:sticky lg:top-6"
     >
@@ -212,9 +224,9 @@ function Timeline({
                     {DateFormatter.dateTime(taken)}
                   </time>
                   {v.first ? (
-                    <Badge>erste Sicherung</Badge>
+                    <Badge>{t("timeline.first")}</Badge>
                   ) : onlyDetailsChanged(v) ? (
-                    <Badge>Nur Details geändert</Badge>
+                    <Badge>{t("timeline.onlyDetails")}</Badge>
                   ) : (
                     <>
                       {v.added > 0 && (
@@ -227,7 +239,11 @@ function Timeline({
                   )}
                 </span>
                 <span className="text-muted-foreground truncate text-xs">
-                  {formatNumber(v.trackCount)} Songs · {relativeTime(taken)}
+                  {t("timeline.songsAgo", {
+                    n: formatNumber(v.trackCount),
+                    count: v.trackCount,
+                    time: relativeTime(taken),
+                  })}
                 </span>
                 {changes.length > 0 && (
                   <span className="text-muted-foreground text-xs">
@@ -252,6 +268,7 @@ function VersionDetail({
   versionId: number;
   previous: BackupVersion | undefined;
 }) {
+  const { t } = useTranslation("backups");
   const queryClient = useQueryClient();
   const q = useQuery({
     queryKey: ["backup-version", playlist.id, versionId],
@@ -266,12 +283,17 @@ function VersionDetail({
     try {
       const res = await api.restoreNew(playlist.id, versionId);
       const url = res.playlist.url;
-      toast.success(`Playlist „${res.playlist.name}“ angelegt`, {
-        description: `${formatNumber(res.playlist.trackCount || (data?.version.trackCount ?? 0))} Songs, privat.`,
+      toast.success(t("version.toast.created", { name: res.playlist.name }), {
+        description: t("version.toast.createdDescription", {
+          n: formatNumber(
+            res.playlist.trackCount || (data?.version.trackCount ?? 0),
+          ),
+          count: res.playlist.trackCount || (data?.version.trackCount ?? 0),
+        }),
         duration: 15000,
         action: url
           ? {
-              label: "In Spotify öffnen",
+              label: t("playlist.openInSpotify"),
               onClick: () => window.open(url, "_blank", "noopener"),
             }
           : undefined,
@@ -279,10 +301,7 @@ function VersionDetail({
       void queryClient.invalidateQueries({ queryKey: ["playlists"] });
       void queryClient.invalidateQueries({ queryKey: ["backups"] });
     } catch (err) {
-      toastActionError(
-        err,
-        "Die Playlist konnte nicht wiederhergestellt werden.",
-      );
+      toastActionError(err, t("version.toast.restoreError"));
     } finally {
       setBusy(null);
     }
@@ -294,23 +313,25 @@ function VersionDetail({
       const res = await api.restoreReadd(playlist.id, versionId);
       toast.success(
         res.added === 0
-          ? "Alle entfernten Songs sind schon wieder drin."
-          : `${res.added} ${res.added === 1 ? "Song" : "Songs"} ${playlist.isLiked ? "wieder geliked" : `wieder zu „${playlist.name}“ hinzugefügt`}`,
+          ? t("version.toast.readdNothing")
+          : playlist.isLiked
+            ? t("version.toast.readdLiked", { count: res.added })
+            : t("version.toast.readdAdded", {
+                count: res.added,
+                name: playlistName(playlist),
+              }),
       );
       void queryClient.invalidateQueries({ queryKey: ["backups"] });
       void queryClient.invalidateQueries({ queryKey: ["backup", playlist.id] });
     } catch (err) {
-      toastActionError(
-        err,
-        "Die Songs konnten nicht wieder hinzugefügt werden.",
-      );
+      toastActionError(err, t("version.toast.readdError"));
     } finally {
       setBusy(null);
     }
   };
 
   if (q.isLoading)
-    return <Spinner className="py-6" label="Version wird geladen …" />;
+    return <Spinner className="py-6" label={t("version.loading")} />;
   if (q.error || !data)
     return <ErrorState error={q.error} retry={() => void q.refetch()} />;
 
@@ -328,26 +349,39 @@ function VersionDetail({
   return (
     <div className="grid gap-6">
       <Panel
-        title={`Version vom ${DateFormatter.dateTime(new Date(v.takenAt))}`}
+        title={t("version.title", {
+          date: DateFormatter.dateTime(new Date(v.takenAt)),
+        })}
         description={
           <>
-            „{v.name}“ · {formatNumber(v.trackCount)} Songs ·{" "}
-            {formatDuration(v.durationMs)}
+            {t("version.summary", {
+              name: v.name,
+              n: formatNumber(v.trackCount),
+              count: v.trackCount,
+              duration: formatDuration(v.durationMs),
+            })}
             {!v.first &&
               (onlyDetailsChanged(v) ? (
-                <> · keine Songs geändert, nur Details</>
+                <> · {t("version.onlyDetails")}</>
               ) : (
                 <>
                   {" "}
-                  · {formatNumber(v.added)} dazu, {formatNumber(v.removed)}{" "}
-                  entfernt ggü. der Version davor
+                  ·{" "}
+                  {t("version.diff", {
+                    added: formatNumber(v.added),
+                    removed: formatNumber(v.removed),
+                  })}
                 </>
               ))}
             {changes.length > 0 && (
-              <span className="block">Außerdem: {changes.join(" · ")}</span>
+              <span className="block">
+                {t("version.also", { changes: changes.join(" · ") })}
+              </span>
             )}
             {v.meta?.description && (
-              <span className="block italic">„{v.meta.description}“</span>
+              <span className="block italic">
+                {t("version.quoted", { text: v.meta.description })}
+              </span>
             )}
           </>
         }
@@ -363,7 +397,7 @@ function VersionDetail({
             ) : (
               <ArchiveRestore className="mr-1.5 size-4" aria-hidden />
             )}
-            Als neue Playlist wiederherstellen
+            {t("version.restoreNew")}
           </Button>
           <Button
             size="sm"
@@ -377,9 +411,7 @@ function VersionDetail({
             ) : (
               <Undo2 className="mr-1.5 size-4" aria-hidden />
             )}
-            {playlist.isLiked
-              ? "Entfernte Songs wieder liken"
-              : "Entfernte Songs wieder hinzufügen"}
+            {playlist.isLiked ? t("version.readdLiked") : t("version.readd")}
             {data.removed.length > 0 &&
               ` (${formatNumber(data.removed.length)})`}
           </Button>
@@ -389,7 +421,7 @@ function VersionDetail({
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             <Download className="mr-1.5 size-4" aria-hidden />
-            Export CSV
+            {t("version.exportCsv")}
           </a>
           <a
             href={exportUrl("json")}
@@ -397,22 +429,21 @@ function VersionDetail({
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             <Download className="mr-1.5 size-4" aria-hidden />
-            Export JSON
+            {t("version.exportJson")}
           </a>
         </div>
         {readdHint && data.removed.length > 0 && (
           <p className="text-muted-foreground mt-2 text-xs">{readdHint}</p>
         )}
         <p className="text-muted-foreground mt-2 text-xs">
-          „Als neue Playlist“ legt eine private Playlist mit genau den Songs
-          dieser Version an.
+          {t("version.restoreHint")}
         </p>
       </Panel>
 
       {otherItems.length > 0 && (
         <Panel
-          title="Weitere Einträge"
-          description="Einträge, die keine normalen Songs sind (lokale Dateien, Podcast-Folgen). Sie lassen sich nicht wiederherstellen."
+          title={t("version.otherItems")}
+          description={t("version.otherItemsDescription")}
         >
           <ul className="grid gap-1.5 text-sm">
             {otherItems.map((o, i) => (
@@ -421,15 +452,16 @@ function VersionDetail({
                 className="flex flex-wrap items-baseline gap-x-2"
               >
                 <span className="font-medium">
-                  {o.name || o.uri || "Ohne Namen"}
+                  {o.name || o.uri || t("version.untitled")}
                 </span>
                 <span className="text-muted-foreground text-xs">
                   {otherItemType(o.type)}
                 </span>
                 {o.added_at && (
                   <span className="text-muted-foreground text-xs">
-                    hinzugefügt{" "}
-                    {DateFormatter.dayMonthYear(new Date(o.added_at))}
+                    {t("version.addedOn", {
+                      date: DateFormatter.dayMonthYear(new Date(o.added_at)),
+                    })}
                   </span>
                 )}
               </li>
@@ -441,46 +473,48 @@ function VersionDetail({
       <Panel bodyClassName="px-2 pt-4 sm:px-3">
         <Tabs key={versionId} defaultValue={defaultTab}>
           <TabsList className="mx-2">
-            {!v.first && <TabsTrigger value="changes">Änderungen</TabsTrigger>}
+            {!v.first && (
+              <TabsTrigger value="changes">{t("version.changes")}</TabsTrigger>
+            )}
             <TabsTrigger value="all">
-              Alle Songs ({formatNumber(data.tracks.length)})
+              {t("version.allSongs", { n: formatNumber(data.tracks.length) })}
             </TabsTrigger>
           </TabsList>
           {!v.first && (
             <TabsContent value="changes" className="grid gap-6 pt-3">
-              <section aria-label="Hinzugefügt" className="grid gap-2">
+              <section aria-label={t("version.added")} className="grid gap-2">
                 <h3 className="px-2 text-sm font-semibold">
-                  Hinzugefügt{" "}
+                  {t("version.added")}{" "}
                   <span className="text-good">
                     +{formatNumber(data.added.length)}
                   </span>
                 </h3>
                 {data.added.length === 0 ? (
                   <p className="text-muted-foreground px-2 text-sm">
-                    Keine neuen Songs.
+                    {t("version.noAdded")}
                   </p>
                 ) : (
                   <TrackRefList
-                    label="Hinzugefügte Songs"
+                    label={t("version.addedLabel")}
                     mark="added"
                     rows={data.added.map((track) => ({ track }))}
                   />
                 )}
               </section>
-              <section aria-label="Entfernt" className="grid gap-2">
+              <section aria-label={t("version.removed")} className="grid gap-2">
                 <h3 className="px-2 text-sm font-semibold">
-                  Entfernt{" "}
+                  {t("version.removed")}{" "}
                   <span className="text-bad">
                     −{formatNumber(data.removed.length)}
                   </span>
                 </h3>
                 {data.removed.length === 0 ? (
                   <p className="text-muted-foreground px-2 text-sm">
-                    Keine Songs entfernt.
+                    {t("version.noRemoved")}
                   </p>
                 ) : (
                   <TrackRefList
-                    label="Entfernte Songs"
+                    label={t("version.removedLabel")}
                     mark="removed"
                     rows={data.removed.map((track) => ({ track }))}
                   />
@@ -491,11 +525,11 @@ function VersionDetail({
           <TabsContent value="all" className="pt-3">
             {data.tracks.length === 0 ? (
               <p className="text-muted-foreground px-2 text-sm">
-                Diese Version ist leer.
+                {t("version.empty")}
               </p>
             ) : (
               <TrackRefList
-                label="Alle Songs dieser Version"
+                label={t("version.allSongsLabel")}
                 rows={data.tracks.map((t) => ({
                   track: t.track,
                   position: t.position + 1,

@@ -1,0 +1,92 @@
+{
+  "appShell": {
+    "loading": "Loading Your Spotify …",
+    "navigationDescription": "Pages of Your Spotify",
+    "navigationTitle": "Navigation",
+    "openNavigation": "Open navigation",
+    "skipToContent": "Skip to content"
+  },
+  "guest": {
+    "adminBanner": "You are viewing the account of <strong>{{name}}</strong> as an admin. Changes are not possible.",
+    "backToAccount": "Back to my account",
+    "guestBanner": "You are viewing the stats of <strong>{{name}}</strong> as a guest. Changes are not possible.",
+    "leave": "Leave guest view"
+  },
+  "login": {
+    "documentTitle": "Log in – Your Spotify",
+    "errors": {
+      "accessDenied": "You cancelled the login at Spotify.",
+      "failed": "The login failed ({{code}}). Please try again.",
+      "registrationsDisabled": "New accounts are currently not allowed on this server.",
+      "state": "The login has expired or was started in another tab. Please try again."
+    },
+    "hour": "{{hour}}:00",
+    "intro": "Log in with your Spotify account. From then on, this server records what you listen to and shows you tops, history, sessions and skips.",
+    "remember": "Stay logged in (go straight to Spotify on your next visit)",
+    "selfHosted": "Self-hosted. Your data stays on this server.",
+    "signIn": "Log in with Spotify",
+    "title": "What you listen to, hour by hour."
+  },
+  "logout": {
+    "loading": "Logging you out …"
+  },
+  "notFound": {
+    "home": "Go to home page",
+    "subtitle": "This address does not exist in Your Spotify.",
+    "title": "Page not found"
+  },
+  "reconnectBanner": {
+    "dismiss": "Hide notice",
+    "missingScopes": "New features like the skip tracker, playlists and Liked Songs need additional Spotify permissions. Reconnect your account once to enable them.",
+    "noToken": "The connection to your Spotify account is missing. Without it, no new songs are recorded, and the skip tracker, playlists and Liked Songs do not work.",
+    "title": "Reconnect Spotify"
+  },
+  "registrationsDisabled": {
+    "documentTitle": "Registration closed – Your Spotify",
+    "text": "Nobody can register on this server at the moment. An admin can allow registrations again under Settings → Admin. If you already have an account, log in with the same Spotify account.",
+    "title": "New accounts are currently not allowed",
+    "toLogin": "Go to login"
+  },
+  "sidebar": {
+    "account": "Account",
+    "groups": {
+      "general": "General",
+      "library": "Library",
+      "others": "With others",
+      "tops": "Tops"
+    },
+    "guestAt": "Guest of {{name}}",
+    "items": {
+      "affinity": "Affinity",
+      "allStats": "All stats",
+      "backups": "Playlist backups",
+      "calendar": "Listening calendar",
+      "cleanup": "Clean up",
+      "home": "Home",
+      "rediscover": "Forgotten favorites",
+      "sessions": "Longest sessions",
+      "skips": "Skips",
+      "sources": "Listening sources",
+      "spotifyTop": "Spotify top lists",
+      "superlikes": "Superlikes",
+      "topAlbums": "Top albums",
+      "topArtists": "Top artists",
+      "topSongs": "Top songs",
+      "wrapped": "Wrapped"
+    },
+    "logout": "Log out",
+    "mainNavigation": "Main navigation",
+    "settings": "Settings",
+    "share": {
+      "button": "Share page",
+      "copied": "Link to this page copied",
+      "copiedHint": "It contains the selected period and your public token.",
+      "link": "Link to this page",
+      "noLink": "There is no public link yet.",
+      "noLinkHint": "Create it under Settings → Account → Public link.",
+      "open": "Open"
+    },
+    "updateAvailable": "A new version is available",
+    "viewing": "Viewing: {{name}}"
+  }
+}

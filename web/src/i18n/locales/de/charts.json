@@ -1,0 +1,53 @@
+{
+  "artistDistribution": {
+    "description": "Anteil deiner meistgehörten Artists je Zeitabschnitt",
+    "empty": "Hier siehst du, wie sich deine Artists über die Zeit verteilen.",
+    "title": "Artist-Verteilung"
+  },
+  "bestArtists": {
+    "byCount": "Nach Anzahl gehörter Songs",
+    "byTime": "Nach Hörzeit",
+    "empty": "Hier erscheinen deine meistgehörten Artists.",
+    "minutes": "{{n}} Min.",
+    "times_one": "{{n}} Mal",
+    "times_other": "{{n}} Mal",
+    "title": "Beste Artists"
+  },
+  "bestOfHour": {
+    "chooseKind": "Art auswählen",
+    "description": "Anteil am Hören je Uhrzeit",
+    "empty": {
+      "albums": "Hier siehst du, welche Alben du zu welcher Uhrzeit hörst.",
+      "artists": "Hier siehst du, welche Artists du zu welcher Uhrzeit hörst.",
+      "songs": "Hier siehst du, welche Songs du zu welcher Uhrzeit hörst."
+    },
+    "hourRange": "{{from}} bis {{to}}",
+    "kinds": {
+      "albums": "Alben",
+      "artists": "Artists",
+      "songs": "Songs"
+    },
+    "titles": {
+      "albums": "Beste Alben pro Stunde",
+      "artists": "Beste Artists pro Stunde",
+      "songs": "Beste Songs pro Stunde"
+    }
+  },
+  "chartCard": {
+    "showChart": "Als Diagramm anzeigen",
+    "showTable": "Als Tabelle anzeigen"
+  },
+  "columns": {
+    "period": "Zeitraum",
+    "time": "Uhrzeit"
+  },
+  "intervalLine": {
+    "empty": "Wähle einen anderen Zeitraum oder höre ein paar Songs."
+  },
+  "legend": "Legende",
+  "noData": "Keine Daten in diesem Zeitraum",
+  "noHistory": "Für diesen Zeitraum gibt es keinen Verlauf.",
+  "nothingListened": "Nichts gehört",
+  "other": "Andere",
+  "unknown": "Unbekannt"
+}

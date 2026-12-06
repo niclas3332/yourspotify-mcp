@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import type { SpotifyImage } from "@/api/types";
 import { Cover, PlayCover } from "@/components/Cover";
@@ -38,6 +39,7 @@ function FeatureCard({
   empty: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation("home");
   const backdrop = pickImage(images, 64);
   return (
     <section
@@ -67,7 +69,7 @@ function FeatureCard({
           </div>
         ) : empty ? (
           <p className="text-muted-foreground text-sm">
-            In diesem Zeitraum hast du noch nichts gehört.
+            {t("bestCards.empty")}
           </p>
         ) : (
           <div className="flex flex-1 flex-col gap-5 sm:flex-row sm:items-end lg:flex-col lg:items-start">
@@ -98,13 +100,14 @@ function FeatureCard({
 }
 
 export function BestArtistCard({ className }: { className?: string }) {
+  const { t } = useTranslation("home");
   const q = useIntervalQuery(["top-artists", 1], (i) =>
     api.topArtists(i.start, i.end, 1, 0),
   );
   const best = q.data?.[0];
   return (
     <FeatureCard
-      label="Bester Artist"
+      label={t("bestCards.bestArtist")}
       className={className}
       loading={q.isLoading}
       error={q.error}
@@ -130,11 +133,17 @@ export function BestArtistCard({ className }: { className?: string }) {
       facts={
         best
           ? [
-              { value: formatNumber(best.count), label: "Mal gehört" },
-              { value: formatMinutes(best.duration_ms), label: "Minuten" },
+              {
+                value: formatNumber(best.count),
+                label: t("bestCards.timesPlayed"),
+              },
+              {
+                value: formatMinutes(best.duration_ms),
+                label: t("bestCards.minutes"),
+              },
               {
                 value: formatNumber(best.differents),
-                label: "verschiedene Songs",
+                label: t("bestCards.differentSongs"),
               },
             ]
           : []
@@ -144,13 +153,14 @@ export function BestArtistCard({ className }: { className?: string }) {
 }
 
 export function BestSongCard({ className }: { className?: string }) {
+  const { t } = useTranslation("home");
   const q = useIntervalQuery(["top-songs", 1], (i) =>
     api.topSongs(i.start, i.end, 1, 0),
   );
   const best = q.data?.[0];
   return (
     <FeatureCard
-      label="Bester Song"
+      label={t("bestCards.bestSong")}
       className={className}
       loading={q.isLoading}
       error={q.error}
@@ -164,7 +174,7 @@ export function BestSongCard({ className }: { className?: string }) {
             trackName={best.track.name}
             images={best.album.images}
             size={176}
-            alt={`Cover von ${best.album.name}`}
+            alt={t("bestCards.coverOf", { name: best.album.name })}
             className={cn(
               "rounded-[6px] shadow-xl transition-opacity",
               q.stale && "opacity-50",
@@ -177,8 +187,14 @@ export function BestSongCard({ className }: { className?: string }) {
       facts={
         best
           ? [
-              { value: formatNumber(best.count), label: "Mal gehört" },
-              { value: formatMinutes(best.duration_ms), label: "Minuten" },
+              {
+                value: formatNumber(best.count),
+                label: t("bestCards.timesPlayed"),
+              },
+              {
+                value: formatMinutes(best.duration_ms),
+                label: t("bestCards.minutes"),
+              },
             ]
           : []
       }

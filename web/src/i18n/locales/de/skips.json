@@ -1,0 +1,85 @@
+{
+  "title": "Skips",
+  "subtitle": "Welche Songs du überspringst und welche du bis zum Ende hörst.",
+  "loadMore": "Mehr laden",
+  "listened": "Ø {{listened}} von {{duration}} ({{rate}})",
+  "trackedSince": "seit {{date}}",
+  "measured": {
+    "heading": "Gemessene Skips",
+    "since": "Skip-Tracker misst {{since}}",
+    "events": "Wiedergaben erfasst",
+    "skipped": "Davon übersprungen",
+    "rate": "Skip-Quote",
+    "partial": "Der Skip-Tracker läuft erst seit {{date}}. Für die Zeit davor im gewählten Zeitraum gibt es keine Messwerte.",
+    "panelTitle": "Songs nach Skips",
+    "panelDescription": "Gezählt, wenn du einen Song vor dem Ende weiterschaltest. Unter dem Song steht „übersprungen/Wiedergaben“ je Quelle."
+  },
+  "disabled": {
+    "title": "Der Skip-Tracker ist ausgeschaltet",
+    "toSettings": "Zu den Einstellungen",
+    "text": "Schalte ihn in den Einstellungen unter Statistik ein. Ab dann misst der Server, welche Songs du vor dem Ende weiterschaltest. Bis dahin siehst du unten nur die Schätzung aus dem Verlauf."
+  },
+  "waiting": {
+    "title": "Noch keine Messwerte",
+    "reconnect": "Spotify neu verbinden",
+    "text": "Der Skip-Tracker zeichnet ab jetzt auf, solange du Spotify hörst. Dafür braucht er die Spotify-Berechtigung „{{scope}}“.",
+    "missingScope": "Diese Berechtigung fehlt noch. Verbinde Spotify neu, damit gemessen werden kann."
+  },
+  "empty": {
+    "title": "Keine Wiedergaben in diesem Zeitraum",
+    "text": "Der Skip-Tracker hat im gewählten Zeitraum nichts erfasst. Wähle oben einen anderen Zeitraum."
+  },
+  "noSkips": {
+    "title": "Keine Songs übersprungen",
+    "text": "Im gewählten Zeitraum hast du jeden Song zu Ende gehört."
+  },
+  "history": {
+    "heading": "Aus dem Datenexport",
+    "range": "Export vom {{first}} bis {{last}}",
+    "noImport": {
+      "title": "Kein Datenexport importiert",
+      "text": "Diesen Bereich füllt der Import des erweiterten Streaming-Verlaufs („Extended streaming history“) von Spotify. Er enthält auch Wiedergaben unter 30 Sekunden und zeigt, ob du einen Song bewusst gestartet hast oder ob er beim Runterhören lief."
+    },
+    "entries": "Einträge im Zeitraum",
+    "chosen": "Bewusst gestartet",
+    "passive": "Beim Runterhören",
+    "ofWhichSkipped": "davon {{n}} übersprungen",
+    "panelTitle": "Songs nach Skips im Datenexport",
+    "panelDescription": "Auch Wiedergaben unter 30 Sekunden. „Bewusst gestartet“: du hast den Song angeklickt. „Beim Runterhören“: er lief automatisch als nächster Song.",
+    "noSkips": {
+      "title": "Keine Skips im Datenexport",
+      "text": "Im gewählten Zeitraum enthält der Export keine Skips."
+    }
+  },
+  "estimated": {
+    "heading": "Geschätzt aus dem Verlauf",
+    "panelTitle": "Früh beendete Songs",
+    "panelDescription": "Geschätzt aus den Abständen im Verlauf: Startet der nächste Song deutlich vor dem Ende dieses Songs, zählt er als früh beendet. Spotify speichert Wiedergaben unter 30 Sekunden gar nicht, schnelle Skips fehlen hier also.",
+    "empty": {
+      "title": "Keine früh beendeten Songs",
+      "text": "Im gewählten Zeitraum gibt es keine Songs, die laut Verlauf vor dem Ende abgebrochen wurden."
+    }
+  },
+  "table": {
+    "unknownSong": "Unbekannter Song",
+    "rank": "Platz",
+    "song": "Song",
+    "plays": "Wiedergaben",
+    "skips": "Skips",
+    "skipRate": "Skip-Quote",
+    "avgListened": "Ø gehört",
+    "lastSkipped": "Zuletzt übersprungen",
+    "entries": "Einträge",
+    "earlyEnds": "Früh beendet",
+    "share": "Quote",
+    "measuredLabel": "Gemessene Skips pro Song",
+    "estimatedLabel": "Geschätzte Skips pro Song",
+    "historyLabel": "Skips aus dem Datenexport pro Song",
+    "perSource": "Übersprungen/Wiedergaben je Quelle: {{sources}}",
+    "rateOf": "Skip-Quote von „{{name}}“",
+    "earlyRateOf": "Anteil früh beendet von „{{name}}“",
+    "historyRateOf": "Skip-Quote im Datenexport von „{{name}}“",
+    "compactSplit": "bewusst {{chosenSkips}}/{{chosen}} · Runterhören {{passiveSkips}}/{{passive}}",
+    "skippedOf": "{{skips}} von {{total}} übersprungen"
+  }
+}

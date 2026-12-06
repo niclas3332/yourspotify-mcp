@@ -1,0 +1,51 @@
+{
+  "list": {
+    "title": "Wrapped",
+    "subtitle": "Rückblicke auf dein Hören, gebaut von einer KI über den MCP-Server. Jeden kannst du einzeln teilen.",
+    "uploadZip": "ZIP hochladen",
+    "emptyTitle": "Noch kein Wrapped",
+    "emptyText": "Verbinde Claude oder ChatGPT mit dem MCP-Server (Einstellungen → MCP) und schreib zum Beispiel: „Bau mir ein Spotify Wrapped für 2026 und speichere es.“ Die KI wertet deine Daten aus, baut eine eigene Seite und legt sie hier ab.",
+    "emptyZip": "Du kannst auch eine fertige Seite als ZIP hochladen (index.html plus Skripte, Bilder, SVGs)."
+  },
+  "byline": {
+    "by": "von {{name}}",
+    "updated": "aktualisiert {{time}}"
+  },
+  "card": {
+    "shared": "Geteilt"
+  },
+  "period": {
+    "from": "ab {{date}}",
+    "to": "bis {{date}}"
+  },
+  "view": {
+    "backLabel": "Zurück zu allen Wrapped",
+    "backTitle": "Alle Wrapped",
+    "fullscreen": "Vollbild",
+    "files": "Dateien",
+    "filesDescription_one": "{{count}} Datei, {{size}}",
+    "filesDescription_other": "{{count}} Dateien, {{size}}",
+    "replaceZip": "Durch ZIP ersetzen",
+    "confirmDeleteTitle": "Wrapped löschen?",
+    "confirmDeleteDescription": "„{{title}}“ wird mit allen Dateien gelöscht. Ein geteilter Link funktioniert danach nicht mehr.",
+    "deleted": "Wrapped gelöscht",
+    "deleteFailed": "Löschen fehlgeschlagen: {{error}}"
+  },
+  "share": {
+    "title": "Teilen",
+    "description": "Mit dem Link sieht jemand nur dieses Wrapped, ohne Login. Deine übrigen Statistiken bleiben privat.",
+    "publicLink": "Öffentlicher Link",
+    "linkOn": "Öffentlicher Link ist an",
+    "linkOff": "Öffentlicher Link ist aus",
+    "changeFailed": "Ändern fehlgeschlagen: {{error}}",
+    "linkLabel": "Link zum Teilen",
+    "shareButton": "Teilen …",
+    "hint": "Schaltest du den Link aus, funktioniert er nicht mehr. Beim erneuten Einschalten entsteht ein neuer Link."
+  },
+  "upload": {
+    "replaced": "Dateien ersetzt",
+    "uploaded": "Wrapped hochgeladen",
+    "failed": "Upload fehlgeschlagen",
+    "title": "ZIP-Datei mit index.html und weiteren Dateien (max. 30 MB)"
+  }
+}

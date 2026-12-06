@@ -1,0 +1,24 @@
+{
+  "title": "Superlikes",
+  "subtitle": "Deine Mehrfach-Likes und Kontexte. Nur in dieser App gespeichert, Spotify bleibt unverändert.",
+  "context": "Kontext:",
+  "all": "Alle Superlikes",
+  "ranking": "Rangliste",
+  "periods": {
+    "last30": "30 Tage",
+    "last365": "12 Monate",
+    "all": "Gesamt"
+  },
+  "empty": {
+    "title": "Noch nichts da",
+    "ranking": "Gib einem Song auf seiner Songseite oder per MCP einen Superlike.",
+    "context": "Diesem Kontext ist kein Song zugeordnet."
+  },
+  "unknownSource": "Unbekannt",
+  "undoFailed": "Zurücknehmen fehlgeschlagen.",
+  "via": "via",
+  "lastSuperlike": "Letzter Superlike",
+  "assignedAt": "Zugeordnet am",
+  "undo": "Neuesten Superlike zurücknehmen",
+  "undoFor": "Neuesten Superlike von {{name}} zurücknehmen"
+}

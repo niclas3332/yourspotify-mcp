@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -10,6 +11,7 @@ import { ErrorState, Spinner, errorText } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApp, useUser } from "@/context/app-context";
+import { currentLanguage, setLanguage, type Language } from "@/i18n";
 import { spotifyLoginUrl } from "@/lib/auth";
 import Importer from "./Importer";
 import {
@@ -21,16 +23,17 @@ import {
   ValueRow,
 } from "./parts";
 
-const SCOPE_LABELS: Record<string, string> = {
-  "user-read-playback-state": "Wiedergabestatus lesen (Skip-Tracker)",
-  "user-read-currently-playing": "Aktuellen Song lesen",
-  "user-library-read": "Lieblingssongs lesen",
-  "user-library-modify": "Lieblingssongs ändern",
-  "user-modify-playback-state": "Wiedergabe steuern",
-  "playlist-modify-private": "Private Playlists ändern",
-  "playlist-modify-public": "Öffentliche Playlists ändern",
-  "playlist-read-private": "Private Playlists lesen",
-  "user-read-recently-played": "Zuletzt gehörte Songs lesen",
+// Spotify scope → key under accountTab.reconnect.scopes.
+const SCOPE_KEYS: Record<string, string> = {
+  "user-read-playback-state": "readPlaybackState",
+  "user-read-currently-playing": "readCurrentlyPlaying",
+  "user-library-read": "libraryRead",
+  "user-library-modify": "libraryModify",
+  "user-modify-playback-state": "modifyPlaybackState",
+  "playlist-modify-private": "playlistModifyPrivate",
+  "playlist-modify-public": "playlistModifyPublic",
+  "playlist-read-private": "playlistReadPrivate",
+  "user-read-recently-played": "readRecentlyPlayed",
 };
 
 export default function AccountTab() {
@@ -47,6 +50,7 @@ export default function AccountTab() {
 }
 
 function AccountInfo() {
+  const { t } = useTranslation("settings");
   const user = useUser();
   const { prefs, refreshUser } = useApp();
   const queryClient = useQueryClient();
@@ -58,27 +62,35 @@ function AccountInfo() {
   const rename = useMutation({
     mutationFn: (newName: string) => api.rename(newName),
     onSuccess: async (_d, newName) => {
-      toast.success(`Konto in „${newName}“ umbenannt`);
+      toast.success(t("accountTab.accountInfo.renamed", { name: newName }));
       setName("");
       await refreshUser();
       void queryClient.invalidateQueries({ queryKey: ["accounts"] });
     },
     onError: (err) =>
-      toast.error(`Umbenennen fehlgeschlagen: ${errorText(err)}`),
+      toast.error(
+        t("accountTab.accountInfo.renameFailed", { error: errorText(err) }),
+      ),
   });
 
   return (
-    <Panel title="Konto">
+    <Panel title={t("accountTab.accountInfo.title")}>
       <dl>
-        <ValueRow label="Konto-ID" value={user._id} />
-        <ValueRow label="Name" value={user.username} />
         <ValueRow
-          label="Neue Registrierungen"
+          label={t("accountTab.accountInfo.accountId")}
+          value={user._id}
+        />
+        <ValueRow
+          label={t("accountTab.accountInfo.name")}
+          value={user.username}
+        />
+        <ValueRow
+          label={t("accountTab.accountInfo.registrations")}
           value={
             prefs
               ? prefs.allowRegistrations
-                ? "Erlaubt"
-                : "Nicht erlaubt"
+                ? t("accountTab.accountInfo.allowed")
+                : t("accountTab.accountInfo.notAllowed")
               : "–"
           }
         />
@@ -91,26 +103,26 @@ function AccountInfo() {
         }}
       >
         <label htmlFor={inputId} className="text-sm font-medium">
-          Konto umbenennen
+          {t("accountTab.accountInfo.renameLabel")}
         </label>
         <div className="flex gap-2">
           <Input
             id={inputId}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Neuer Name (2 bis 64 Zeichen)"
+            placeholder={t("accountTab.accountInfo.renamePlaceholder")}
             maxLength={64}
           />
           <Button type="submit" disabled={!valid || rename.isPending}>
             {rename.isPending && (
               <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
             )}
-            Umbenennen
+            {t("accountTab.accountInfo.renameButton")}
           </Button>
         </div>
         {trimmed.length === 1 && (
           <p className="text-muted-foreground text-xs">
-            Der Name braucht mindestens zwei Zeichen.
+            {t("accountTab.accountInfo.nameTooShort")}
           </p>
         )}
       </form>
@@ -119,6 +131,7 @@ function AccountInfo() {
 }
 
 function SpotifyAccount() {
+  const { t } = useTranslation("settings");
   const me = useQuery({
     queryKey: ["spotify-me"],
     queryFn: api.spotifyMe,
@@ -127,13 +140,12 @@ function SpotifyAccount() {
   const relogin =
     me.error instanceof ApiError && me.error.code === "SPOTIFY_RELOGIN";
   return (
-    <Panel title="Verknüpftes Spotify-Konto">
+    <Panel title={t("accountTab.spotifyAccount.title")}>
       {me.isLoading && <Spinner />}
       {relogin && (
         <div className="grid gap-3 text-sm">
           <p className="text-muted-foreground">
-            Die Verbindung zu Spotify ist abgelaufen oder wurde widerrufen.
-            Verbinde dein Konto neu, damit weiter aufgezeichnet wird.
+            {t("accountTab.spotifyAccount.expired")}
           </p>
           <div>
             <Button
@@ -142,7 +154,7 @@ function SpotifyAccount() {
                 window.location.assign(spotifyLoginUrl("/settings/account"))
               }
             >
-              Spotify neu verbinden
+              {t("accountTab.spotifyAccount.reconnect")}
             </Button>
           </div>
         </div>
@@ -152,13 +164,22 @@ function SpotifyAccount() {
       )}
       {me.data && (
         <dl>
-          <ValueRow label="Spotify-ID" value={me.data.id} />
-          {me.data.display_name && (
-            <ValueRow label="Anzeigename" value={me.data.display_name} />
-          )}
-          <ValueRow label="E-Mail" value={me.data.email ?? "–"} />
           <ValueRow
-            label="Produkt"
+            label={t("accountTab.spotifyAccount.spotifyId")}
+            value={me.data.id}
+          />
+          {me.data.display_name && (
+            <ValueRow
+              label={t("accountTab.spotifyAccount.displayName")}
+              value={me.data.display_name}
+            />
+          )}
+          <ValueRow
+            label={t("accountTab.spotifyAccount.email")}
+            value={me.data.email ?? "–"}
+          />
+          <ValueRow
+            label={t("accountTab.spotifyAccount.product")}
             value={me.data.product ? productLabel(me.data.product) : "–"}
           />
         </dl>
@@ -174,21 +195,37 @@ function productLabel(p: string): string {
 }
 
 function Appearance() {
+  const { t } = useTranslation("settings");
   const { darkMode, setDarkMode } = useApp();
   return (
-    <Panel title="Darstellung">
+    <Panel title={t("accountTab.appearance.title")}>
       <SettingRow
-        label="Farbschema"
-        description="Hell, dunkel oder wie im Betriebssystem eingestellt."
+        label={t("accountTab.appearance.colorScheme")}
+        description={t("accountTab.appearance.colorSchemeDescription")}
       >
         <Segmented<DarkMode>
-          label="Farbschema"
+          label={t("accountTab.appearance.colorScheme")}
           value={darkMode}
           onChange={setDarkMode}
           options={[
-            { value: "follow", label: "System" },
-            { value: "light", label: "Hell" },
-            { value: "dark", label: "Dunkel" },
+            { value: "follow", label: t("accountTab.appearance.system") },
+            { value: "light", label: t("accountTab.appearance.light") },
+            { value: "dark", label: t("accountTab.appearance.dark") },
+          ]}
+        />
+      </SettingRow>
+      <SettingRow
+        label={t("common:language.label")}
+        description={t("accountTab.appearance.languageDescription")}
+      >
+        <Segmented<Language>
+          label={t("common:language.label")}
+          value={currentLanguage()}
+          onChange={(lang) => void setLanguage(lang)}
+          options={[
+            // Each language name is shown in its own language.
+            { value: "de", label: t("common:language.de", { lng: "de" }) },
+            { value: "en", label: t("common:language.en", { lng: "en" }) },
           ]}
         />
       </SettingRow>
@@ -197,18 +234,19 @@ function Appearance() {
 }
 
 function Reconnect() {
+  const { t } = useTranslation("settings");
   const user = useUser();
   const missing = user.missingScopes ?? [];
   return (
-    <Panel title="Spotify neu verbinden">
+    <Panel title={t("accountTab.reconnect.title")}>
       <SettingRow
-        label="Erneut bei Spotify anmelden"
+        label={t("accountTab.reconnect.label")}
         description={
           user.hasSpotifyToken === false
-            ? "Die Verbindung zu Spotify fehlt. Ohne sie werden keine neuen Songs aufgezeichnet."
+            ? t("accountTab.reconnect.noToken")
             : missing.length > 0
-              ? "Für neue Funktionen fehlen Berechtigungen. Nach dem erneuten Anmelden sind sie freigegeben."
-              : "Hilft, wenn die Aufzeichnung hängt oder Spotify die Verbindung getrennt hat."
+              ? t("accountTab.reconnect.missingScopes")
+              : t("accountTab.reconnect.default")
         }
       >
         <Button
@@ -217,18 +255,21 @@ function Reconnect() {
             window.location.assign(spotifyLoginUrl("/settings/account"))
           }
         >
-          Neu verbinden
+          {t("accountTab.reconnect.button")}
         </Button>
       </SettingRow>
       {missing.length > 0 && (
         <div className="mt-3 border-t pt-3">
           <p className="text-muted-foreground text-sm">
-            Fehlende Berechtigungen:
+            {t("accountTab.reconnect.missingList")}
           </p>
           <ul className="text-muted-foreground mt-1 list-disc pl-5 text-sm">
             {missing.map((s) => (
               <li key={s}>
-                {SCOPE_LABELS[s] ?? s} <span className="opacity-70">({s})</span>
+                {SCOPE_KEYS[s]
+                  ? t(`accountTab.reconnect.scopes.${SCOPE_KEYS[s]}`)
+                  : s}{" "}
+                <span className="opacity-70">({s})</span>
               </li>
             ))}
           </ul>
@@ -239,6 +280,7 @@ function Reconnect() {
 }
 
 function PublicLink() {
+  const { t } = useTranslation("settings");
   const user = useUser();
   const { refreshUser } = useApp();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -251,28 +293,30 @@ function PublicLink() {
     onSuccess: async () => {
       toast.success(
         link
-          ? "Neuer Link erzeugt. Der alte Link funktioniert nicht mehr."
-          : "Öffentlicher Link erzeugt",
+          ? t("accountTab.publicLink.regenerated")
+          : t("accountTab.publicLink.generated"),
       );
       await refreshUser();
     },
     onError: (err) =>
-      toast.error(`Link konnte nicht erzeugt werden: ${errorText(err)}`),
+      toast.error(
+        t("accountTab.publicLink.generateFailed", { error: errorText(err) }),
+      ),
   });
 
   return (
-    <Panel title="Öffentlicher Link">
+    <Panel title={t("accountTab.publicLink.title")}>
       <p className="text-muted-foreground text-sm leading-relaxed">
-        Wer diesen Link hat, sieht deine Statistiken, kann aber nichts ändern.
-        Erzeugst du einen neuen Link, funktioniert der alte sofort nicht mehr.
-        Einzelne Seiten mit dem gewählten Zeitraum teilst du über „Seite teilen“
-        in der Seitenleiste.
+        {t("accountTab.publicLink.intro")}
       </p>
       <div className="mt-4 grid gap-3">
         {link ? (
-          <CopyField value={link} label="Öffentlicher Link" />
+          <CopyField
+            value={link}
+            label={t("accountTab.publicLink.fieldLabel")}
+          />
         ) : (
-          <p className="text-sm">Es gibt noch keinen öffentlichen Link.</p>
+          <p className="text-sm">{t("accountTab.publicLink.none")}</p>
         )}
         <div className="flex flex-wrap gap-2">
           <Button
@@ -283,7 +327,9 @@ function PublicLink() {
             {generate.isPending && (
               <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
             )}
-            {link ? "Neu erzeugen" : "Link erzeugen"}
+            {link
+              ? t("accountTab.publicLink.regenerate")
+              : t("accountTab.publicLink.generate")}
           </Button>
           {link && (
             <Button
@@ -291,25 +337,29 @@ function PublicLink() {
               className="text-destructive-foreground"
               onClick={() => setConfirmDelete(true)}
             >
-              Link löschen
+              {t("accountTab.publicLink.delete")}
             </Button>
           )}
         </div>
       </div>
       <ConfirmDialog
         open={confirmDelete}
-        title="Öffentlichen Link löschen?"
-        description="Alle, die den Link haben, verlieren den Zugriff auf deine Statistiken."
-        confirmLabel="Link löschen"
+        title={t("accountTab.publicLink.confirmTitle")}
+        description={t("accountTab.publicLink.confirmDescription")}
+        confirmLabel={t("accountTab.publicLink.delete")}
         destructive
         onClose={() => setConfirmDelete(false)}
         onConfirm={async () => {
           try {
             await api.deletePublicToken();
-            toast.success("Öffentlicher Link gelöscht");
+            toast.success(t("accountTab.publicLink.deleted"));
             await refreshUser();
           } catch (err) {
-            toast.error(`Löschen fehlgeschlagen: ${errorText(err)}`);
+            toast.error(
+              t("accountTab.publicLink.deleteFailed", {
+                error: errorText(err),
+              }),
+            );
           }
         }}
       />

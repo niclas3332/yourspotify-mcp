@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/layout/Logo";
 import { useApp } from "@/context/app-context";
+import i18n from "@/i18n";
 import { spotifyLoginUrl } from "@/lib/auth";
 
 const REMEMBER_KEY = "ys-remember-me";
@@ -14,16 +16,16 @@ const REMEMBER_KEY = "ys-remember-me";
 export function loginErrorMessage(code: string): string {
   switch (code) {
     case "access_denied":
-      return "Du hast die Anmeldung bei Spotify abgebrochen.";
+      return i18n.t("layout:login.errors.accessDenied");
     case "state":
     case "invalid_state":
     case "STATE_MISMATCH":
-      return "Die Anmeldung ist abgelaufen oder wurde in einem anderen Tab gestartet. Versuche es noch einmal.";
+      return i18n.t("layout:login.errors.state");
     case "registrations_disabled":
     case "REGISTRATIONS_DISABLED":
-      return "Neue Konten sind auf diesem Server gerade nicht erlaubt.";
+      return i18n.t("layout:login.errors.registrationsDisabled");
     default:
-      return `Die Anmeldung ist fehlgeschlagen (${code}). Versuche es noch einmal.`;
+      return i18n.t("layout:login.errors.failed", { code });
   }
 }
 
@@ -34,6 +36,7 @@ const PROFILE = [
 ];
 
 export default function Login() {
+  const { t } = useTranslation("layout");
   const { loaded, user } = useApp();
   const [params] = useSearchParams();
   const location = useLocation();
@@ -45,8 +48,8 @@ export default function Login() {
   const checkboxId = useId();
 
   useEffect(() => {
-    document.title = "Anmelden – Your Spotify";
-  }, []);
+    document.title = t("login.documentTitle");
+  }, [t]);
 
   // "Angemeldet bleiben": go straight to Spotify (not after an error, that would loop).
   useEffect(() => {
@@ -70,12 +73,10 @@ export default function Login() {
         <Logo />
         <div className="max-w-xl">
           <h1 className="display text-5xl font-bold sm:text-6xl">
-            Was du hörst, Stunde für Stunde.
+            {t("login.title")}
           </h1>
           <p className="text-muted-foreground mt-5 max-w-md text-lg leading-relaxed">
-            Melde dich mit deinem Spotify-Konto an. Ab dann zeichnet dieser
-            Server auf, was du hörst, und zeigt dir Tops, Verläufe, Sessions und
-            Skips.
+            {t("login.intro")}
           </p>
 
           {error && (
@@ -94,7 +95,7 @@ export default function Login() {
               className="h-12 px-6 text-base font-semibold"
               onClick={() => window.location.assign(spotifyLoginUrl(from))}
             >
-              Mit Spotify anmelden
+              {t("login.signIn")}
             </Button>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -111,14 +112,12 @@ export default function Login() {
                 htmlFor={checkboxId}
                 className="text-muted-foreground font-normal"
               >
-                Angemeldet bleiben (beim nächsten Besuch direkt zu Spotify)
+                {t("login.remember")}
               </Label>
             </div>
           </div>
         </div>
-        <p className="text-muted-foreground text-xs">
-          Selbst gehostet. Deine Daten bleiben auf diesem Server.
-        </p>
+        <p className="text-muted-foreground text-xs">{t("login.selfHosted")}</p>
       </section>
 
       <section
@@ -141,11 +140,11 @@ export default function Login() {
             ))}
           </div>
           <div className="text-muted-foreground mt-3 flex justify-between text-xs">
-            <span>0 Uhr</span>
-            <span>6 Uhr</span>
-            <span>12 Uhr</span>
-            <span>18 Uhr</span>
-            <span>23 Uhr</span>
+            <span>{t("login.hour", { hour: 0 })}</span>
+            <span>{t("login.hour", { hour: 6 })}</span>
+            <span>{t("login.hour", { hour: 12 })}</span>
+            <span>{t("login.hour", { hour: 18 })}</span>
+            <span>{t("login.hour", { hour: 23 })}</span>
           </div>
         </div>
       </section>

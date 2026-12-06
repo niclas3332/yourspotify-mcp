@@ -241,7 +241,7 @@ func (a *API) wrappedContent(w http.ResponseWriter, r *http.Request) error {
 }
 
 var sharePage = template.Must(template.New("share").Parse(`<!doctype html>
-<html lang="de">
+<html lang="{{.Lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -259,16 +259,19 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 </head>
 <body>
 {{if .ViewURL}}<iframe src="{{.ViewURL}}" title="{{.Title}}" sandbox="{{.Sandbox}}" allow="{{.Allow}}" allowfullscreen></iframe>
-{{else}}<div class="msg"><div><h1>Nicht gefunden</h1><p>Dieser Link ist ungültig oder wurde deaktiviert.</p></div></div>{{end}}
+{{else if eq .Lang "de"}}<div class="msg"><div><h1>Nicht gefunden</h1><p>Dieser Link ist ungültig oder wurde deaktiviert.</p></div></div>
+{{- else}}<div class="msg"><div><h1>Not found</h1><p>This link is invalid or has been disabled.</p></div></div>{{end}}
 </body>
 </html>`))
 
 // wrappedSharePage is the public page of a shared Wrapped: a full screen
 // iframe with the sandboxed content, plus Open Graph tags for link previews.
+// Language: Accept-Language (see Lang).
 func (a *API) wrappedSharePage(w http.ResponseWriter, r *http.Request) error {
 	token := r.PathValue("token")
 	info, err := a.Wrapped.GetShared(r.Context(), token)
-	data := map[string]any{"Title": "Wrapped"}
+	lang := Lang(r)
+	data := map[string]any{"Lang": lang, "Title": "Wrapped"}
 	status := http.StatusOK
 	switch {
 	case errors.Is(err, wrapped.ErrNotFound):
@@ -278,10 +281,13 @@ func (a *API) wrappedSharePage(w http.ResponseWriter, r *http.Request) error {
 	default:
 		desc := info.Summary
 		if desc == "" {
-			desc = "Ein Musik-Rückblick von " + info.Owner
+			desc = "A music recap by " + info.Owner
+			if lang == "de" {
+				desc = "Ein Musik-Rückblick von " + info.Owner
+			}
 		}
 		data = map[string]any{
-			"Title": info.Title, "Description": desc, "Image": info.CoverURL, "URL": info.ShareURL,
+			"Lang": lang, "Title": info.Title, "Description": desc, "Image": info.CoverURL, "URL": info.ShareURL,
 			"ViewURL": a.viewURL(info.ID), "Sandbox": a.iframeSandbox(), "Allow": iframeAllow,
 		}
 	}

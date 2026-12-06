@@ -1,0 +1,104 @@
+{
+  "cover": {
+    "play": "Play on Spotify",
+    "playTrack": "Play “{{name}}” on Spotify"
+  },
+  "history": {
+    "columns": {
+      "album": "Album",
+      "cover": "Cover",
+      "duration": "Duration",
+      "listened": "Played",
+      "options": "Options",
+      "title": "Title"
+    },
+    "description": "Click selects a song, {{mod}}+click adds more, Shift+click selects a range. Right-click opens the menu.",
+    "emptyAll": "As soon as you listen to music on Spotify, it shows up here after a few minutes.",
+    "emptyDay": "Nothing was recorded on this day.",
+    "emptyFollow": "Choose a longer period or turn off “Follow interval” to see your whole history.",
+    "emptyTitle": "No songs in this period",
+    "followInterval": "Follow interval",
+    "label": "History",
+    "loading": "Loading history …",
+    "title": "Your history"
+  },
+  "infiniteSentinel": {
+    "loadMore": "Load more"
+  },
+  "intervalSelector": {
+    "apply": "Apply range",
+    "description": "Choose a preset or a start and end date.",
+    "from": "From",
+    "label": "Period",
+    "presets": "Presets",
+    "startAfterEnd": "The start date is after the end date.",
+    "to": "To (inclusive)"
+  },
+  "playlistDialog": {
+    "addedTo": "Added to “{{name}}”",
+    "addedToPlaylist": "Added to playlist",
+    "choosePlaylist": "Choose playlist",
+    "count": {
+      "custom": "Custom",
+      "customLabel": "Custom number",
+      "label": "Number of songs",
+      "songs": "songs"
+    },
+    "create": "Create playlist",
+    "created": "Playlist “{{name}}” created",
+    "description": "Create a new Spotify playlist or add to an existing one.",
+    "descriptionSongs_one": "Add {{count}} song to a new or an existing Spotify playlist.",
+    "descriptionSongs_other": "Add {{count}} songs to a new or an existing Spotify playlist.",
+    "existingTab": "Existing playlist",
+    "loading": "Loading playlists …",
+    "name": "Name",
+    "namePlaceholder": "Playlist name",
+    "newTab": "New playlist",
+    "noPlaylists": "You don't have any playlists of your own on Spotify yet.",
+    "playlist": "Playlist",
+    "saveFailed": "The playlist could not be saved.",
+    "title": "Add to playlist"
+  },
+  "presetNumber": {
+    "customValue": "{{label}} (custom value)"
+  },
+  "searchDialog": {
+    "hint": "Type at least three characters. Use the arrow keys to select, Enter to open.",
+    "minChars": "Type at least three characters.",
+    "noResults": "No results for “{{query}}”.",
+    "placeholder": "Search {{kinds}} …",
+    "placeholderKinds": {
+      "album": "albums",
+      "artist": "artists",
+      "track": "songs"
+    },
+    "results": "Search results",
+    "title": "Search"
+  },
+  "spotifyReconnect": {
+    "detailMissingScopes": "Your Spotify access is missing permissions for playlists and Liked Songs.",
+    "detailRelogin": "The connection to your Spotify account has expired or is missing.",
+    "missingScopes": "Missing permissions: {{scopes}}",
+    "returnHint": "{{detail}} Reconnect your account once, then you will come back here.",
+    "title": "Reconnect Spotify"
+  },
+  "states": {
+    "loadError": "Could not be loaded: {{error}}",
+    "loading": "Loading …"
+  },
+  "statTile": {
+    "less": "less than {{period}}",
+    "more": "more than {{period}}",
+    "previousPeriod": "the previous period",
+    "same": "the same as {{period}}"
+  },
+  "trackSelection": {
+    "addToPlaylist": "Add to playlist",
+    "artistStats": "Artist stats",
+    "clearSelection": "Clear selection",
+    "options": "Options for “{{name}}”",
+    "selected_one": "{{count}} song selected",
+    "selected_other": "{{count}} songs selected",
+    "songStats": "Song stats"
+  }
+}

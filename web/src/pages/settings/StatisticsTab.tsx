@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -201,6 +202,7 @@ function exampleDate(code: string): string {
 
 /** Saves one setting and reloads the user. Returns false on error. */
 function useSaveSetting() {
+  const { t } = useTranslation("settings");
   const { refreshUser } = useApp();
   return async <K extends keyof UserSettings>(
     name: K,
@@ -213,7 +215,7 @@ function useSaveSetting() {
       toast.success(success);
       return true;
     } catch (err) {
-      toast.error(`Speichern fehlgeschlagen: ${errorText(err)}`);
+      toast.error(t("statisticsTab.saveFailed", { error: errorText(err) }));
       return false;
     }
   };
@@ -230,6 +232,7 @@ export default function StatisticsTab() {
 }
 
 function Blacklist() {
+  const { t } = useTranslation("settings");
   const user = useUser();
   const { refreshUser } = useApp();
   const ids = user.settings.blacklistedArtists ?? [];
@@ -242,19 +245,18 @@ function Blacklist() {
 
   return (
     <Panel
-      title="Ausgeschlossene Artists"
-      description="Songs dieser Artists zählen in keiner Statistik mit. Die Daten bleiben gespeichert."
+      title={t("statisticsTab.blacklist.title")}
+      description={t("statisticsTab.blacklist.description")}
       actions={
         <Button size="sm" variant="outline" onClick={() => setSearchOpen(true)}>
           <Plus className="mr-1.5 size-4" aria-hidden />
-          Artist ausschließen
+          {t("statisticsTab.blacklist.exclude")}
         </Button>
       }
     >
       {ids.length === 0 && (
-        <EmptyState title="Keine Artists ausgeschlossen">
-          Schließe zum Beispiel Hörbuch-Sprecher oder Einschlaf-Playlists aus,
-          damit sie deine Statistik nicht verzerren.
+        <EmptyState title={t("statisticsTab.blacklist.emptyTitle")}>
+          {t("statisticsTab.blacklist.emptyText")}
         </EmptyState>
       )}
       {ids.length > 0 && !loaded && <Spinner />}
@@ -262,7 +264,7 @@ function Blacklist() {
         <ul className="grid">
           {ids.map((id) => {
             const a = artists[id];
-            const name = a?.name ?? "Unbekannter Artist";
+            const name = a?.name ?? t("statisticsTab.blacklist.unknownArtist");
             return (
               <li
                 key={id}
@@ -276,7 +278,9 @@ function Blacklist() {
                   variant="ghost"
                   size="icon"
                   className="size-8"
-                  aria-label={`${name} wieder einbeziehen`}
+                  aria-label={t("statisticsTab.blacklist.includeAgainLabel", {
+                    name,
+                  })}
                   onClick={() => setToRemove({ id, name })}
                 >
                   <X className="size-4" />
@@ -291,12 +295,16 @@ function Blacklist() {
         open={searchOpen}
         onOpenChange={setSearchOpen}
         kinds={["artist"]}
-        title="Artist ausschließen"
+        title={t("statisticsTab.blacklist.exclude")}
         onPick={(pick) => {
           if (pick.kind !== "artist") return;
           setSearchOpen(false);
           if (ids.includes(pick.item.id)) {
-            toast.info(`${pick.item.name} ist schon ausgeschlossen`);
+            toast.info(
+              t("statisticsTab.blacklist.alreadyExcluded", {
+                name: pick.item.name,
+              }),
+            );
             return;
           }
           setToAdd({ id: pick.item.id, name: pick.item.name });
@@ -304,35 +312,51 @@ function Blacklist() {
       />
       <ConfirmDialog
         open={toAdd !== null}
-        title={`${toAdd?.name ?? "Artist"} ausschließen?`}
-        description="Songs dieses Artists erscheinen dann in keiner Statistik mehr. Du kannst das jederzeit rückgängig machen."
-        confirmLabel="Ausschließen"
+        title={t("statisticsTab.blacklist.confirmExcludeTitle", {
+          name: toAdd?.name ?? t("statisticsTab.blacklist.artistFallback"),
+        })}
+        description={t("statisticsTab.blacklist.confirmExcludeDescription")}
+        confirmLabel={t("statisticsTab.blacklist.confirmExcludeButton")}
         onClose={() => setToAdd(null)}
         onConfirm={async () => {
           if (!toAdd) return;
           try {
             await api.blacklistArtist(toAdd.id);
             await refreshUser();
-            toast.success(`${toAdd.name} ausgeschlossen`);
+            toast.success(
+              t("statisticsTab.blacklist.excluded", { name: toAdd.name }),
+            );
           } catch (err) {
-            toast.error(`Ausschließen fehlgeschlagen: ${errorText(err)}`);
+            toast.error(
+              t("statisticsTab.blacklist.excludeFailed", {
+                error: errorText(err),
+              }),
+            );
           }
         }}
       />
       <ConfirmDialog
         open={toRemove !== null}
-        title={`${toRemove?.name ?? "Artist"} wieder einbeziehen?`}
-        description="Songs dieses Artists zählen dann wieder in allen Statistiken mit."
-        confirmLabel="Wieder einbeziehen"
+        title={t("statisticsTab.blacklist.confirmIncludeTitle", {
+          name: toRemove?.name ?? t("statisticsTab.blacklist.artistFallback"),
+        })}
+        description={t("statisticsTab.blacklist.confirmIncludeDescription")}
+        confirmLabel={t("statisticsTab.blacklist.confirmIncludeButton")}
         onClose={() => setToRemove(null)}
         onConfirm={async () => {
           if (!toRemove) return;
           try {
             await api.unblacklistArtist(toRemove.id);
             await refreshUser();
-            toast.success(`${toRemove.name} wird wieder einbezogen`);
+            toast.success(
+              t("statisticsTab.blacklist.included", { name: toRemove.name }),
+            );
           } catch (err) {
-            toast.error(`Ändern fehlgeschlagen: ${errorText(err)}`);
+            toast.error(
+              t("statisticsTab.blacklist.changeFailed", {
+                error: errorText(err),
+              }),
+            );
           }
         }}
       />
@@ -341,6 +365,8 @@ function Blacklist() {
 }
 
 function Display() {
+  const { t, i18n } = useTranslation("settings");
+  const uiLanguage = i18n.resolvedLanguage ?? "de";
   const user = useUser();
   const queryClient = useQueryClient();
   const save = useSaveSetting();
@@ -355,31 +381,32 @@ function Display() {
       zones = [browserTz];
     }
     return [
-      { value: SERVER_TZ, label: "Server-Standard" },
+      { value: SERVER_TZ, label: t("statisticsTab.display.serverDefault") },
       ...zones.map((z) => ({
         value: z,
         label: z.replaceAll("_", " "),
-        hint: z === browserTz ? "dein Browser" : undefined,
+        hint:
+          z === browserTz ? t("statisticsTab.display.yourBrowser") : undefined,
       })),
     ];
-  }, [browserTz]);
+  }, [browserTz, t]);
 
   const dfOptions = useMemo<SearchOption[]>(() => {
     let names: Intl.DisplayNames | null = null;
     try {
-      names = new Intl.DisplayNames("de", { type: "language" });
+      names = new Intl.DisplayNames(uiLanguage, { type: "language" });
     } catch {
       names = null;
     }
     return [
-      { value: "default", label: "Wie im Browser" },
+      { value: "default", label: t("statisticsTab.display.likeBrowser") },
       ...DATE_FORMAT_CODES.map((c) => ({
         value: c,
         label: languageName(c, names),
         hint: c,
       })),
     ];
-  }, []);
+  }, [uiLanguage, t]);
 
   const tz = user.settings.timezone ?? SERVER_TZ;
   const df = user.settings.dateFormat || "default";
@@ -395,23 +422,23 @@ function Display() {
   };
 
   return (
-    <Panel title="Zeit und Auswertung">
+    <Panel title={t("statisticsTab.display.title")}>
       <SettingRow
-        label="Zeitzone"
-        description="Bestimmt, zu welcher Stunde und an welchem Tag ein Song zählt. Der Server-Standard gilt, wenn du nichts wählst."
+        label={t("statisticsTab.display.timezone")}
+        description={t("statisticsTab.display.timezoneDescription")}
       >
         <SearchSelect
-          label="Zeitzone"
+          label={t("statisticsTab.display.timezone")}
           value={tz}
           options={tzOptions}
-          placeholder="Zeitzone suchen …"
+          placeholder={t("statisticsTab.display.timezonePlaceholder")}
           disabled={busy}
           onChange={(v) =>
             void run(async () => {
               const ok = await save(
                 "timezone",
                 v === SERVER_TZ ? null : v,
-                "Zeitzone gespeichert",
+                t("statisticsTab.display.timezoneSaved"),
               );
               if (ok) void queryClient.invalidateQueries();
             })
@@ -419,35 +446,40 @@ function Display() {
         />
       </SettingRow>
       <SettingRow
-        label="Datumsformat"
+        label={t("statisticsTab.display.dateFormat")}
         description={
           <>
-            So sieht ein Datum aus:{" "}
+            {t("statisticsTab.display.dateFormatExample")}{" "}
             <span className="text-foreground tabular">{exampleDate(df)}</span>
           </>
         }
       >
         <SearchSelect
-          label="Datumsformat"
+          label={t("statisticsTab.display.dateFormat")}
           value={df}
           options={dfOptions}
-          placeholder="Sprache oder Code suchen …"
+          placeholder={t("statisticsTab.display.dateFormatPlaceholder")}
           disabled={busy}
           onChange={(v) =>
-            void run(() => save("dateFormat", v, "Datumsformat gespeichert"))
+            void run(() =>
+              save("dateFormat", v, t("statisticsTab.display.dateFormatSaved")),
+            )
           }
         />
       </SettingRow>
       <SettingRow
-        label="Messgröße"
-        description="Ob Tops und Diagramme nach Anzahl der Wiedergaben oder nach Hördauer sortieren."
+        label={t("statisticsTab.display.metric")}
+        description={t("statisticsTab.display.metricDescription")}
       >
         <Segmented<MetricUsed>
-          label="Messgröße"
+          label={t("statisticsTab.display.metric")}
           value={metric}
           options={[
-            { value: "number", label: "Anzahl" },
-            { value: "duration", label: "Dauer" },
+            { value: "number", label: t("statisticsTab.display.metricNumber") },
+            {
+              value: "duration",
+              label: t("statisticsTab.display.metricDuration"),
+            },
           ]}
           onChange={(v) => {
             if (v === metric || busy) return;
@@ -456,8 +488,8 @@ function Display() {
                 "metricUsed",
                 v,
                 v === "number"
-                  ? "Statistik zählt jetzt Wiedergaben"
-                  : "Statistik zählt jetzt Hördauer",
+                  ? t("statisticsTab.display.metricNumberSaved")
+                  : t("statisticsTab.display.metricDurationSaved"),
               );
               if (ok) void queryClient.invalidateQueries();
             });
@@ -469,6 +501,7 @@ function Display() {
 }
 
 function SkipTracker() {
+  const { t } = useTranslation("settings");
   const user = useUser();
   const save = useSaveSetting();
   const [busy, setBusy] = useState(false);
@@ -479,24 +512,23 @@ function SkipTracker() {
   );
 
   return (
-    <Panel title="Skip-Tracker">
+    <Panel title={t("statisticsTab.skipTracker.title")}>
       <SettingRow
-        label="Skips messen"
+        label={t("statisticsTab.skipTracker.label")}
         htmlFor={id}
         description={
-          <>
-            Der Server fragt während du hörst regelmäßig ab, was Spotify gerade
-            spielt, und erkennt so übersprungene Songs. Dafür braucht er die
-            Spotify-Berechtigung „user-read-playback-state“. Die Ergebnisse
-            siehst du unter{" "}
-            <Link
-              to="/skips"
-              className="text-foreground underline underline-offset-4"
-            >
-              Skips
-            </Link>
-            .
-          </>
+          <Trans
+            t={t}
+            i18nKey="statisticsTab.skipTracker.description"
+            components={{
+              link: (
+                <Link
+                  to="/skips"
+                  className="text-foreground underline underline-offset-4"
+                />
+              ),
+            }}
+          />
         }
       >
         <Switch
@@ -508,15 +540,16 @@ function SkipTracker() {
             void save(
               "skipTracking",
               v,
-              v ? "Skip-Tracker eingeschaltet" : "Skip-Tracker ausgeschaltet",
+              v
+                ? t("statisticsTab.skipTracker.enabled")
+                : t("statisticsTab.skipTracker.disabled"),
             ).finally(() => setBusy(false));
           }}
         />
       </SettingRow>
       {enabled && missingScope && (
         <p className="bg-signal-soft text-signal mt-3 rounded-lg px-3 py-2 text-sm">
-          Die Berechtigung fehlt noch. Verbinde Spotify unter „Konto“ neu, sonst
-          kann nichts gemessen werden.
+          {t("statisticsTab.skipTracker.missingScope")}
         </p>
       )}
     </Panel>

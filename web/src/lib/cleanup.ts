@@ -1,7 +1,8 @@
 // Filter, reason, sort and size logic of the cleanup page (/cleanup).
 // All filtering happens on the client on the rows of GET /api/cleanup/{id}/tracks.
 import type { CleanupArchive, CleanupTrack } from "@/api/types";
-import { formatRatio } from "./format";
+import i18n, { currentLanguage } from "@/i18n";
+import { formatRatio, numberLocale } from "./format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -83,12 +84,12 @@ function time(iso: string | null): number | null {
 
 /** "seit 12 Tagen", "seit 8 Monaten", "seit 3 Jahren" */
 export function agoLabel(days: number): string {
-  if (days < 60) return days === 1 ? "seit 1 Tag" : `seit ${days} Tagen`;
+  if (days < 60) return i18n.t("cleanup:reasons.agoDays", { count: days });
   if (days < 730) {
     const months = Math.floor(days / 30);
-    return `seit ${months} Monaten`;
+    return i18n.t("cleanup:reasons.agoMonths", { n: months });
   }
-  return `seit ${Math.floor(days / 365)} Jahren`;
+  return i18n.t("cleanup:reasons.agoYears", { n: Math.floor(days / 365) });
 }
 
 /** Skips and measured plays for the chosen scope (optionally plus the data export). */
@@ -110,12 +111,13 @@ export function skipNumbers(
 /** Label of the likedElsewhere chip. */
 export function likedElsewhereLabel(t: CleanupTrack): string {
   return t.otherPlays > 0
-    ? `Woanders gern gehört (${t.otherPlays}× woanders)`
-    : "Woanders gern gehört";
+    ? i18n.t("cleanup:reasons.likedElsewhereCount", { n: t.otherPlays })
+    : i18n.t("cleanup:reasons.likedElsewhere");
 }
 
-export const LIKED_ELSEWHERE_HINT =
-  "Hier übersprungen, aber woanders gern gehört: lieber in eine andere Playlist verschieben";
+export function likedElsewhereHint(): string {
+  return i18n.t("cleanup:likedElsewhereHint");
+}
 
 /** Active filter kinds (duplicates only when the source can have them). */
 export function activeKinds(
@@ -132,12 +134,12 @@ export function activeKinds(
   return kinds;
 }
 
-/** German name of a country code ("PH" → "Philippinen"); the code itself when unknown. */
+/** Name of a country code in the UI language ("PH" → "Philippinen"); the code itself when unknown. */
 export function countryName(code: string | null | undefined): string | null {
   if (!code) return null;
   try {
     return (
-      new Intl.DisplayNames(["de"], { type: "region" }).of(
+      new Intl.DisplayNames([currentLanguage()], { type: "region" }).of(
         code.toUpperCase(),
       ) ?? code
     );
@@ -150,8 +152,8 @@ export function countryName(code: string | null | undefined): string | null {
 export function unavailableLabel(country: string | null | undefined): string {
   const name = countryName(country);
   return name
-    ? `In ${name} nicht verfügbar`
-    : "Im Land deines Accounts nicht verfügbar";
+    ? i18n.t("cleanup:reasons.unavailableIn", { country: name })
+    : i18n.t("cleanup:reasons.unavailable");
 }
 
 /** Reasons of one row for the active filters. country = country of the Spotify account. */
@@ -167,16 +169,24 @@ export function trackReasons(
   for (const kind of activeKinds(f, allowDuplicates)) {
     if (kind === "notPlayed") {
       const last = time(t.lastPlayedAt);
-      if (last === null) reasons.push({ kind, label: "Nie gehört" });
+      if (last === null)
+        reasons.push({ kind, label: i18n.t("cleanup:reasons.neverPlayed") });
       else if (nowMs - last >= f.notPlayedDays * DAY_MS) {
         reasons.push({
           kind,
-          label: `${capitalize(agoLabel(Math.floor((nowMs - last) / DAY_MS)))} nicht gehört`,
+          label: capitalize(
+            i18n.t("cleanup:reasons.notPlayedFor", {
+              ago: agoLabel(Math.floor((nowMs - last) / DAY_MS)),
+            }),
+          ),
         });
       }
     } else if (kind === "neverSinceAdded") {
       if (t.playsSinceAdded === 0)
-        reasons.push({ kind, label: "Seit Hinzufügen nie gehört" });
+        reasons.push({
+          kind,
+          label: i18n.t("cleanup:reasons.neverSinceAdded"),
+        });
     } else if (kind === "skipped") {
       const { skips, events } = skipNumbers(
         t,
@@ -190,7 +200,11 @@ export function trackReasons(
       ) {
         reasons.push({
           kind,
-          label: `${formatRatio(skips / events, 0)} übersprungen (${skips} von ${events})`,
+          label: i18n.t("cleanup:reasons.skipped", {
+            ratio: formatRatio(skips / events, 0),
+            skips,
+            events,
+          }),
         });
       }
     } else if (kind === "likedElsewhere") {
@@ -201,7 +215,10 @@ export function trackReasons(
         reasons.push({ kind, label: unavailableLabel(country) });
     } else if (kind === "duplicate") {
       if (t.duplicateOf !== null)
-        reasons.push({ kind, label: `Doppelt (wie Nr. ${t.duplicateOf + 1})` });
+        reasons.push({
+          kind,
+          label: i18n.t("cleanup:reasons.duplicate", { n: t.duplicateOf + 1 }),
+        });
     }
   }
   return reasons;
@@ -291,7 +308,7 @@ export function estimateBytes(durationMs: number): number {
 /** Decimal units, German: "8,4 GB", "512 MB", "40 kB". */
 export function formatBytes(bytes: number): string {
   const nf = (digits: number) =>
-    new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits });
+    new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: digits });
   if (bytes >= 1e9) return `${nf(1).format(bytes / 1e9)} GB`;
   if (bytes >= 1e6) return `${nf(0).format(bytes / 1e6)} MB`;
   return `${nf(0).format(bytes / 1e3)} kB`;
@@ -402,7 +419,7 @@ export function archiveBody(
 }
 
 export function suggestedArchiveName(sourceName: string): string {
-  return `Ablage – ${sourceName}`;
+  return i18n.t("cleanup:suggestedArchiveName", { name: sourceName });
 }
 
 function capitalize(s: string): string {

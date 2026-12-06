@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, NavLink, useParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { useApp } from "@/context/app-context";
@@ -9,16 +10,17 @@ import StatisticsTab from "./StatisticsTab";
 
 type TabKey = "account" | "statistics" | "admin" | "mcp";
 
-const TABS: { key: TabKey; label: string; admin?: boolean }[] = [
-  { key: "account", label: "Konto" },
-  { key: "statistics", label: "Statistik" },
-  { key: "admin", label: "Admin", admin: true },
-  { key: "mcp", label: "MCP", admin: true },
+const TABS: { key: TabKey; admin?: boolean }[] = [
+  { key: "account" },
+  { key: "statistics" },
+  { key: "admin", admin: true },
+  { key: "mcp", admin: true },
 ];
 
 export default function Settings() {
   const { tab } = useParams();
   const { user } = useApp();
+  const { t: tr } = useTranslation("settings");
   const visible = TABS.filter((t) => !t.admin || user?.admin);
   const current = visible.find((t) => t.key === tab);
   if (!current) return <Navigate to="/settings/account" replace />;
@@ -26,12 +28,14 @@ export default function Settings() {
   return (
     <>
       <PageHeader
-        title="Einstellungen"
-        documentTitle={`Einstellungen: ${current.label}`}
-        subtitle="Konto, Darstellung, Statistik und Verwaltung dieses Servers."
+        title={tr("page.title")}
+        documentTitle={tr("page.documentTitle", {
+          tab: tr(`page.tabs.${current.key}`),
+        })}
+        subtitle={tr("page.subtitle")}
         showInterval={false}
       />
-      <nav aria-label="Bereiche der Einstellungen" className="mb-6 border-b">
+      <nav aria-label={tr("page.navLabel")} className="mb-6 border-b">
         <ul className="-mb-px flex gap-1 overflow-x-auto">
           {visible.map((t) => (
             <li key={t.key}>
@@ -46,7 +50,7 @@ export default function Settings() {
                   )
                 }
               >
-                {t.label}
+                {tr(`page.tabs.${t.key}`)}
               </NavLink>
             </li>
           ))}

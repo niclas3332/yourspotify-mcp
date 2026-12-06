@@ -1,0 +1,202 @@
+{
+  "archiveDialog": {
+    "archiveLabel": "Ablage",
+    "description_one": "{{count}} Song kommt in eine Ablage-Playlist und wird danach aus „{{source}}“ entfernt. Du kannst das unter „Letzte Aktionen“ rückgängig machen.",
+    "description_other": "{{count}} Songs kommen in eine Ablage-Playlist und werden danach aus „{{source}}“ entfernt. Du kannst das unter „Letzte Aktionen“ rückgängig machen.",
+    "existingTab": "Bestehende Playlist",
+    "likedElsewhere_one": "Ein ausgewählter Song wird woanders gern gehört. {{hint}}, zum Beispiel in eine passende Mood-Playlist statt in die Ablage.",
+    "likedElsewhere_other": "{{count}} ausgewählte Songs werden woanders gern gehört. {{hint}}, zum Beispiel in eine passende Mood-Playlist statt in die Ablage.",
+    "loadingPlaylists": "Playlists werden geladen …",
+    "move": "Verschieben",
+    "newName": "Name der neuen Playlist",
+    "newPrivate": "Neue Ablagen sind privat.",
+    "newTab": "Neue Playlist",
+    "noOtherPlaylist": "Du hast noch keine andere eigene Playlist. Lege eine neue an.",
+    "pickPlaylist": "Playlist auswählen",
+    "pickPlaylistAria": "Ablage-Playlist auswählen",
+    "removeOnly": "Nur entfernen …",
+    "title": "In Ablage verschieben",
+    "withoutArchive": "Ohne Ablage?"
+  },
+  "filterPanel": {
+    "description": "Wähle, welche Songs als Kandidaten zum Aufräumen gelten.",
+    "duplicates": {
+      "description_one": "{{count}} Eintrag ist ein zweites Vorkommen eines Songs.",
+      "description_other": "{{count}} Einträge sind ein zweites Vorkommen eines Songs.",
+      "none": "In dieser Playlist kommt kein Song doppelt vor.",
+      "title": "Doppelt"
+    },
+    "likedElsewhere": {
+      "title": "Woanders gern gehört"
+    },
+    "mode": {
+      "all": "allen Filtern",
+      "any": "mind. einem Filter",
+      "label": "Filter verknüpfen",
+      "prefix": "Ein Song ist Treffer bei"
+    },
+    "neverSinceAdded": {
+      "description": "Seit der Song in der Quelle ist, hast du ihn kein einziges Mal gehört.",
+      "title": "Nie gehört seit Hinzufügen"
+    },
+    "notPlayed": {
+      "days": "Tage ohne Play",
+      "description": "Kein Play in den letzten Tagen (auch Songs, die du nie gehört hast).",
+      "title": "Lange nicht gehört"
+    },
+    "protectNew": {
+      "days": "Schutz für Songs hinzugefügt in den letzten",
+      "description": "Songs, die in den letzten Tagen hinzugekommen sind, werden nie vorgeschlagen.",
+      "title": "Neu hinzugefügte schützen"
+    },
+    "skipped": {
+      "allSkips": "Alle Skips",
+      "description": "Skip-Quote ab einem Wert, bei genug gemessenen Wiedergaben.",
+      "history": "Skips aus dem Datenexport mitzählen",
+      "historyDescription": "Einträge aus dem importierten Spotify-Datenexport, auch unter 30 Sekunden. Der Export kennt die Quelle nicht, diese Skips zählen also aus allen Quellen.",
+      "minPlays": "Mindestens",
+      "minPlaysLabel": "Mindestens gemessene Wiedergaben",
+      "onlySource": "Nur aus dieser Quelle",
+      "rate": "Skip-Quote ab",
+      "scope": "Welche Skips zählen",
+      "title": "Oft übersprungen"
+    },
+    "title": "Filter",
+    "unavailable": {
+      "affects_one": "Betrifft {{count}} Song.",
+      "affects_other": "Betrifft {{count}} Songs.",
+      "affectsNone": "Betrifft keinen Song dieser Quelle.",
+      "description": "Spotify kann den Song im Land deines Spotify-Accounts nicht abspielen, auch nicht als andere Version.",
+      "descriptionIn": "Spotify kann den Song in {{country}} (Land deines Spotify-Accounts) nicht abspielen, auch nicht als andere Version.",
+      "title": "Nicht verfügbar"
+    },
+    "unitDays": "Tage",
+    "unitPlays": "Wiedergaben"
+  },
+  "likedElsewhereHint": "Hier übersprungen, aber woanders gern gehört: lieber in eine andere Playlist verschieben",
+  "page": {
+    "allMatches": "Alle Treffer auswählen",
+    "allSongs": "Alle Songs",
+    "archiveButton": "In Ablage verschieben …",
+    "clearSelection": "Auswahl aufheben",
+    "dedupeButton": "Duplikate bereinigen",
+    "dedupeDialog": {
+      "confirm": "Duplikate entfernen",
+      "description_one": "Jeder Song bleibt in „{{source}}“ genau einmal, an der Stelle seines ersten Vorkommens. {{count}} überzähliger Eintrag wird entfernt.",
+      "description_other": "Jeder Song bleibt in „{{source}}“ genau einmal, an der Stelle seines ersten Vorkommens. {{count}} überzählige Einträge werden entfernt.",
+      "title": "Duplikate bereinigen?"
+    },
+    "duplicates": {
+      "banner": "{{songs}} ({{entries}}).",
+      "entries_one": "{{count}} überzähliger Eintrag",
+      "entries_other": "{{count}} überzählige Einträge",
+      "songs_one": "{{count}} Song kommt in dieser Playlist mehrfach vor",
+      "songs_other": "{{count}} Songs kommen in dieser Playlist mehrfach vor"
+    },
+    "elsewhereSelected": "{{n}} woanders gern gehört",
+    "empty": {
+      "matches": "Kein Song passt zu den Filtern. Lockere die Filter oder schalte einen weiteren ein.",
+      "matchesTitle": "Keine Treffer",
+      "source": "In dieser Quelle sind keine Songs.",
+      "sourceTitle": "Die Quelle ist leer"
+    },
+    "loading": "Die Quelle wird von Spotify geladen … Bei großen Sammlungen dauert das einige Sekunden.",
+    "loadingNamed": "„{{name}}“ wird von Spotify geladen … Bei großen Sammlungen dauert das einige Sekunden.",
+    "loadingSources": "Quellen werden geladen …",
+    "matches": "Treffer",
+    "pickSource": "Quelle auswählen",
+    "reload": "Neu von Spotify laden",
+    "removeDialog": {
+      "confirm": "Endgültig entfernen",
+      "description": "Die Songs werden aus „{{source}}“ entfernt und in keiner Playlist abgelegt. Rückgängig geht nur über „Letzte Aktionen“ auf dieser Seite.",
+      "elsewhere": "{{n}} davon hörst du woanders gern: lieber in eine andere Playlist verschieben.",
+      "title_one": "{{count}} Song ohne Ablage entfernen?",
+      "title_other": "{{count}} Songs ohne Ablage entfernen?"
+    },
+    "removeOnly": "Nur entfernen …",
+    "selected_one": "{{count}} Song ausgewählt",
+    "selected_other": "{{count}} Songs ausgewählt",
+    "selectionHint": "Klick wählt einen Song an oder ab, Umschalt+Klick einen Bereich. Spalten mit Pfeil lassen sich sortieren.",
+    "sizeNote": "Download-Größe geschätzt bei sehr hoher Qualität (320 kbit/s), also etwa 40 kB pro Sekunde Musik. „Nachher“ gilt, wenn du alle Treffer verschiebst.",
+    "skipDataNone": "Der Skip-Tracker hat noch keine Wiedergabe gemessen. „Oft übersprungen“ findet erst etwas, wenn Messwerte da sind.",
+    "skipDataRecent": "Skip-Daten gibt es erst seit {{date}}. Ältere Skips fehlen, die Quote beruht auf wenigen Wiedergaben.",
+    "stats": {
+      "about": "ca. {{size}}",
+      "after": "Download nachher",
+      "afterSecondary": "{{duration}}, ca. {{size}} weniger",
+      "before": "Download vorher",
+      "matches": "Treffer",
+      "matchesShare": "{{percent}} % der Songs",
+      "source": "Songs in der Quelle"
+    },
+    "subtitle": "Songs, die du kaum noch hörst, in eine Ablage-Playlist verschieben – weniger Speicher beim Herunterladen.",
+    "summary": "Zusammenfassung",
+    "title": "Aufräumen",
+    "toast": {
+      "archivedIn": "{{archived}} in „{{archive}}“ abgelegt.",
+      "deduped_one": "{{count}} Duplikat entfernt",
+      "deduped_other": "{{count}} Duplikate entfernt",
+      "dedupeError": "Die Duplikate konnten nicht bereinigt werden.",
+      "moveError": "Die Songs konnten nicht verschoben werden.",
+      "removed_one": "{{count}} Song aus „{{source}}“ entfernt",
+      "removed_other": "{{count}} Songs aus „{{source}}“ entfernt",
+      "removedNoArchive": "Ohne Ablage entfernt.",
+      "restored_one": "{{count}} Song wiederhergestellt",
+      "restored_other": "{{count}} Songs wiederhergestellt",
+      "undoError": "Die Aktion konnte nicht rückgängig gemacht werden."
+    },
+    "view": "Ansicht",
+    "viewAll": "Alle ({{n}})",
+    "viewMatches": "Treffer ({{n}})"
+  },
+  "reasons": {
+    "agoDays_one": "seit {{count}} Tag",
+    "agoDays_other": "seit {{count}} Tagen",
+    "agoMonths": "seit {{n}} Monaten",
+    "agoYears": "seit {{n}} Jahren",
+    "duplicate": "Doppelt (wie Nr. {{n}})",
+    "likedElsewhere": "Woanders gern gehört",
+    "likedElsewhereCount": "Woanders gern gehört ({{n}}× woanders)",
+    "neverPlayed": "Nie gehört",
+    "neverSinceAdded": "Seit Hinzufügen nie gehört",
+    "notPlayedFor": "{{ago}} nicht gehört",
+    "skipped": "{{ratio}} übersprungen ({{skips}} von {{events}})",
+    "unavailable": "Im Land deines Accounts nicht verfügbar",
+    "unavailableIn": "In {{country}} nicht verfügbar"
+  },
+  "recentActions": {
+    "description": "Rückgängig fügt die Songs wieder an ihrem alten Platz in die Quelle ein und nimmt sie aus der Ablage. Bei Lieblingssongs setzt Spotify das Hinzufüge-Datum neu – die Songs stehen danach oben in der Liste.",
+    "empty": "Hier erscheinen deine Aufräum-Aktionen, sobald du Songs verschiebst.",
+    "emptyTitle": "Noch keine Aktionen",
+    "more": "und {{n}} weitere",
+    "moved_one": "<strong>{{count}} Song</strong> aus „{{source}}“ nach „{{archive}}“ verschoben",
+    "moved_other": "<strong>{{count}} Songs</strong> aus „{{source}}“ nach „{{archive}}“ verschoben",
+    "removed_one": "<strong>{{count}} Song</strong> aus „{{source}}“ entfernt (ohne Ablage)",
+    "removed_other": "<strong>{{count}} Songs</strong> aus „{{source}}“ entfernt (ohne Ablage)",
+    "title": "Letzte Aktionen",
+    "trackWithArtists": "„{{name}}“ ({{artists}})",
+    "undoneAt": "rückgängig gemacht {{time}}"
+  },
+  "suggestedArchiveName": "Ablage – {{name}}",
+  "table": {
+    "added": "Hinzugefügt",
+    "cover": "Cover",
+    "hereElsewhere": "{{here}}× hier · {{other}}× woanders gehört",
+    "label": "Songs der Quelle",
+    "lastPlayed": "Zuletzt gehört",
+    "never": "nie",
+    "number": "Nr.",
+    "openSong": "{{name}} – Song-Statistik in neuem Tab öffnen",
+    "plays": "Plays",
+    "playsSinceAdded": "Plays seit dem Hinzufügen",
+    "playsSinceAddedShort": "{{n}} seit Hinzuf.",
+    "protected": "Geschützt, neu hinzugefügt",
+    "skipCount": "{{skips}} von {{events}}",
+    "skipTitle": "{{skips}} von {{events}} gemessenen Wiedergaben übersprungen",
+    "skipTitleHistory": "{{skips}} von {{events}} Wiedergaben (gemessen und Datenexport) übersprungen",
+    "skips": "Skips",
+    "sourcePlays": "Plays mit bekannter Quelle: {{here}} aus dieser Quelle, {{other}} aus anderen Quellen (andere Playlist, Album, Suche, Einzeltitel)",
+    "sourcePlaysSince": "Plays mit bekannter Quelle seit {{date}}: {{here}} aus dieser Quelle, {{other}} aus anderen Quellen (andere Playlist, Album, Suche, Einzeltitel)",
+    "title": "Titel"
+  }
+}

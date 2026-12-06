@@ -1,0 +1,69 @@
+{
+  "back": "Back to selection",
+  "calculate": "Calculate affinity",
+  "calculation": "Calculation",
+  "calculating": "Calculating affinity …",
+  "chooseFirst": "Choose a person first.",
+  "compareWhat": "What should be compared?",
+  "createPlaylist": "Create playlist",
+  "disabled": {
+    "text": "Affinity compares the listening data of several people. That is why an admin has to allow it first, under Settings, section Admin.",
+    "title": "Affinity is turned off"
+  },
+  "invalid": {
+    "text": "People, type or mode are missing. Start the calculation again from the selection.",
+    "title": "This address is incomplete"
+  },
+  "mode": "Mode",
+  "modes": {
+    "average": {
+      "label": "Average",
+      "text": "Counts the average of the shares. An entry can be at the top when one person listens to it very often and the others rarely."
+    },
+    "minima": {
+      "label": "Minimum",
+      "text": "Counts for each entry the smallest share among all people. At the top is what everyone likes to listen to equally."
+    }
+  },
+  "noOthers": {
+    "text": "There are no other accounts on this instance yet.",
+    "title": "No other people"
+  },
+  "people": {
+    "description": "Choose at least one other person.",
+    "title": "People",
+    "you": "(you)"
+  },
+  "period": "Period",
+  "result": {
+    "columns": {
+      "album": "Album",
+      "artist": "Artist",
+      "cover": "Cover",
+      "image": "Image",
+      "options": "Options",
+      "title": "Title"
+    },
+    "empty": "In the selected period there is nothing that everyone has listened to. Try a longer period.",
+    "emptyTitle": "Nothing in common found",
+    "likedMostBy": "Liked most by",
+    "likedMostByName": "Liked most by {{name}}",
+    "playlistName": "Affinity {{names}}",
+    "ranking": "Ranking",
+    "subtitle": "{{names}}. Mode {{mode}}, period <period>{{interval}}</period>.",
+    "title": {
+      "albums": "Shared albums",
+      "artists": "Shared artists",
+      "songs": "Shared songs"
+    },
+    "unknownUser": "Unknown",
+    "you": "You"
+  },
+  "subtitle": "Find out which music you have in common with other people on this instance.",
+  "title": "Affinity",
+  "types": {
+    "albums": "Albums",
+    "artists": "Artists",
+    "songs": "Songs"
+  }
+}

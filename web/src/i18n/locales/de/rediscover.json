@@ -1,0 +1,38 @@
+{
+  "title": "Vergessene Favoriten",
+  "subtitle": "Songs, die du früher oft gehört hast, aber schon lange nicht mehr.",
+  "playlistName": "Vergessene Favoriten ({{days}} Tage)",
+  "days": {
+    "title": "Nicht mehr gehört seit",
+    "label": "Nicht mehr gehört seit (Tage)",
+    "unit": "Tagen"
+  },
+  "minPlays": {
+    "title": "Davor mindestens gehört",
+    "label": "Mindestens Plays",
+    "unit": "Plays"
+  },
+  "list": {
+    "title": "Songs",
+    "description": "Sortiert nach Plays. Klick wählt einen Song, Strg/Cmd+Klick weitere, Umschalt+Klick einen Bereich."
+  },
+  "saveAsPlaylist": "Als Playlist speichern",
+  "selected_one": "{{count}} ausgewählt",
+  "selected_other": "{{count}} ausgewählt",
+  "songs_one": "{{count}} Song",
+  "songs_other": "{{count}} Songs",
+  "empty": {
+    "title": "Keine vergessenen Favoriten",
+    "text": "Kein Song mit mindestens {{minPlays}} Plays ist länger als {{days}} Tage ungehört. Wähle weniger Tage oder weniger Plays."
+  },
+  "columns": {
+    "cover": "Cover",
+    "title": "Titel",
+    "album": "Album",
+    "plays": "Plays",
+    "firstPlayed": "Zuerst gehört",
+    "lastPlayed": "Zuletzt gehört",
+    "options": "Optionen"
+  },
+  "lastPlayedShort": "– zuletzt {{time}}"
+}

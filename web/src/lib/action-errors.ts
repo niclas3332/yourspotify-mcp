@@ -2,6 +2,7 @@
 import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { errorText } from "@/components/States";
+import i18n from "@/i18n";
 import { needsSpotifyReconnect, spotifyLoginUrl } from "./auth";
 
 /** German text for the error codes of the cleanup/backup routes. */
@@ -9,13 +10,13 @@ export function actionErrorText(err: unknown, fallback: string): string {
   const code = err instanceof ApiError ? err.code : "";
   switch (code) {
     case "SPOTIFY_RELOGIN":
-      return "Die Verbindung zu Spotify ist abgelaufen. Verbinde Spotify neu.";
+      return i18n.t("common:actionErrors.spotifyRelogin");
     case "MISSING_SCOPES":
-      return "Deinem Spotify-Zugang fehlen Rechte für Playlists und Lieblingssongs. Verbinde Spotify neu.";
+      return i18n.t("common:actionErrors.missingScopes");
     case "NOT_WRITABLE":
-      return "Diese Playlist darfst du nicht ändern (gelöscht oder gehört jemand anderem).";
+      return i18n.t("common:actionErrors.notWritable");
     case "ALREADY_UNDONE":
-      return "Diese Aktion wurde schon rückgängig gemacht.";
+      return i18n.t("common:actionErrors.alreadyUndone");
     case "MALFORMED":
       return err instanceof ApiError && err.message && err.message !== code
         ? err.message
@@ -34,7 +35,7 @@ export function toastActionError(err: unknown, fallback: string) {
     toast.error(text, {
       duration: 15000,
       action: {
-        label: "Neu verbinden",
+        label: i18n.t("common:actionErrors.reconnect"),
         onClick: () => window.location.assign(spotifyLoginUrl()),
       },
     });

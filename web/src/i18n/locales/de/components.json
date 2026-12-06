@@ -1,0 +1,104 @@
+{
+  "cover": {
+    "play": "Auf Spotify abspielen",
+    "playTrack": "„{{name}}“ auf Spotify abspielen"
+  },
+  "history": {
+    "columns": {
+      "album": "Album",
+      "cover": "Cover",
+      "duration": "Dauer",
+      "listened": "Gehört",
+      "options": "Optionen",
+      "title": "Titel"
+    },
+    "description": "Klick wählt einen Song, {{mod}}+Klick fügt weitere hinzu, Umschalt+Klick wählt einen Bereich. Rechtsklick öffnet das Menü.",
+    "emptyAll": "Sobald du Musik auf Spotify hörst, erscheint sie hier nach ein paar Minuten.",
+    "emptyDay": "An diesem Tag wurde nichts aufgezeichnet.",
+    "emptyFollow": "Wähle einen längeren Zeitraum oder schalte „Intervall folgen“ aus, um deinen ganzen Verlauf zu sehen.",
+    "emptyTitle": "Keine Songs in diesem Zeitraum",
+    "followInterval": "Intervall folgen",
+    "label": "Verlauf",
+    "loading": "Verlauf wird geladen …",
+    "title": "Dein Verlauf"
+  },
+  "infiniteSentinel": {
+    "loadMore": "Mehr laden"
+  },
+  "intervalSelector": {
+    "apply": "Zeitraum übernehmen",
+    "description": "Wähle eine Vorlage oder ein Start- und Enddatum.",
+    "from": "Von",
+    "label": "Zeitraum",
+    "presets": "Vorlagen",
+    "startAfterEnd": "Das Startdatum liegt nach dem Enddatum.",
+    "to": "Bis (einschließlich)"
+  },
+  "playlistDialog": {
+    "addedTo": "Zu „{{name}}“ hinzugefügt",
+    "addedToPlaylist": "Zur Playlist hinzugefügt",
+    "choosePlaylist": "Playlist auswählen",
+    "count": {
+      "custom": "Eigene",
+      "customLabel": "Eigene Anzahl",
+      "label": "Anzahl Songs",
+      "songs": "Songs"
+    },
+    "create": "Playlist erstellen",
+    "created": "Playlist „{{name}}“ erstellt",
+    "description": "Lege eine neue Spotify-Playlist an oder ergänze eine bestehende.",
+    "descriptionSongs_one": "{{count}} Song in eine neue oder eine bestehende Spotify-Playlist übernehmen.",
+    "descriptionSongs_other": "{{count}} Songs in eine neue oder eine bestehende Spotify-Playlist übernehmen.",
+    "existingTab": "Bestehende Playlist",
+    "loading": "Playlists werden geladen …",
+    "name": "Name",
+    "namePlaceholder": "Name der Playlist",
+    "newTab": "Neue Playlist",
+    "noPlaylists": "Du hast noch keine eigenen Playlists auf Spotify.",
+    "playlist": "Playlist",
+    "saveFailed": "Die Playlist konnte nicht gespeichert werden.",
+    "title": "Zur Playlist hinzufügen"
+  },
+  "presetNumber": {
+    "customValue": "{{label}} (eigener Wert)"
+  },
+  "searchDialog": {
+    "hint": "Mindestens drei Zeichen eingeben. Mit den Pfeiltasten auswählen, mit Enter öffnen.",
+    "minChars": "Gib mindestens drei Zeichen ein.",
+    "noResults": "Keine Treffer für „{{query}}“.",
+    "placeholder": "{{kinds}} suchen …",
+    "placeholderKinds": {
+      "album": "Alben",
+      "artist": "Artists",
+      "track": "Songs"
+    },
+    "results": "Suchergebnisse",
+    "title": "Suche"
+  },
+  "spotifyReconnect": {
+    "detailMissingScopes": "Deinem Spotify-Zugang fehlen Rechte für Playlists und Lieblingssongs.",
+    "detailRelogin": "Die Verbindung zu deinem Spotify-Konto ist abgelaufen oder fehlt.",
+    "missingScopes": "Fehlende Rechte: {{scopes}}",
+    "returnHint": "{{detail}} Verbinde dein Konto einmal neu, danach kommst du hierher zurück.",
+    "title": "Spotify neu verbinden"
+  },
+  "states": {
+    "loadError": "Konnte nicht geladen werden: {{error}}",
+    "loading": "Lädt …"
+  },
+  "statTile": {
+    "less": "weniger als {{period}}",
+    "more": "mehr als {{period}}",
+    "previousPeriod": "im Zeitraum davor",
+    "same": "gleich viel als {{period}}"
+  },
+  "trackSelection": {
+    "addToPlaylist": "Zur Playlist hinzufügen",
+    "artistStats": "Artist-Statistik",
+    "clearSelection": "Auswahl aufheben",
+    "options": "Optionen für „{{name}}“",
+    "selected_one": "{{count}} Song ausgewählt",
+    "selected_other": "{{count}} Songs ausgewählt",
+    "songStats": "Song-Statistik"
+  }
+}

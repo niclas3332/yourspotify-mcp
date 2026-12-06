@@ -13,6 +13,19 @@
     "search": "Search",
     "undo": "Undo"
   },
+  "actionErrors": {
+    "alreadyUndone": "This action has already been undone.",
+    "missingScopes": "Your Spotify access is missing permissions for playlists and Liked Songs. Reconnect Spotify.",
+    "notWritable": "You are not allowed to change this playlist (deleted or owned by someone else).",
+    "reconnect": "Reconnect",
+    "spotifyRelogin": "The connection to Spotify has expired. Reconnect Spotify."
+  },
+  "duration": {
+    "days": "{{n}} d",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "seconds": "{{n}} s"
+  },
   "entities": {
     "album_one": "Album",
     "album_other": "Albums",
@@ -23,9 +36,55 @@
     "song_one": "Song",
     "song_other": "Songs"
   },
+  "errors": {
+    "forbidden": "You don't have permission for this.",
+    "notFound": "Not found.",
+    "server": "The server reported an error ({{detail}}).",
+    "status": "Error {{status}}",
+    "unknown": "Unknown error.",
+    "unreachable": "The server cannot be reached."
+  },
+  "format": {
+    "percent": "{{value}}%"
+  },
+  "intervals": {
+    "all": "All time",
+    "custom": "Custom range",
+    "month": "This month",
+    "presets": {
+      "last10Years": "Last 10 years",
+      "last12Months": "Last 12 months",
+      "last24Hours": "Last 24 hours",
+      "last2Years": "Last 2 years",
+      "last30Days": "Last 30 days",
+      "last3Months": "Last 3 months",
+      "last7Days": "Last 7 days",
+      "lastMonth": "Last month",
+      "lastWeek": "Last week",
+      "lastYear": "Last year",
+      "yesterday": "Yesterday"
+    },
+    "today": "Today",
+    "week": "This week",
+    "year": "This year"
+  },
+  "keys": {
+    "ctrl": "Ctrl"
+  },
   "language": {
     "de": "Deutsch",
     "en": "English",
     "label": "Language"
+  },
+  "play": {
+    "failed": "The song could not be played.",
+    "playing": "Playing",
+    "playingTrack": "Playing “{{name}}”"
+  },
+  "spotifyErrors": {
+    "noActiveDevice": "No active Spotify device found. Start Spotify on a device and try again.",
+    "notPlayable": "This song is not available in your Spotify account's country.",
+    "premiumRequired": "You need Spotify Premium to play music from this app.",
+    "relogin": "The connection to Spotify has expired. Log in to Spotify again under Settings → Account."
   }
 }

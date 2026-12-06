@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ChevronRight, DatabaseBackup, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ import { needsSpotifyReconnect } from "@/lib/auth";
 import { DateFormatter, relativeTime } from "@/lib/date";
 import { formatNumber, imageFromUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { playlistName } from "@/lib/backups";
 
 function When({ label, iso }: { label: string; iso: string | null }) {
   if (!iso) return null;
@@ -36,6 +38,7 @@ function When({ label, iso }: { label: string; iso: string | null }) {
 }
 
 export default function Backups() {
+  const { t } = useTranslation("backups");
   const queryClient = useQueryClient();
   const q = useQuery({
     queryKey: ["backups"],
@@ -50,21 +53,21 @@ export default function Backups() {
   useEffect(() => {
     if (!data) return;
     if (wasRunning.current && !data.running) {
-      toast.success("Sicherung abgeschlossen");
+      toast.success(t("list.toast.done"));
       void queryClient.invalidateQueries({ queryKey: ["backup"] });
     }
     wasRunning.current = data.running;
-  }, [data, queryClient]);
+  }, [data, queryClient, t]);
 
   const run = async () => {
     setStarting(true);
     try {
       const res = await api.runBackup();
       if (res?.code === "BACKUP_RUNNING")
-        toast.info("Eine Sicherung läuft bereits.");
+        toast.info(t("list.toast.alreadyRunning"));
       else
-        toast.success("Sicherung gestartet", {
-          description: "Alle Playlists werden geprüft, geänderte gesichert.",
+        toast.success(t("list.toast.started"), {
+          description: t("list.toast.startedDescription"),
         });
       // Start polling at once; the server answer confirms or ends it.
       queryClient.setQueryData(["backups"], (old: typeof data) =>
@@ -72,7 +75,7 @@ export default function Backups() {
       );
       void q.refetch();
     } catch (err) {
-      toastActionError(err, "Die Sicherung konnte nicht gestartet werden.");
+      toastActionError(err, t("list.toast.startError"));
     } finally {
       setStarting(false);
     }
@@ -86,8 +89,8 @@ export default function Backups() {
   return (
     <>
       <PageHeader
-        title="Playlist-Backups"
-        subtitle="Alle paar Stunden sichert der Server deine Playlists und Lieblingssongs. Jede Änderung wird eine neue Version."
+        title={t("list.title")}
+        subtitle={t("list.subtitle")}
         showInterval={false}
         actions={
           <Button
@@ -99,7 +102,7 @@ export default function Backups() {
             ) : (
               <DatabaseBackup className="mr-2 size-4" aria-hidden />
             )}
-            {data?.running ? "Sicherung läuft …" : "Jetzt sichern"}
+            {data?.running ? t("list.running") : t("list.run")}
           </Button>
         }
       />
@@ -113,16 +116,16 @@ export default function Backups() {
             {data.running && (
               <span className="text-foreground inline-flex items-center gap-1.5 font-medium">
                 <Loader2 className="size-4 animate-spin" aria-hidden />{" "}
-                Sicherung läuft, die Liste aktualisiert sich alle 2 Sekunden.
+                {t("list.runningHint")}
               </span>
             )}
             {data.lastRunAt ? (
-              <When label="Letzte Sicherung" iso={data.lastRunAt} />
+              <When label={t("list.lastRun")} iso={data.lastRunAt} />
             ) : (
-              <span>Noch keine Sicherung gelaufen.</span>
+              <span>{t("list.noRunYet")}</span>
             )}
             {!data.running && (
-              <When label="Nächste Sicherung" iso={data.nextRunAt} />
+              <When label={t("list.nextRun")} iso={data.nextRunAt} />
             )}
           </p>
         )}
@@ -130,9 +133,7 @@ export default function Backups() {
         {data && data.missingScopes.length > 0 && (
           <SpotifyReconnect missingScopes={data.missingScopes} />
         )}
-        {q.isLoading && (
-          <Spinner className="py-6" label="Sicherungen werden geladen …" />
-        )}
+        {q.isLoading && <Spinner className="py-6" label={t("list.loading")} />}
         {q.error &&
           !data &&
           (needsSpotifyReconnect(q.error) ? (
@@ -143,21 +144,20 @@ export default function Backups() {
 
         {data && playlists.length === 0 && (
           <Panel>
-            <EmptyState title="Noch keine Sicherung">
-              Starte die erste Sicherung mit „Jetzt sichern“. Danach prüft der
-              Server deine Playlists automatisch.
+            <EmptyState title={t("list.emptyTitle")}>
+              {t("list.emptyText")}
             </EmptyState>
           </Panel>
         )}
 
-        {liked.length > 0 && <Group title="Lieblingssongs" items={liked} />}
+        {liked.length > 0 && <Group title={t("list.liked")} items={liked} />}
         {readable.length > 0 && (
-          <Group title="Eigene und gemeinsame Playlists" items={readable} />
+          <Group title={t("list.readable")} items={readable} />
         )}
         {followed.length > 0 && (
           <Group
-            title="Gefolgte Playlists"
-            description="Spotify gibt die Songs fremder Playlists nicht mehr heraus – nur Name und Bild. Diese Playlists lassen sich deshalb nicht sichern."
+            title={t("list.followed")}
+            description={t("list.followedDescription")}
             items={followed}
           />
         )}
@@ -189,23 +189,34 @@ function Group({
 }
 
 function PlaylistRow({ playlist: p }: { playlist: BackupPlaylist }) {
+  const { t } = useTranslation("backups");
   const openable = p.versions > 0;
   const content = (
     <>
       <Cover images={imageFromUrl(p.image)} size={48} />
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium">{p.name}</span>
-          {p.deleted && <Badge tone="bad">gelöscht</Badge>}
-          {!p.readable && <Badge>nur Name und Bild</Badge>}
+          <span className="truncate font-medium">{playlistName(p)}</span>
+          {p.deleted && <Badge tone="bad">{t("list.deleted")}</Badge>}
+          {!p.readable && <Badge>{t("list.onlyNameImage")}</Badge>}
         </p>
         <p className="text-muted-foreground truncate text-sm">
           {[
-            p.owner && !p.isLiked ? `von ${p.owner.name}` : null,
-            `${formatNumber(p.trackCount)} ${p.trackCount === 1 ? "Song" : "Songs"}`,
-            `${formatNumber(p.versions)} ${p.versions === 1 ? "Version" : "Versionen"}`,
+            p.owner && !p.isLiked
+              ? t("list.owner", { name: p.owner.name })
+              : null,
+            t("list.songs", {
+              count: p.trackCount,
+              n: formatNumber(p.trackCount),
+            }),
+            t("list.versions", {
+              count: p.versions,
+              n: formatNumber(p.versions),
+            }),
             p.lastChangedAt
-              ? `zuletzt geändert ${relativeTime(new Date(p.lastChangedAt))}`
+              ? t("list.lastChanged", {
+                  time: relativeTime(new Date(p.lastChangedAt)),
+                })
               : null,
           ]
             .filter(Boolean)

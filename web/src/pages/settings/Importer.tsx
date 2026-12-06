@@ -8,6 +8,7 @@ import {
   MoreHorizontal,
   Upload,
 } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -28,45 +29,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import i18n from "@/i18n";
 import { DateFormatter } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const TYPES: Record<
-  ImportType,
-  { label: string; prefix: string; text: string }
-> = {
-  privacy: {
-    label: "Kontodaten (StreamingHistory*.json)",
-    prefix: "StreamingHistory",
-    text: "Die normalen Kontodaten von Spotify. Spotify braucht meist einige Tage bis eine Woche, bis die Daten kommen. Lade danach alle Dateien hoch, die mit StreamingHistory beginnen.",
-  },
-  "full-privacy": {
-    label: "Erweiterter Streaming-Verlauf (Streaming_History_Audio*.json)",
-    prefix: "Streaming_History_Audio",
-    text: "Der erweiterte Streaming-Verlauf enthält deine gesamte Hörgeschichte. Spotify braucht dafür oft einige Wochen. Lade danach alle Dateien hoch, die mit Streaming_History_Audio beginnen.",
-  },
+// Label and text of each type are under importer.types.<key>.
+const TYPES: Record<ImportType, { key: string; prefix: string }> = {
+  privacy: { key: "privacy", prefix: "StreamingHistory" },
+  "full-privacy": { key: "fullPrivacy", prefix: "Streaming_History_Audio" },
 };
 
+// Status → key under importer.status.
 const STATUS: Record<ImportStatus, string> = {
-  progress: "Läuft",
-  success: "Erfolgreich",
-  failure: "Fehlgeschlagen",
-  "failure-removed": "Fehlgeschlagen, bereinigt",
+  progress: "progress",
+  success: "success",
+  failure: "failure",
+  "failure-removed": "failureRemoved",
 };
 
 function importErrorText(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.code === "ALREADY_IMPORTING")
-      return "Für dieses Konto läuft schon ein Import. Warte, bis er fertig ist.";
+      return i18n.t("settings:importer.alreadyImporting");
     if (err.code === "IMPORT_INIT_FAILED")
-      return "Der Import konnte nicht starten. Wahrscheinlich haben die Dateien nicht das erwartete Format.";
+      return i18n.t("settings:importer.initFailed");
   }
-  return `Der Import ist fehlgeschlagen: ${errorText(err)}`;
+  return i18n.t("settings:importer.failed", { error: errorText(err) });
 }
 
 /** Import of Spotify data exports, with progress polling every 2 s while one runs. */
 export default function Importer() {
+  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const imports = useQuery({
     queryKey: ["imports"],
@@ -96,7 +90,7 @@ export default function Importer() {
     try {
       if (type === "privacy") await api.importPrivacy(files);
       else await api.importFullPrivacy(files);
-      toast.success("Import gestartet");
+      toast.success(t("importer.started"));
       setFiles([]);
       if (inputRef.current) inputRef.current.value = "";
       await refresh();
@@ -110,7 +104,7 @@ export default function Importer() {
   const retry = async (st: ImporterState) => {
     try {
       await api.retryImport(st._id);
-      toast.success("Import wird erneut versucht");
+      toast.success(t("importer.retried"));
       await refresh();
     } catch (err) {
       toast.error(importErrorText(err));
@@ -120,18 +114,15 @@ export default function Importer() {
   const clean = async (st: ImporterState) => {
     try {
       await api.cleanImport(st._id);
-      toast.success("Import bereinigt");
+      toast.success(t("importer.cleaned"));
       await refresh();
     } catch (err) {
-      toast.error(`Bereinigen fehlgeschlagen: ${errorText(err)}`);
+      toast.error(t("importer.cleanFailed", { error: errorText(err) }));
     }
   };
 
   return (
-    <Panel
-      title="Daten importieren"
-      description="Ältere Hörgeschichte aus deinem Spotify-Datenexport übernehmen."
-    >
+    <Panel title={t("importer.title")} description={t("importer.description")}>
       {imports.isLoading && <Spinner />}
       {imports.isError && (
         <ErrorState
@@ -143,15 +134,18 @@ export default function Importer() {
       {running && (
         <div className="grid gap-2" role="status" aria-live="polite">
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium">Import läuft</span>
+            <span className="font-medium">{t("importer.running")}</span>
             <span className="tabular text-muted-foreground">
-              {formatNumber(running.current)} von {formatNumber(running.total)}
+              {t("importer.progress", {
+                current: formatNumber(running.current),
+                total: formatNumber(running.total),
+              })}
             </span>
           </div>
           <div
             className="bg-muted h-2 overflow-hidden rounded-full"
             role="progressbar"
-            aria-label="Fortschritt des Imports"
+            aria-label={t("importer.progressLabel")}
             aria-valuemin={0}
             aria-valuemax={running.total}
             aria-valuenow={running.current}
@@ -164,7 +158,7 @@ export default function Importer() {
             />
           </div>
           <p className="text-muted-foreground text-xs">
-            Der Stand wird alle 2 Sekunden aktualisiert.
+            {t("importer.refreshHint")}
           </p>
         </div>
       )}
@@ -173,7 +167,7 @@ export default function Importer() {
         <div className="grid gap-4">
           <div className="grid gap-1.5">
             <span className="text-sm font-medium" id={`${inputId}-type`}>
-              Art des Exports
+              {t("importer.exportType")}
             </span>
             <Select
               value={type}
@@ -187,23 +181,28 @@ export default function Importer() {
               <SelectContent position="popper">
                 {(Object.keys(TYPES) as ImportType[]).map((k) => (
                   <SelectItem key={k} value={k}>
-                    {TYPES[k].label}
+                    {t(`importer.types.${TYPES[k].key}.label`)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {def.text} Den Export forderst du in den{" "}
-            <a
-              href="https://www.spotify.com/account/privacy/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-foreground underline underline-offset-4"
-            >
-              Datenschutzeinstellungen von Spotify
-            </a>{" "}
-            an.
+            {t(`importer.types.${def.key}.text`)}{" "}
+            <Trans
+              t={t}
+              i18nKey="importer.requestExport"
+              components={{
+                link: (
+                  <a
+                    href="https://www.spotify.com/account/privacy/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-foreground underline underline-offset-4"
+                  />
+                ),
+              }}
+            />
           </p>
 
           <div className="grid gap-2">
@@ -227,11 +226,11 @@ export default function Importer() {
               <span>
                 <span className="font-medium">
                   {files.length > 0
-                    ? `${files.length} Dateien ausgewählt`
-                    : "Dateien auswählen"}
+                    ? t("importer.filesSelected", { count: files.length })
+                    : t("importer.chooseFiles")}
                 </span>
                 <span className="text-muted-foreground block">
-                  {def.prefix}*.json, mehrere Dateien möglich
+                  {t("importer.filesHint", { prefix: def.prefix })}
                 </span>
               </span>
             </label>
@@ -258,17 +257,16 @@ export default function Importer() {
             {files.length > 0 && wrong.length > 0 && (
               <p className="text-bad flex items-start gap-2 text-sm">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {wrong.length === 1
-                  ? "Eine Datei beginnt"
-                  : `${wrong.length} Dateien beginnen`}{" "}
-                nicht mit {def.prefix}. Der Import funktioniert dann
-                wahrscheinlich nicht.
+                {t("importer.wrongPrefix", {
+                  count: wrong.length,
+                  prefix: def.prefix,
+                })}
               </p>
             )}
             {files.length > 0 && wrong.length === 0 && (
               <p className="text-good flex items-center gap-2 text-sm">
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-                Die Dateinamen passen zum gewählten Export.
+                {t("importer.namesMatch")}
               </p>
             )}
           </div>
@@ -280,7 +278,7 @@ export default function Importer() {
               {busy && (
                 <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
               )}
-              Import starten
+              {t("importer.start")}
             </Button>
           </div>
         </div>
@@ -288,7 +286,9 @@ export default function Importer() {
 
       {list.length > 0 && (
         <div className="mt-5 border-t pt-4">
-          <h3 className="mb-2 text-sm font-semibold">Bisherige Importe</h3>
+          <h3 className="mb-2 text-sm font-semibold">
+            {t("importer.history")}
+          </h3>
           <ul className="grid">
             {list.map((st) => (
               <li
@@ -300,7 +300,9 @@ export default function Importer() {
                     {DateFormatter.listenedAt(new Date(st.createdAt))}
                   </p>
                   <p className="text-muted-foreground truncate">
-                    {TYPES[st.type]?.label ?? st.type}
+                    {TYPES[st.type]
+                      ? t(`importer.types.${TYPES[st.type].key}.label`)
+                      : st.type}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 text-sm">
@@ -310,7 +312,9 @@ export default function Importer() {
                       st.status === "success" && "text-good",
                     )}
                   >
-                    {STATUS[st.status] ?? st.status}
+                    {STATUS[st.status]
+                      ? t(`importer.status.${STATUS[st.status]}`)
+                      : st.status}
                   </span>
                   <span className="tabular text-muted-foreground">
                     {formatNumber(st.current)}/{formatNumber(st.total)}
@@ -322,20 +326,20 @@ export default function Importer() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label="Aktionen für diesen Import"
+                          aria-label={t("importer.actionsLabel")}
                         >
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => void retry(st)}>
-                          Erneut versuchen
+                          {t("common:actions.retry")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onSelect={() => void clean(st)}
                         >
-                          Bereinigen
+                          {t("importer.clean")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

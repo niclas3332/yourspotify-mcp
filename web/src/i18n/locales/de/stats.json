@@ -1,0 +1,52 @@
+{
+  "columns": {
+    "album": "Album",
+    "artist": "Artist",
+    "cover": "Cover",
+    "duration": "Dauer",
+    "genres": "Genres",
+    "image": "Bild",
+    "listened": "Gehört",
+    "options": "Optionen",
+    "title": "Titel",
+    "totalTime": "Gesamtzeit"
+  },
+  "createPlaylist": "Playlist erstellen",
+  "ranking": "Rangliste",
+  "rankCell": {
+    "label": "Rang {{rank}}"
+  },
+  "sessions": {
+    "empty": "Für diesen Zeitraum gibt es keine Hör-Sessions. Wähle oben einen längeren Zeitraum.",
+    "emptyTitle": "Keine Sessions in diesem Zeitraum",
+    "loading": "Längste Sessions werden berechnet … das kann etwas dauern.",
+    "panelTitle": "Top 5 Sessions",
+    "songCount_one": "{{count}} Song",
+    "songCount_other": "{{count}} Songs",
+    "subtitle": "Deine fünf längsten Hör-Sessions. Eine Session endet, wenn zwischen zwei Songs mehr als 10 Minuten Pause liegen.",
+    "title": "Längste Sessions",
+    "unknownSong": "Unbekannter Song"
+  },
+  "topAlbums": {
+    "empty": "Keine Alben in diesem Zeitraum",
+    "subtitle": "Die Alben, die du im gewählten Zeitraum am meisten gehört hast.",
+    "title": "Top-Alben"
+  },
+  "topArtists": {
+    "differentSongs_one": "{{n}} Song",
+    "differentSongs_other": "{{n}} verschiedene Songs",
+    "empty": "Keine Artists in diesem Zeitraum",
+    "subtitle": "Die Artists, die du im gewählten Zeitraum am meisten gehört hast.",
+    "title": "Top-Artists"
+  },
+  "topList": {
+    "empty": "In diesem Zeitraum wurde nichts aufgezeichnet. Wähle oben einen längeren Zeitraum."
+  },
+  "topSongs": {
+    "empty": "Keine Songs in diesem Zeitraum",
+    "playlistName": "Top-Songs {{interval}}",
+    "selectionHint": "Klicke Zeilen an, um sie auszuwählen (Strg/Cmd für mehrere, Umschalt für einen Bereich). Rechtsklick öffnet das Menü.",
+    "subtitle": "Die Songs, die du im gewählten Zeitraum am meisten gehört hast.",
+    "title": "Top-Songs"
+  }
+}

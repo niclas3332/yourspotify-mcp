@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -36,6 +37,7 @@ import { cn } from "@/lib/utils";
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function Calendar() {
+  const { t } = useTranslation("calendar");
   const { user } = useApp();
   const [params, setParams] = useSearchParams();
   const fallbackTz = user?.settings.timezone ?? undefined;
@@ -96,8 +98,8 @@ export default function Calendar() {
   return (
     <>
       <PageHeader
-        title="Hör-Kalender"
-        subtitle="An welchen Tagen du Musik gehört hast – und wie viel."
+        title={t("title")}
+        subtitle={t("subtitle")}
         showInterval={false}
         actions={
           <div className="flex items-center gap-1.5">
@@ -108,7 +110,7 @@ export default function Calendar() {
               onClick={() =>
                 prevYear !== undefined && update({ year: prevYear })
               }
-              aria-label="Jahr davor"
+              aria-label={t("prevYear")}
             >
               <ChevronLeft className="size-4" />
             </Button>
@@ -116,7 +118,7 @@ export default function Calendar() {
               value={String(year)}
               onValueChange={(v) => update({ year: Number(v) })}
             >
-              <SelectTrigger className="w-28" aria-label="Jahr auswählen">
+              <SelectTrigger className="w-28" aria-label={t("selectYear")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -134,7 +136,7 @@ export default function Calendar() {
               onClick={() =>
                 nextYear !== undefined && update({ year: nextYear })
               }
-              aria-label="Jahr danach"
+              aria-label={t("nextYear")}
             >
               <ChevronRight className="size-4" />
             </Button>
@@ -150,29 +152,37 @@ export default function Calendar() {
         className={cn("grid gap-6 transition-opacity", stale && "opacity-60")}
       >
         <section
-          aria-label="Kennzahlen"
+          aria-label={t("stats.label")}
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           <StatTile
-            label={`Plays ${year}`}
+            label={t("stats.plays", { year })}
             loading={loading}
             value={data && formatNumber(data.totals.count)}
             secondary={data && formatDuration(data.totals.durationMs)}
           />
           <StatTile
-            label="Aktive Tage"
+            label={t("stats.activeDays")}
             loading={loading}
             value={data && formatNumber(data.totals.activeDays)}
             secondary={
-              data && `von ${formatNumber(daysSoFar(data.year, today))} Tagen`
+              data &&
+              t("stats.ofDays", {
+                n: formatNumber(daysSoFar(data.year, today)),
+              })
             }
           />
           <StatTile
-            label="Top-Tag"
+            label={t("stats.topDay")}
             loading={loading}
             value={
               data &&
-              (data.topDay ? `${formatNumber(data.topDay.count)} Plays` : "–")
+              (data.topDay
+                ? t("stats.topDayPlays", {
+                    count: data.topDay.count,
+                    n: formatNumber(data.topDay.count),
+                  })
+                : "–")
             }
             secondary={
               data?.topDay && (
@@ -188,19 +198,19 @@ export default function Calendar() {
             }
           />
           <StatTile
-            label={`Längste Serie ${year}`}
+            label={t("stats.longestStreak", { year })}
             loading={loading}
             value={longest.value}
             secondary={longest.detail}
           />
           <StatTile
-            label="Längste Serie überhaupt"
+            label={t("stats.longestStreakEver")}
             loading={loading}
             value={ever.value}
             secondary={ever.detail}
           />
           <StatTile
-            label="Aktuelle Serie"
+            label={t("stats.currentStreak")}
             loading={loading}
             value={current.value}
             secondary={data && currentStreakHint(data.currentStreak, today)}
@@ -208,12 +218,11 @@ export default function Calendar() {
         </section>
 
         <Panel
-          title={`Plays pro Tag ${year}`}
+          title={t("panel.title", { year })}
           description={
             <>
-              Ein Kasten pro Tag, Wochen als Spalten (Montag oben). Klick oder
-              Enter zeigt den Verlauf des Tages.
-              {timezone && <> Tage in der Zeitzone {timezone}.</>}
+              {t("panel.description")}
+              {timezone && <> {t("panel.timezone", { timezone })}</>}
             </>
           }
           actions={<HeatmapLegend />}
@@ -239,14 +248,18 @@ export default function Calendar() {
                 onClick={() => update({ day: null })}
               >
                 <X className="mr-1.5 size-4" aria-hidden />
-                Tag schließen
+                {t("closeDay")}
               </Button>
             </div>
             <History
               key={day}
               fixedRange={range}
-              title={`Verlauf am ${DateFormatter.longDate(dayToLocalDate(day))}`}
-              description={`Alle Songs dieses Tages (00:00–23:59 Uhr, ${timezone ?? "deine Zeitzone"}).`}
+              title={t("day.title", {
+                date: DateFormatter.longDate(dayToLocalDate(day)),
+              })}
+              description={t("day.description", {
+                timezone: timezone ?? t("day.yourTimezone"),
+              })}
             />
           </div>
         )}

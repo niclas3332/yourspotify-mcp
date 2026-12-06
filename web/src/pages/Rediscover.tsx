@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ListMusic } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -50,6 +51,7 @@ function clampInt(
 }
 
 export default function Rediscover() {
+  const { t } = useTranslation("rediscover");
   const { guest } = useApp();
   const { openPlaylist } = usePlaylist();
   const [params, setParams] = useSearchParams();
@@ -88,15 +90,15 @@ export default function Rediscover() {
         : items.map((i) => i.track.id);
     openPlaylist(
       { type: "specific", songIds: ids },
-      { suggestedName: `Vergessene Favoriten (${days} Tage)` },
+      { suggestedName: t("playlistName", { days }) },
     );
   };
 
   return (
     <>
       <PageHeader
-        title="Vergessene Favoriten"
-        subtitle="Songs, die du früher oft gehört hast, aber schon lange nicht mehr."
+        title={t("title")}
+        subtitle={t("subtitle")}
         showInterval={false}
       />
 
@@ -104,25 +106,25 @@ export default function Rediscover() {
         <Panel>
           <div className="flex flex-wrap gap-x-10 gap-y-4">
             <div className="grid gap-2">
-              <p className="text-sm font-medium">Nicht mehr gehört seit</p>
+              <p className="text-sm font-medium">{t("days.title")}</p>
               <PresetNumber
-                label="Nicht mehr gehört seit (Tage)"
+                label={t("days.label")}
                 value={days}
                 presets={[30, 90, 180, 365]}
                 onChange={(v) => setParam("days", v)}
-                unit="Tagen"
+                unit={t("days.unit")}
                 min={1}
                 max={3650}
               />
             </div>
             <div className="grid gap-2">
-              <p className="text-sm font-medium">Davor mindestens gehört</p>
+              <p className="text-sm font-medium">{t("minPlays.title")}</p>
               <PresetNumber
-                label="Mindestens Plays"
+                label={t("minPlays.label")}
                 value={minPlays}
                 presets={[3, 5, 10, 25]}
                 onChange={(v) => setParam("minPlays", v)}
-                unit="Plays"
+                unit={t("minPlays.unit")}
                 min={1}
                 max={100000}
               />
@@ -131,19 +133,19 @@ export default function Rediscover() {
         </Panel>
 
         <Panel
-          title="Songs"
-          description="Sortiert nach Plays. Klick wählt einen Song, Strg/Cmd+Klick weitere, Umschalt+Klick einen Bereich."
+          title={t("list.title")}
+          description={t("list.description")}
           bodyClassName="px-2 sm:px-3"
           actions={
             !guest && items.length > 0 ? (
               <Button size="sm" variant="outline" onClick={saveAsPlaylist}>
                 <ListMusic className="mr-1.5 size-4" aria-hidden />
-                Als Playlist speichern
+                {t("saveAsPlaylist")}
                 <span className="text-muted-foreground tabular ml-1 hidden sm:inline">
                   (
                   {selection.selectedIds.length > 0
-                    ? `${selection.selectedIds.length} ausgewählt`
-                    : `${items.length} Songs`}
+                    ? t("selected", { count: selection.selectedIds.length })
+                    : t("songs", { count: items.length })}
                   )
                 </span>
               </Button>
@@ -157,10 +159,11 @@ export default function Rediscover() {
             </div>
           )}
           {!q.isLoading && !q.error && items.length === 0 && (
-            <EmptyState className="px-3" title="Keine vergessenen Favoriten">
-              Kein Song mit mindestens {formatNumber(minPlays)} Plays ist länger
-              als {formatNumber(days)} Tage ungehört. Wähle weniger Tage oder
-              weniger Plays.
+            <EmptyState className="px-3" title={t("empty.title")}>
+              {t("empty.text", {
+                minPlays: formatNumber(minPlays),
+                days: formatNumber(days),
+              })}
             </EmptyState>
           )}
           {items.length > 0 && (
@@ -171,27 +174,29 @@ export default function Rediscover() {
               )}
             >
               <SelectableTrackList
-                label="Vergessene Favoriten"
+                label={t("title")}
                 selection={selection}
                 header={
                   <TopHeader className={GRID}>
                     <ColumnHeader className="text-right">#</ColumnHeader>
                     <ColumnHeader>
-                      <span className="sr-only">Cover</span>
+                      <span className="sr-only">{t("columns.cover")}</span>
                     </ColumnHeader>
-                    <ColumnHeader>Titel</ColumnHeader>
+                    <ColumnHeader>{t("columns.title")}</ColumnHeader>
                     <ColumnHeader className="hidden xl:block">
-                      Album
+                      {t("columns.album")}
                     </ColumnHeader>
-                    <ColumnHeader className="text-right">Plays</ColumnHeader>
-                    <ColumnHeader className="hidden md:block">
-                      Zuerst gehört
+                    <ColumnHeader className="text-right">
+                      {t("columns.plays")}
                     </ColumnHeader>
                     <ColumnHeader className="hidden md:block">
-                      Zuletzt gehört
+                      {t("columns.firstPlayed")}
+                    </ColumnHeader>
+                    <ColumnHeader className="hidden md:block">
+                      {t("columns.lastPlayed")}
                     </ColumnHeader>
                     <ColumnHeader>
-                      <span className="sr-only">Optionen</span>
+                      <span className="sr-only">{t("columns.options")}</span>
                     </ColumnHeader>
                   </TopHeader>
                 }
@@ -227,7 +232,7 @@ export default function Rediscover() {
                           {item.artist && <ArtistLink artist={item.artist} />}
                           <span className="md:hidden">
                             {" "}
-                            – zuletzt {relativeTime(last)}
+                            {t("lastPlayedShort", { time: relativeTime(last) })}
                           </span>
                         </span>
                       </Cell>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, HeartHandshake, ListMusic } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { api } from "@/api/endpoints";
 import type { Album, Artist, CollaborativeMode, Track } from "@/api/types";
 import { Cover, PlayCover } from "@/components/Cover";
@@ -38,15 +39,6 @@ interface Row {
   scores: Record<string, unknown>;
 }
 
-const TYPE_LABEL: Record<AffinityType, string> = {
-  songs: "Songs",
-  albums: "Alben",
-  artists: "Artists",
-};
-const MODE_LABEL: Record<CollaborativeMode, string> = {
-  minima: "Minima",
-  average: "Durchschnitt",
-};
 const WEEK: IntervalDetail = { type: "preset", name: "week" };
 
 const GRID: Record<AffinityType, string> = {
@@ -67,6 +59,7 @@ function isMode(v: string | undefined): v is CollaborativeMode {
 }
 
 export default function AffinityResult() {
+  const { t } = useTranslation("affinity");
   const params = useParams();
   const [search] = useSearchParams();
   const { user, accounts, guest } = useApp();
@@ -148,8 +141,9 @@ export default function AffinityResult() {
 
   const usernameOf = (id: string) =>
     id === me
-      ? (user?.username ?? "Du")
-      : (accounts.find((a) => a.id === id)?.username ?? "Unbekannt");
+      ? (user?.username ?? t("result.you"))
+      : (accounts.find((a) => a.id === id)?.username ??
+        t("result.unknownUser"));
 
   const favouriteOf = (scores: Record<string, unknown>) => {
     let best: string | null = null;
@@ -168,7 +162,7 @@ export default function AffinityResult() {
     <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2">
       <Link to="/collaborative/affinity">
         <ArrowLeft className="mr-1.5 size-4" aria-hidden />
-        Zur Auswahl
+        {t("back")}
       </Link>
     </Button>
   );
@@ -177,14 +171,13 @@ export default function AffinityResult() {
     return (
       <>
         {back}
-        <PageHeader title="Affinität" showInterval={false} />
+        <PageHeader title={t("title")} showInterval={false} />
         <Panel>
           <EmptyState
             icon={<HeartHandshake className="size-6" />}
-            title="Diese Adresse ist unvollständig"
+            title={t("invalid.title")}
           >
-            Es fehlen Personen, Typ oder Modus. Starte die Berechnung neu über
-            die Auswahl.
+            {t("invalid.text")}
           </EmptyState>
         </Panel>
       </>
@@ -203,7 +196,11 @@ export default function AffinityResult() {
         },
         nb: 50,
       },
-      { suggestedName: `Affinität ${realIds.map(usernameOf).join(", ")}` },
+      {
+        suggestedName: t("result.playlistName", {
+          names: realIds.map(usernameOf).join(", "),
+        }),
+      },
     );
 
   const rows = q.data ?? [];
@@ -213,33 +210,35 @@ export default function AffinityResult() {
     <>
       {back}
       <PageHeader
-        title={`Gemeinsame ${TYPE_LABEL[type]}`}
+        title={t(`result.title.${type}`)}
         showInterval={false}
         subtitle={
-          <>
-            {realIds.map(usernameOf).join(", ")}. Modus {MODE_LABEL[mode]},
-            Zeitraum{" "}
-            <span className="tabular">
-              {intervalToDisplay(interval.start, interval.end)}
-            </span>
-            .
-          </>
+          <Trans
+            t={t}
+            i18nKey="result.subtitle"
+            values={{
+              names: realIds.map(usernameOf).join(", "),
+              mode: t(`modes.${mode}.label`),
+              interval: intervalToDisplay(interval.start, interval.end),
+            }}
+            components={{ period: <span className="tabular" /> }}
+          />
         }
       />
       <Panel
-        title="Rangliste"
+        title={t("result.ranking")}
         bodyClassName="px-2 sm:px-3"
         actions={
           type === "songs" && !guest && rows.length > 0 ? (
             <Button size="sm" variant="outline" onClick={createPlaylist}>
               <ListMusic className="mr-1.5 size-4" aria-hidden />
-              Playlist erstellen
+              {t("createPlaylist")}
             </Button>
           ) : undefined
         }
       >
         {q.isLoading || waitForAccounts ? (
-          <Spinner className="px-3 py-8" label="Affinität wird berechnet …" />
+          <Spinner className="px-3 py-8" label={t("calculating")} />
         ) : q.error ? (
           <div className="px-3">
             <ErrorState error={q.error} retry={() => void q.refetch()} />
@@ -248,40 +247,39 @@ export default function AffinityResult() {
           <EmptyState
             className="px-3"
             icon={<HeartHandshake className="size-6" />}
-            title="Keine Gemeinsamkeiten gefunden"
+            title={t("result.emptyTitle")}
           >
-            Im gewählten Zeitraum gibt es nichts, das alle gehört haben.
-            Versuche einen längeren Zeitraum.
+            {t("result.empty")}
           </EmptyState>
         ) : (
-          <div
-            role="grid"
-            aria-readonly
-            aria-label={`Gemeinsame ${TYPE_LABEL[type]}`}
-          >
+          <div role="grid" aria-readonly aria-label={t(`result.title.${type}`)}>
             <TopHeader className={grid}>
               <ColumnHeader className="text-right">#</ColumnHeader>
               <ColumnHeader>
                 <span className="sr-only">
-                  {type === "artists" ? "Bild" : "Cover"}
+                  {type === "artists"
+                    ? t("result.columns.image")
+                    : t("result.columns.cover")}
                 </span>
               </ColumnHeader>
               <ColumnHeader>
                 {type === "songs"
-                  ? "Titel"
+                  ? t("result.columns.title")
                   : type === "albums"
-                    ? "Album"
-                    : "Artist"}
+                    ? t("result.columns.album")
+                    : t("result.columns.artist")}
               </ColumnHeader>
               {type === "songs" && (
-                <ColumnHeader className="hidden lg:block">Album</ColumnHeader>
+                <ColumnHeader className="hidden lg:block">
+                  {t("result.columns.album")}
+                </ColumnHeader>
               )}
               <ColumnHeader className="hidden md:block">
-                Am meisten gemocht von
+                {t("result.likedMostBy")}
               </ColumnHeader>
               {type === "songs" && (
                 <ColumnHeader>
-                  <span className="sr-only">Optionen</span>
+                  <span className="sr-only">{t("result.columns.options")}</span>
                 </ColumnHeader>
               )}
             </TopHeader>
@@ -339,7 +337,9 @@ export default function AffinityResult() {
                       )}
                       {fav && (
                         <span className="text-muted-foreground block truncate text-xs md:hidden">
-                          Am meisten gemocht von {usernameOf(fav)}
+                          {t("result.likedMostByName", {
+                            name: usernameOf(fav),
+                          })}
                         </span>
                       )}
                     </Cell>

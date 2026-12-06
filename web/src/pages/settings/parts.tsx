@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Check, ChevronsUpDown, Copy, Loader2 } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -130,18 +131,17 @@ export function Segmented<T extends string>({
 
 /** Monospace-free code field with copy button. */
 export function CopyField({ value, label }: { value: string; label: string }) {
+  const { t } = useTranslation("settings");
   const [copied, setCopied] = useState(false);
   const id = useId();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast.success("In die Zwischenablage kopiert");
+      toast.success(t("copyField.copied"));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error(
-        "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.",
-      );
+      toast.error(t("copyField.copyFailed"));
     }
   };
   return (
@@ -161,7 +161,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         variant="outline"
         size="icon"
         onClick={() => void copy()}
-        aria-label={`${label} kopieren`}
+        aria-label={t("copyField.copyLabel", { label })}
       >
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
       </Button>
@@ -191,6 +191,7 @@ export function ConfirmDialog({
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation("settings");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -226,7 +227,12 @@ export function ConfirmDialog({
         {requireText !== undefined && (
           <div className="grid gap-1.5">
             <Label htmlFor={id}>
-              Zum Bestätigen <strong>{requireText}</strong> eingeben
+              <Trans
+                t={t}
+                i18nKey="confirmDialog.typeToConfirm"
+                values={{ text: requireText }}
+                components={{ strong: <strong /> }}
+              />
             </Label>
             <Input
               id={id}
@@ -239,7 +245,7 @@ export function ConfirmDialog({
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Abbrechen
+            {t("common:actions.cancel")}
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
@@ -279,7 +285,7 @@ export function SearchSelect({
   options,
   onChange,
   label,
-  placeholder = "Suchen …",
+  placeholder,
   disabled,
 }: {
   value: string;
@@ -289,6 +295,7 @@ export function SearchSelect({
   placeholder?: string;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation("settings");
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const [active, setActive] = useState(0);
@@ -374,8 +381,8 @@ export function SearchSelect({
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder={placeholder}
-            aria-label={`${label} filtern`}
+            placeholder={placeholder ?? t("searchSelect.placeholder")}
+            aria-label={t("searchSelect.filterLabel", { label })}
             aria-controls={listId}
             aria-activedescendant={
               shown[active] ? `${listId}-${active}` : undefined
@@ -393,7 +400,7 @@ export function SearchSelect({
         >
           {shown.length === 0 && (
             <p className="text-muted-foreground px-2 py-3 text-sm">
-              Keine Treffer.
+              {t("searchSelect.noResults")}
             </p>
           )}
           {shown.map((o, i) => (

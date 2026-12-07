@@ -16,6 +16,7 @@
 | `internal/playlists` | Playlist backup and cleanup |
 | `internal/wrapped` | Wrapped pages: storage, ZIP upload, signed view tokens |
 | `internal/mongoimport` | Takeover of the data from the your_spotify MongoDB |
+| `internal/telemetry` | Optional daily usage ping (`TELEMETRY=true`, see README) |
 | `web/` | React SPA (Vite), embedded into the binary |
 | `compose.yaml` | Docker Compose setup (app + PostgreSQL) |
 | `docs/` | MCP guide, API of the new features, feature inventory of the original (the last two in German) |

@@ -188,6 +188,7 @@ Alle Variablen mit Erklärung stehen in [`.env.example`](.env.example). Die wich
 | `PLAYLIST_BACKUP_INTERVAL` | Abstand der Playlist-Backups (Standard: `6h`) |
 | `METRICS_TOKEN` | Schaltet `/metrics` für Prometheus frei (Abruf mit `Authorization: Bearer <token>`) |
 | `MONGO_URI` | Nur zum Übernehmen der Daten aus einer alten your_spotify-Installation (siehe unten) |
+| `TELEMETRY` | `true` sendet einmal am Tag einen anonymen Nutzungs-Ping (Standard: aus, siehe [Telemetrie](#telemetrie)) |
 
 ### Von your_spotify umziehen
 
@@ -196,6 +197,30 @@ docker exec yourspotify-mcp app import-mongo --mongo mongodb://HOST:27017/your_s
 ```
 
 Liest nur aus der alten MongoDB und ändert dort nichts. Mehrfach ausführbar: Vorhandene User und Plays bleiben, fehlende kommen dazu.
+
+### Telemetrie
+
+Mit der Telemetrie sehe ich, wie viele Installationen es gibt und ob sie genutzt werden. Sie ist **aus**, wenn die Variable `TELEMETRY` fehlt. Die **Unraid-Vorlage und [`.env.example`](.env.example) (Docker Compose) setzen `TELEMETRY=true`**. Ohne Docker oder mit eigener Einstellungsdatei bleibt sie aus, solange du nicht `TELEMETRY=true` einträgst.
+
+Wenn sie an ist, sendet die App einmal am Tag (das erste Mal eine Minute nach dem Start) diese Daten an `https://tracked.niclas.xyz/track`:
+
+| Feld | Inhalt |
+|---|---|
+| `app` | Immer `yourspotify-mcp` |
+| `id` | Zufällige ID deiner Installation (64 Hex-Zeichen). Sie entsteht beim ersten Senden und wird in deiner Datenbank gespeichert. |
+| `version` | Version der App, z. B. `1.2.0` |
+| `arch` | CPU-Architektur, z. B. `amd64` oder `arm64` |
+| `has_users` | `true`, wenn sich mindestens ein Spotify-Account angemeldet hat |
+| `active_7d` | `true`, wenn in den letzten 7 Tagen mindestens ein Play gespeichert wurde |
+| `mcp_7d` | `true`, wenn in den letzten 7 Tagen Claude, ChatGPT oder ein anderer MCP-Client genutzt wurde |
+
+Sonst nichts: keine Benutzernamen, keine Songs, keine Statistiken, keine Adressen aus deinen Einstellungen.
+
+Jedes Senden steht im Log (Zeile `telemetry: sending` mit den genauen Daten). Ist der Server nicht erreichbar, werden die Daten verworfen und nicht erneut gesendet.
+
+**Abschalten:** Variable `TELEMETRY` entfernen oder auf `false` setzen. Docker Compose: Zeile in `.env` ändern, dann `docker compose up -d`. Unraid: Container bearbeiten und im Feld **Telemetry** `false` eintragen oder das Feld entfernen.
+
+Der Code, der die Daten sammelt und sendet: [`internal/telemetry/telemetry.go`](internal/telemetry/telemetry.go).
 
 ---
 

@@ -25,6 +25,7 @@ import (
 	"yourspotify-mcp/internal/playlists"
 	"yourspotify-mcp/internal/spotify"
 	"yourspotify-mcp/internal/stats"
+	"yourspotify-mcp/internal/telemetry"
 	"yourspotify-mcp/internal/tracker"
 	"yourspotify-mcp/internal/wrapped"
 	"yourspotify-mcp/web"
@@ -101,6 +102,10 @@ func serve(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 	go oauthSrv.Cleanup(bg)
 	wg.Add(1)
 	go func() { defer wg.Done(); pls.Run(bg) }()
+	if cfg.Telemetry {
+		wg.Add(1)
+		go func() { defer wg.Done(); telemetry.New(pool, httpapi.Version, log).Run(bg) }()
+	}
 
 	errc := make(chan error, 1)
 	go func() {

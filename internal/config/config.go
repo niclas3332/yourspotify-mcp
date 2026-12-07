@@ -46,6 +46,10 @@ type Config struct {
 
 	ImportDir string // IMPORT_DIR, uploaded Spotify data exports, default /tmp/imports
 
+	// Telemetry sends a usage ping once a day (internal/telemetry). Off when
+	// TELEMETRY is missing; the Unraid template sets it to true.
+	Telemetry bool // TELEMETRY, default false
+
 	SecureCookies bool // derived: BaseURL starts with https
 }
 
@@ -73,6 +77,9 @@ func Load() (*Config, error) {
 		errs = append(errs, err)
 	}
 	if c.SkipTracker, err = boolean("SKIP_TRACKER", true); err != nil {
+		errs = append(errs, err)
+	}
+	if c.Telemetry, err = boolean("TELEMETRY", false); err != nil {
 		errs = append(errs, err)
 	}
 	if c.PlaylistBackupInterval, err = duration("PLAYLIST_BACKUP_INTERVAL", 6*time.Hour); err != nil {

@@ -188,6 +188,7 @@ All variables with explanations are in [`.env.example`](.env.example). The most 
 | `PLAYLIST_BACKUP_INTERVAL` | Interval of the playlist backups (default: `6h`) |
 | `METRICS_TOKEN` | Enables `/metrics` for Prometheus (request with `Authorization: Bearer <token>`) |
 | `MONGO_URI` | Only for taking over the data of an old your_spotify installation (see below) |
+| `TELEMETRY` | `true` sends an anonymous usage ping once a day (default: off, see [Telemetry](#telemetry)) |
 
 ### Moving from your_spotify
 
@@ -196,6 +197,30 @@ docker exec yourspotify-mcp app import-mongo --mongo mongodb://HOST:27017/your_s
 ```
 
 Only reads from the old MongoDB and changes nothing there. Can be run multiple times: existing users and plays stay, missing ones are added.
+
+### Telemetry
+
+Telemetry helps me see how many installations exist and whether they are used. It is **off** when the variable `TELEMETRY` is missing. The **Unraid template and [`.env.example`](.env.example) (Docker Compose) set `TELEMETRY=true`**. Without Docker or with your own settings file it stays off unless you add `TELEMETRY=true`.
+
+When it is on, the app sends this data once a day (the first time one minute after the start) to `https://tracked.niclas.xyz/track`:
+
+| Field | Content |
+|---|---|
+| `app` | Always `yourspotify-mcp` |
+| `id` | Random id of your installation (64 hex characters). It is created on the first send and stored in your database. |
+| `version` | Version of the app, e.g. `1.2.0` |
+| `arch` | CPU architecture, e.g. `amd64` or `arm64` |
+| `has_users` | `true` if at least one Spotify account has logged in |
+| `active_7d` | `true` if at least one play was saved in the last 7 days |
+| `mcp_7d` | `true` if Claude, ChatGPT or another MCP client was used in the last 7 days |
+
+Nothing else: no user names, no songs, no statistics, no addresses from your settings.
+
+Every send is written to the log (line `telemetry: sending` with the exact data). If the server is not reachable, the data is dropped and not sent again.
+
+**Turn it off:** remove the variable `TELEMETRY` or set it to `false`. Docker Compose: change the line in `.env`, then run `docker compose up -d`. Unraid: edit the container and set the field **Telemetry** to `false` or remove it.
+
+The code that collects and sends the data: [`internal/telemetry/telemetry.go`](internal/telemetry/telemetry.go).
 
 ---
 

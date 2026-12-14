@@ -7,6 +7,7 @@
     "tabs": {
       "account": "Konto",
       "statistics": "Statistik",
+      "apiKeys": "API-Keys",
       "admin": "Admin",
       "mcp": "MCP"
     }
@@ -259,5 +260,35 @@
     "history": "Bisherige Importe",
     "actionsLabel": "Aktionen für diesen Import",
     "clean": "Bereinigen"
+  },
+  "apiKeysTab": {
+    "create": {
+      "title": "API-Key erstellen",
+      "intro": "Andere Programme, z. B. ein Musik-Downloader, können mit einem API-Key deine gesicherten Playlists und Lieblingssongs lesen. Ein Key erlaubt nur das Lesen der Playlist-Backups und das Starten einer neuen Sicherung.",
+      "baseUrl": "API-Adresse",
+      "baseUrlLabel": "API-Adresse",
+      "name": "Name",
+      "namePlaceholder": "z. B. wavehouse",
+      "submit": "Erstellen",
+      "failed": "Erstellen fehlgeschlagen: {{error}}",
+      "createdTitle": "Dein neuer API-Key",
+      "createdText": "Kopiere ihn jetzt. Er wird nur einmal angezeigt; später sind nur die ersten Zeichen sichtbar.",
+      "keyLabel": "API-Key",
+      "done": "Fertig"
+    },
+    "list": {
+      "title": "Deine API-Keys",
+      "description": "Programme mit diesen Keys können deine Playlist-Backups lesen.",
+      "emptyTitle": "Noch kein API-Key",
+      "emptyText": "Erstelle links einen Key und trage ihn im anderen Programm ein.",
+      "created": "Erstellt",
+      "lastUsed": "Zuletzt genutzt",
+      "never": "noch nie",
+      "revoke": "Widerrufen",
+      "confirmTitle": "API-Key widerrufen?",
+      "confirmDescription": "Programme mit dem Key „{{name}}“ können deine Playlists danach nicht mehr lesen.",
+      "revoked": "API-Key widerrufen",
+      "revokeFailed": "Widerrufen fehlgeschlagen: {{error}}"
+    }
   }
 }

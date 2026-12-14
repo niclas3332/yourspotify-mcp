@@ -132,6 +132,41 @@ func (s *Service) Resolve(r *http.Request, allowGuest bool) (*Identity, error) {
 	return &Identity{User: u}, nil
 }
 
+// APIKeyPrefix starts every API key (helps to recognize leaked keys).
+const APIKeyPrefix = "ysk_"
+
+// NewAPIKey returns a new random API key and the part of it shown in the UI.
+func NewAPIKey() (key, shown string) {
+	key = APIKeyPrefix + RandomToken(32)
+	return key, key[:len(APIKeyPrefix)+8]
+}
+
+// ResolveAPIKey finds the user of an "Authorization: Bearer ysk_…" header.
+// Returns nil when the header is missing, not an API key or the key is
+// unknown or revoked. API keys are only accepted on the routes for other
+// programs (/api/ext/v1), never instead of a session.
+func (s *Service) ResolveAPIKey(r *http.Request) (*Identity, error) {
+	key, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok || !strings.HasPrefix(key, APIKeyPrefix) {
+		return nil, nil
+	}
+	uid, err := db.APIKeyOwner(r.Context(), s.pool, HashToken(s.cfg.SessionKey, strings.TrimSpace(key)))
+	if errors.Is(err, db.ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	u, err := db.GetUser(r.Context(), s.pool, uid)
+	if errors.Is(err, db.ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &Identity{User: u}, nil
+}
+
 // resolveViewAs returns the read-only identity of target when the session
 // belongs to an admin. Returns nil (no error) when the view is not allowed or
 // target does not exist; the caller then falls back to the normal session.

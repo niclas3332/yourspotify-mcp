@@ -48,6 +48,7 @@ The app permanently stores what you listen to on Spotify and shows you statistic
 | **Listening sources** | Stores where a song was started from (Liked Songs, playlist, album, search). Skips count per source. |
 | **Superlikes and contexts** | Like songs as often as you want (your own ranking) and assign moods, e.g. “Drunk / Party” or “Driving”. Stored only in the app, Spotify stays unchanged. |
 | **Playlist backup** | Saves your Liked Songs and playlists as versions every 6 hours. Restore and export are possible. |
+| **API keys** | Other programs (e.g. a music downloader) read your backed up playlists with an API key ([API](docs/api-keys.md)) |
 | **Clean up** | Finds songs you have not listened to for a long time, often skip or have twice, and moves them to an archive playlist. With undo. |
 | **Forgotten favorites** | Songs you used to listen to a lot and have not played for a long time |
 | **Listening calendar** | Heatmap per day with streaks |
@@ -229,6 +230,7 @@ The code that collects and sends the data: [`internal/telemetry/telemetry.go`](i
 - [Common problems](docs/troubleshooting.md)
 - [Install without Docker](docs/install-without-docker.md)
 - [Connect Claude, Claude Code and ChatGPT](docs/mcp.md)
+- [Read playlists with an API key](docs/api-keys.md)
 - [For developers](docs/development.md): structure, local development, security, image
 
 ---

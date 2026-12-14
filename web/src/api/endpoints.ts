@@ -4,6 +4,7 @@
 import { http } from "./client";
 import type {
   Account,
+  ApiKey,
   Album,
   AlbumDateRatioItem,
   AlbumStats,
@@ -21,6 +22,7 @@ import type {
   CollaborativeArtist,
   CollaborativeMode,
   CollaborativeSong,
+  CreatedApiKey,
   DifferentArtistsPerItem,
   FeatRatioItem,
   GlobalPreferences,
@@ -256,6 +258,10 @@ export const api = {
   mcpConnections: () => http.get<McpConnection[]>("/mcp/connections"),
   revokeMcpConnection: (id: string) =>
     http.delete<void>(`/mcp/connections/${encodeURIComponent(id)}`),
+  apiKeys: () => http.get<ApiKey[]>("/api-keys"),
+  createApiKey: (name: string) =>
+    http.post<CreatedApiKey>("/api-keys", { name }),
+  revokeApiKey: (id: number) => http.delete<void>(`/api-keys/${id}`),
 
   // ---------- new: playlist backup ----------
   backups: () => http.get<BackupsResponse>("/backups"),

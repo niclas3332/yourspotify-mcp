@@ -2,6 +2,22 @@
 
 Newest version first. Each release also has a page on [GitHub](https://github.com/niclas3332/yourspotify-mcp/releases).
 
+## v1.3.0 · 2026-12-14
+
+### New: API keys
+
+- Other programs (e.g. a music downloader) can read your backed up playlists and Liked Songs with an API key. Create and revoke keys in **Settings → API keys**.
+- Read API under `/api/ext/v1`: list of playlists, tracks of the newest version, start a backup ([guide](https://github.com/niclas3332/yourspotify-mcp/blob/main/docs/api-keys.md)).
+- Playlist backups now also store the ISRC of each track. All playlists are loaded once more on the first backup after the update; this creates no new versions.
+
+### New: Optional telemetry
+
+- `TELEMETRY=true` sends an anonymous usage ping once a day (see README). Off when the variable is missing.
+
+### Update
+
+Migration `00009_api_keys` runs on start. No new required settings.
+
 ## v1.2.0 · 2026-12-06
 
 ### New: English and German

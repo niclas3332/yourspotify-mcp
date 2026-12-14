@@ -95,6 +95,9 @@ type TrackRef struct {
 	Artists    []ArtistRef `json:"artists"`
 	Album      AlbumRef    `json:"album"`
 	DurationMs int         `json:"duration_ms"`
+	// ISRC from Spotify's external_ids ("" when unknown). Only stored and
+	// passed on, never used to merge tracks.
+	ISRC string `json:"isrc,omitempty"`
 }
 
 // ArtistRef is the artist of a TrackRef.
@@ -374,6 +377,14 @@ func trackRow(t spotify.Track) (string, string, string, []byte, []byte, int) {
 	return t.ID, uri, t.Name, aj, alb, t.DurationMs
 }
 
+// isrcOf returns the ISRC of a track or nil.
+func isrcOf(t spotify.Track) *string {
+	if v := strings.TrimSpace(t.ExternalIDs["isrc"]); v != "" {
+		return &v
+	}
+	return nil
+}
+
 func upsertTracks(ctx context.Context, tx pgx.Tx, tracks map[string]spotify.Track) error {
 	if len(tracks) == 0 {
 		return nil
@@ -387,9 +398,10 @@ func upsertTracks(ctx context.Context, tx pgx.Tx, tracks map[string]spotify.Trac
 	b := &pgx.Batch{}
 	for _, k := range keys {
 		id, uri, name, artists, album, dur := trackRow(tracks[k])
-		b.Queue(`INSERT INTO backup_tracks (id, uri, name, artists, album, duration_ms) VALUES ($1, $2, $3, $4, $5, $6)
+		b.Queue(`INSERT INTO backup_tracks (id, uri, name, artists, album, duration_ms, isrc) VALUES ($1, $2, $3, $4, $5, $6, $7)
 			ON CONFLICT (id) DO UPDATE SET uri = EXCLUDED.uri, name = EXCLUDED.name, artists = EXCLUDED.artists,
-			album = EXCLUDED.album, duration_ms = EXCLUDED.duration_ms, updated_at = now()`, id, uri, name, artists, album, dur)
+			album = EXCLUDED.album, duration_ms = EXCLUDED.duration_ms, isrc = coalesce(EXCLUDED.isrc, backup_tracks.isrc),
+			updated_at = now()`, id, uri, name, artists, album, dur, isrcOf(tracks[k]))
 	}
 	return tx.SendBatch(ctx, b).Close()
 }
@@ -906,7 +918,7 @@ func (s *Service) version(ctx context.Context, u *db.User, playlistID string, ve
 
 // trackRefs loads TrackRefs for ids (unknown ids get a placeholder).
 func (s *Service) trackRefs(ctx context.Context, ids []string) (map[string]TrackRef, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id, uri, name, artists, album, duration_ms FROM backup_tracks WHERE id = ANY($1)`, ids)
+	rows, err := s.pool.Query(ctx, `SELECT id, uri, name, artists, album, duration_ms, coalesce(isrc, '') FROM backup_tracks WHERE id = ANY($1)`, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -914,7 +926,7 @@ func (s *Service) trackRefs(ctx context.Context, ids []string) (map[string]Track
 	for rows.Next() {
 		var t TrackRef
 		var artists, album []byte
-		if err := rows.Scan(&t.ID, &t.URI, &t.Name, &artists, &album, &t.DurationMs); err != nil {
+		if err := rows.Scan(&t.ID, &t.URI, &t.Name, &artists, &album, &t.DurationMs, &t.ISRC); err != nil {
 			return nil, err
 		}
 		_ = json.Unmarshal(artists, &t.Artists)

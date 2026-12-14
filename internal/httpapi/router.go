@@ -27,6 +27,7 @@ const (
 	Logged                      // session only
 	Admin                       // session of an admin
 	Affinity                    // session + global preference allowAffinity
+	APIKey                      // API key (Authorization: Bearer ysk_…), only for /api/ext/v1
 )
 
 // HandlerFunc is a route handler. A returned *Error is sent as JSON; any
@@ -93,6 +94,16 @@ func (rt *Router) wrap(route string, access Access, h HandlerFunc) http.Handler 
 func (rt *Router) authorize(w http.ResponseWriter, r *http.Request, access Access, h HandlerFunc) error {
 	if access == Public {
 		return h(w, r)
+	}
+	if access == APIKey {
+		id, err := rt.Auth.ResolveAPIKey(r)
+		if err != nil {
+			return err
+		}
+		if id == nil {
+			return Errorf(http.StatusUnauthorized, "INVALID_API_KEY", "valid API key required (Authorization: Bearer ysk_…)")
+		}
+		return h(w, r.WithContext(auth.WithIdentity(r.Context(), id)))
 	}
 	id, err := rt.Auth.Resolve(r, access == Optional || access == LoggedOrGuest)
 	if err != nil {

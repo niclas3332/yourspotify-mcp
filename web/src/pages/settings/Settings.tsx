@@ -5,14 +5,16 @@ import { useApp } from "@/context/app-context";
 import { cn } from "@/lib/utils";
 import AccountTab from "./AccountTab";
 import AdminTab from "./AdminTab";
+import ApiKeysTab from "./ApiKeysTab";
 import McpTab from "./McpTab";
 import StatisticsTab from "./StatisticsTab";
 
-type TabKey = "account" | "statistics" | "admin" | "mcp";
+type TabKey = "account" | "statistics" | "apiKeys" | "admin" | "mcp";
 
 const TABS: { key: TabKey; admin?: boolean }[] = [
   { key: "account" },
   { key: "statistics" },
+  { key: "apiKeys" },
   { key: "admin", admin: true },
   { key: "mcp", admin: true },
 ];
@@ -58,6 +60,7 @@ export default function Settings() {
       </nav>
       {current.key === "account" && <AccountTab />}
       {current.key === "statistics" && <StatisticsTab />}
+      {current.key === "apiKeys" && <ApiKeysTab />}
       {current.key === "admin" && <AdminTab />}
       {current.key === "mcp" && <McpTab />}
     </>

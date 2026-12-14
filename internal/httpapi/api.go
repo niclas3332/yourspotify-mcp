@@ -42,4 +42,5 @@ func (a *API) Register() {
 	a.registerLibrary()    // library_routes.go: backups, cleanup, rediscover, calendar (new)
 	a.registerWrapped()    // wrapped_routes.go: Wrapped pages, sandboxed content, share page (new)
 	a.registerSuperlikes() // superlikes_routes.go: local superlikes and song contexts (new)
+	a.registerExt()        // ext_routes.go: API keys and read API for other programs (new)
 }

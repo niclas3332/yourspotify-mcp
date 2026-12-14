@@ -48,6 +48,7 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 | **Hörquellen** | Speichert, woher ein Song gestartet wurde (Lieblingssongs, Playlist, Album, Suche). Skips zählen pro Quelle. |
 | **Superlikes und Kontexte** | Songs beliebig oft liken (eigene Rangliste) und Stimmungen zuordnen, z. B. „Suff / Party“ oder „Autofahren“. Nur in der App gespeichert, Spotify bleibt unverändert. |
 | **Playlist-Backup** | Sichert alle 6 Stunden deine Lieblingssongs und Playlists als Versionen. Wiederherstellen und Export möglich. |
+| **API-Keys** | Andere Programme (z. B. ein Musik-Downloader) lesen deine gesicherten Playlists mit einem API-Key ([API](docs/api-keys.de.md)) |
 | **Aufräumen** | Findet Songs, die du lange nicht gehört, oft übersprungen oder doppelt hast, und verschiebt sie in eine Ablage-Playlist. Mit Rückgängig. |
 | **Vergessene Favoriten** | Songs, die du früher oft gehört hast und schon lange nicht mehr |
 | **Hör-Kalender** | Heatmap pro Tag mit Serien |
@@ -229,6 +230,7 @@ Der Code, der die Daten sammelt und sendet: [`internal/telemetry/telemetry.go`](
 - [Häufige Probleme](docs/troubleshooting.de.md)
 - [Installation ohne Docker](docs/install-without-docker.de.md)
 - [Claude, Claude Code und ChatGPT verbinden](docs/mcp.de.md)
+- [Playlists mit einem API-Key lesen](docs/api-keys.de.md)
 - [Für Entwickler](docs/development.de.md): Aufbau, lokal entwickeln, Sicherheit, Image
 
 ---

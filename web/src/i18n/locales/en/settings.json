@@ -7,6 +7,7 @@
     "tabs": {
       "account": "Account",
       "statistics": "Statistics",
+      "apiKeys": "API keys",
       "admin": "Admin",
       "mcp": "MCP"
     }
@@ -259,5 +260,35 @@
     "history": "Previous imports",
     "actionsLabel": "Actions for this import",
     "clean": "Clean up"
+  },
+  "apiKeysTab": {
+    "create": {
+      "title": "Create API key",
+      "intro": "Other programs, e.g. a music downloader, can read your backed up playlists and Liked Songs with an API key. A key only gives read access to the playlist backups and can start a new backup.",
+      "baseUrl": "API address",
+      "baseUrlLabel": "API address",
+      "name": "Name",
+      "namePlaceholder": "e.g. wavehouse",
+      "submit": "Create",
+      "failed": "Creating failed: {{error}}",
+      "createdTitle": "Your new API key",
+      "createdText": "Copy it now. It is shown only once; later only its first characters are visible.",
+      "keyLabel": "API key",
+      "done": "Done"
+    },
+    "list": {
+      "title": "Your API keys",
+      "description": "Programs with these keys can read your playlist backups.",
+      "emptyTitle": "No API key yet",
+      "emptyText": "Create a key on the left and enter it in the other program.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "never": "never",
+      "revoke": "Revoke",
+      "confirmTitle": "Revoke API key?",
+      "confirmDescription": "Programs that use the key “{{name}}” can no longer read your playlists.",
+      "revoked": "API key revoked",
+      "revokeFailed": "Revoking failed: {{error}}"
+    }
   }
 }

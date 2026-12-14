@@ -751,6 +751,22 @@ export interface McpConnection {
   lastUsedAt: string | null;
 }
 
+// ---------- new: API keys for other programs (/api/api-keys) ----------
+
+export interface ApiKey {
+  id: number;
+  name: string;
+  /** First characters of the key (the key itself is only shown once). */
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface CreatedApiKey {
+  key: string;
+  apiKey: ApiKey;
+}
+
 // ---------- new: Wrapped (AI-made pages, /api/wrapped) ----------
 
 export interface WrappedEntry {

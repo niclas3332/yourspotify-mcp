@@ -69,7 +69,7 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 
 > **Ohne Docker:** Siehe [Installation ohne Docker](docs/install-without-docker.de.md) (aus dem Quellcode bauen, systemd-Dienst).
 
-> **Unraid:** Es gibt eine fertige Vorlage: [`deploy/unraid/yourspotify-mcp.xml`](deploy/unraid/yourspotify-mcp.xml). Mach Schritt 1 und 2, trag dann die Werte aus Schritt 3 in die Felder der Vorlage ein und starte den Container.
+> **Unraid:** Über **Apps** installieren oder die fertige [Vorlage](https://github.com/niclas3332/unraid-templates/blob/main/templates/yourspotify-mcp.xml) nutzen. Mach Schritt 1 und 2, trag dann die Werte aus Schritt 3 in die Felder der Vorlage ein und starte den Container.
 
 ### Schritt 1: Spotify-App anlegen
 

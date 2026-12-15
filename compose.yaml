@@ -1,4 +1,4 @@
-# yourspotify-mcp with everything it needs: the app and PostgreSQL.
+# YourSpotify-extended with everything it needs: the app and PostgreSQL.
 #
 #   1. cp .env.example .env   and fill in the values (see README, step 2)
 #   2. docker compose up -d
@@ -7,11 +7,12 @@
 # Update: docker compose pull && docker compose up -d
 # The database lives in the volume "db-data"; the app creates its tables itself.
 
+# Project name from before the rename: it names the volume, so keep it.
 name: yourspotify-mcp
 
 services:
   app:
-    image: ghcr.io/niclas3332/yourspotify-mcp:latest
+    image: ghcr.io/niclas3332/yourspotify-extended:latest
     restart: unless-stopped
     depends_on:
       db:

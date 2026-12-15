@@ -1,4 +1,4 @@
-// Command app is the yourspotify-mcp server: a Go rewrite of your_spotify
+// Command app is the YourSpotify-extended server: a Go rewrite of your_spotify
 // with a Spotify MCP server.
 //
 //	app serve          HTTP server, trackers (default)
@@ -15,8 +15,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
 )
 
 func main() {

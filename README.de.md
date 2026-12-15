@@ -1,6 +1,6 @@
 **Deutsch** | [English](README.md)
 
-# yourspotify-mcp
+# YourSpotify-extended
 
 **Deine Spotify-Statistiken auf deinem eigenen Server, und eine KI (Claude, ChatGPT), die sie lesen und deine Musik steuern kann.**
 
@@ -69,7 +69,7 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 
 > **Ohne Docker:** Siehe [Installation ohne Docker](docs/install-without-docker.de.md) (aus dem Quellcode bauen, systemd-Dienst).
 
-> **Unraid:** Über **Apps** installieren oder die fertige [Vorlage](https://github.com/niclas3332/unraid-templates/blob/main/templates/yourspotify-mcp.xml) nutzen. Mach Schritt 1 und 2, trag dann die Werte aus Schritt 3 in die Felder der Vorlage ein und starte den Container.
+> **Unraid:** Über **Apps** installieren oder die fertige [Vorlage](https://github.com/niclas3332/unraid-templates/blob/main/templates/yourspotify-extended.xml) nutzen. Mach Schritt 1 und 2, trag dann die Werte aus Schritt 3 in die Felder der Vorlage ein und starte den Container.
 
 ### Schritt 1: Spotify-App anlegen
 
@@ -87,8 +87,8 @@ Die App speichert dauerhaft, was du auf Spotify hörst, und zeigt dir dazu Stati
 
 ```sh
 mkdir yourspotify && cd yourspotify
-curl -O https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/compose.yaml
-curl -o .env https://raw.githubusercontent.com/niclas3332/yourspotify-mcp/main/.env.example
+curl -O https://raw.githubusercontent.com/niclas3332/YourSpotify-extended/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/niclas3332/YourSpotify-extended/main/.env.example
 ```
 
 Öffne `.env` und trag ein:
@@ -146,16 +146,16 @@ Gib diese Datei niemandem, sie enthält deine Zugangsdaten.
 ### Schritt 4: App starten
 
 ```sh
-docker run -d --name yourspotify-mcp --network yourspotify \
+docker run -d --name yourspotify-extended --network yourspotify \
   --env-file yourspotify.env \
   -p 8080:8080 \
   --restart unless-stopped \
-  ghcr.io/niclas3332/yourspotify-mcp:latest
+  ghcr.io/niclas3332/yourspotify-extended:latest
 ```
 
 Die Datenbank-Tabellen legt die App beim ersten Start selbst an.
 
-Du willst das Image lieber selbst bauen? Repo klonen und `docker build -f deploy/docker/Dockerfile -t yourspotify-mcp .` ausführen, dann im Befehl oben `yourspotify-mcp` statt `ghcr.io/...` verwenden.
+Du willst das Image lieber selbst bauen? Repo klonen und `docker build -f deploy/docker/Dockerfile -t yourspotify-extended .` ausführen, dann im Befehl oben `yourspotify-extended` statt `ghcr.io/...` verwenden.
 
 ### Schritt 5: Anmelden
 
@@ -194,7 +194,7 @@ Alle Variablen mit Erklärung stehen in [`.env.example`](.env.example). Die wich
 ### Von your_spotify umziehen
 
 ```sh
-docker exec yourspotify-mcp app import-mongo --mongo mongodb://HOST:27017/your_spotify
+docker exec yourspotify-extended app import-mongo --mongo mongodb://HOST:27017/your_spotify
 ```
 
 Liest nur aus der alten MongoDB und ändert dort nichts. Mehrfach ausführbar: Vorhandene User und Plays bleiben, fehlende kommen dazu.
@@ -207,7 +207,7 @@ Wenn sie an ist, sendet die App einmal am Tag (das erste Mal eine Minute nach de
 
 | Feld | Inhalt |
 |---|---|
-| `app` | Immer `yourspotify-mcp` |
+| `app` | Immer `yourspotify-mcp` (Name vor der Umbenennung) |
 | `id` | Zufällige ID deiner Installation (64 Hex-Zeichen). Sie entsteht beim ersten Senden und wird in deiner Datenbank gespeichert. |
 | `version` | Version der App, z. B. `1.2.0` |
 | `arch` | CPU-Architektur, z. B. `amd64` oder `arm64` |

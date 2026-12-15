@@ -10,8 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
 )
 
 // ErrAlreadyUndone is returned when an action was undone before.

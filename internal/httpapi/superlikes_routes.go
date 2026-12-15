@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 func (a *API) registerSuperlikes() {

@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // NeverListened is the answer of the stats pages for items without plays.

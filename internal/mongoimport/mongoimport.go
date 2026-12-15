@@ -18,7 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 	"go.mongodb.org/mongo-driver/v2/mongo/readpref"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // OriginalScopes are the Spotify scopes your_spotify requested; migrated

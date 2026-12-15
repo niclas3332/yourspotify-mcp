@@ -13,9 +13,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/metrics"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/metrics"
 )
 
 const (

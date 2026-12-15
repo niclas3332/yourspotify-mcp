@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/metrics"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/metrics"
 )
 
 // Access says who may call a route.

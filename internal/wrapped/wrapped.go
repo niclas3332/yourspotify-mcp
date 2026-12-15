@@ -26,8 +26,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
 )
 
 // Limits of one Wrapped.

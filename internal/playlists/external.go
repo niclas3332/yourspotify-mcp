@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // Read access for other programs (API keys, /api/ext/v1): the newest backed

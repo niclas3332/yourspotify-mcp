@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
 )
 
 // flexTime is a date sent as ISO string or as Unix milliseconds (the web UI

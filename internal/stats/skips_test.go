@@ -7,7 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 func event(t *testing.T, pool *pgxpool.Pool, u *db.User, track string, start time.Time, progress, duration int, skipped bool) {

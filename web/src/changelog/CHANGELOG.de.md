@@ -1,13 +1,13 @@
 # Versionshinweise
 
-Neueste Version zuerst. Jedes Release hat auch eine Seite auf [GitHub](https://github.com/niclas3332/yourspotify-mcp/releases).
+Neueste Version zuerst. Jedes Release hat auch eine Seite auf [GitHub](https://github.com/niclas3332/YourSpotify-extended/releases).
 
 ## v1.3.0 · 14.12.2026
 
 ### Neu: API-Keys
 
 - Andere Programme (z. B. ein Musik-Downloader) können deine gesicherten Playlists und Lieblingssongs mit einem API-Key lesen. Keys erstellen und widerrufen unter **Einstellungen → API-Keys**.
-- Lese-API unter `/api/ext/v1`: Liste der Playlists, Songs der neuesten Version, Sicherung starten ([Anleitung](https://github.com/niclas3332/yourspotify-mcp/blob/main/docs/api-keys.de.md)).
+- Lese-API unter `/api/ext/v1`: Liste der Playlists, Songs der neuesten Version, Sicherung starten ([Anleitung](https://github.com/niclas3332/YourSpotify-extended/blob/main/docs/api-keys.de.md)).
 - Playlist-Backups speichern jetzt auch den ISRC jedes Songs. Bei der ersten Sicherung nach dem Update werden alle Playlists noch einmal geladen; dabei entstehen keine neuen Versionen.
 
 ### Neu: Optionale Telemetrie
@@ -35,8 +35,8 @@ Migration `00009_api_keys` läuft beim Start. Keine neuen Pflicht-Einstellungen.
 
 ### Neu: Installation
 
-- [`compose.yaml`](https://github.com/niclas3332/yourspotify-mcp/blob/main/compose.yaml): App und PostgreSQL mit einem `docker compose up -d`.
-- [Installation ohne Docker](https://github.com/niclas3332/yourspotify-mcp/blob/main/docs/install-without-docker.de.md) (aus dem Quellcode bauen, systemd-Dienst).
+- [`compose.yaml`](https://github.com/niclas3332/YourSpotify-extended/blob/main/compose.yaml): App und PostgreSQL mit einem `docker compose up -d`.
+- [Installation ohne Docker](https://github.com/niclas3332/YourSpotify-extended/blob/main/docs/install-without-docker.de.md) (aus dem Quellcode bauen, systemd-Dienst).
 - Unraid-Vorlage für Community Applications.
 - README für Einsteiger mit Screenshots; häufige Probleme und Entwickler-Infos in eigenen Dateien.
 

@@ -20,10 +20,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/metrics"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/metrics"
+	"yourspotify-extended/internal/spotify"
 )
 
 const (

@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/metrics"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/metrics"
+	"yourspotify-extended/internal/spotify"
 )
 
 // Skip tracker: Spotify's recently-played only lists tracks played ≥ 30 s

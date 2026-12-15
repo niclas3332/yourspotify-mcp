@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
 )
 
 // registerStats adds /api/spotify/* (stats, play, playlists). Paths, query

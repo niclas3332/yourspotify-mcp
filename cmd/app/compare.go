@@ -26,9 +26,9 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
 )
 
 // compare calls every stats/catalog route on the original your_spotify

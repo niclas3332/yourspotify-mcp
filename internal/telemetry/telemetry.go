@@ -18,7 +18,7 @@ import (
 	"runtime"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // Endpoint receives the ping.

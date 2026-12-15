@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
 )
 
 // Playback contexts: names of played playlists that are not in the user's

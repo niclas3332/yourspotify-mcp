@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // The consent and message pages follow Accept-Language: German for "de…",

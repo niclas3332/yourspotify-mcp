@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
-	"yourspotify-mcp/internal/wrapped"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
+	"yourspotify-extended/internal/wrapped"
 )
 
 func TestCleanPath(t *testing.T) {

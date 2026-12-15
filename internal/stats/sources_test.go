@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 func ctxPlay(t *testing.T, pool *pgxpool.Pool, u *db.User, track string, at time.Time, typ, uri string) {

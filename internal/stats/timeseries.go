@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // SongsPer is /spotify/songs_per: per bucket count = plays, differents =

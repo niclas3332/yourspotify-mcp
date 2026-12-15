@@ -15,8 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
 )
 
 // client is a registered OAuth client.

@@ -20,14 +20,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/metrics"
-	"yourspotify-mcp/internal/playlists"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
-	"yourspotify-mcp/internal/wrapped"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/metrics"
+	"yourspotify-extended/internal/playlists"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
+	"yourspotify-extended/internal/wrapped"
 )
 
 // Version is reported in the MCP initialize answer.

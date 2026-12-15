@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
-# yourspotify-mcp image (app only; PostgreSQL is external).
-# Build: docker buildx build --platform linux/amd64 -f deploy/docker/Dockerfile -t yourspotify-mcp .
+# YourSpotify-extended image (app only; PostgreSQL is external).
+# Build: docker buildx build --platform linux/amd64 -f deploy/docker/Dockerfile -t yourspotify-extended .
 
 ARG GO_VERSION=1.26
 ARG NODE_VERSION=22
@@ -25,7 +25,7 @@ RUN go mod download
 COPY . .
 COPY --from=web /src/web/dist ./web/dist
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
-    -ldflags="-s -w -X yourspotify-mcp/internal/httpapi.Version=${VERSION}" -o /out/app ./cmd/app
+    -ldflags="-s -w -X yourspotify-extended/internal/httpapi.Version=${VERSION}" -o /out/app ./cmd/app
 
 # --- Runtime ---------------------------------------------------------------------
 FROM debian:trixie-slim

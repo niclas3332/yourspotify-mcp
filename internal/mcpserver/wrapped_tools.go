@@ -8,7 +8,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"yourspotify-mcp/internal/wrapped"
+	"yourspotify-extended/internal/wrapped"
 )
 
 // maxTextReturn limits the text returned by get_wrapped (all files together).

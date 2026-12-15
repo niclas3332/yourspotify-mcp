@@ -1,4 +1,4 @@
-module yourspotify-mcp
+module yourspotify-extended
 
 go 1.26.4
 

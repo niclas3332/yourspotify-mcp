@@ -42,4 +42,4 @@ The checks before a commit are listed in [`AGENTS.md`](../AGENTS.md) (German).
 
 ## Image
 
-GitHub Actions builds the image `ghcr.io/niclas3332/yourspotify-mcp:latest` on every push to `main`, and additionally `:X.Y.Z` for tags `vX.Y.Z`.
+GitHub Actions builds the image `ghcr.io/niclas3332/yourspotify-extended:latest` on every push to `main`, and additionally `:X.Y.Z` for tags `vX.Y.Z`.

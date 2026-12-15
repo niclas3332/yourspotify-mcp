@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // Rediscover returns tracks with at least minPlays plays but none since

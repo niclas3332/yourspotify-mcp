@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // Best is /spotify/top/songs|artists|albums (getBest). Groups the plays by

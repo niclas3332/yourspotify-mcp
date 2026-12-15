@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
 )
 
 // fakeSpotify is a minimal Spotify Web API for the tool tests.

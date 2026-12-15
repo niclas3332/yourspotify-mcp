@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
 )
 
 func TestInsertPlaysDedup(t *testing.T) {

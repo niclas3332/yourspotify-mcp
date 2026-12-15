@@ -9,11 +9,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
 )
 
-// Version is set at build time (-ldflags "-X yourspotify-mcp/internal/httpapi.Version=...").
+// Version is set at build time (-ldflags "-X yourspotify-extended/internal/httpapi.Version=...").
 var Version = "dev"
 
 func (a *API) registerUser() {

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
-	"yourspotify-mcp/internal/tracker"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
+	"yourspotify-extended/internal/tracker"
 )
 
 // registerCatalog adds artist/album/track pages, search and blacklist

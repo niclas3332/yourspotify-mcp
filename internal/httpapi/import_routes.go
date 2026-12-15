@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/importer"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/importer"
 )
 
 const (

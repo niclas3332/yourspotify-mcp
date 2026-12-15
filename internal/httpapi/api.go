@@ -5,14 +5,14 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/importer"
-	"yourspotify-mcp/internal/playlists"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
-	"yourspotify-mcp/internal/tracker"
-	"yourspotify-mcp/internal/wrapped"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/importer"
+	"yourspotify-extended/internal/playlists"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
+	"yourspotify-extended/internal/tracker"
+	"yourspotify-extended/internal/wrapped"
 )
 
 // API holds the dependencies of all REST routes.

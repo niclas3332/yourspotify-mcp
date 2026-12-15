@@ -6,7 +6,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/spotify"
 )
 
 // Spotify scopes per feature.

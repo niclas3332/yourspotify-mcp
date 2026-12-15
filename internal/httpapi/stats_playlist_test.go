@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/stats"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/stats"
 )
 
 // fakeSpotify records the calls of the playlist and player routes.

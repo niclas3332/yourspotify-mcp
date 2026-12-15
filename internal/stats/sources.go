@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // Listening sources: where plays started from (recently-played "context",

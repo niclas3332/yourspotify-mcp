@@ -42,4 +42,4 @@ Prüfungen vor einem Commit stehen in [`AGENTS.md`](../AGENTS.md).
 
 ## Image
 
-GitHub Actions baut bei jedem Push auf `main` das Image `ghcr.io/niclas3332/yourspotify-mcp:latest`, bei Tags `vX.Y.Z` zusätzlich `:X.Y.Z`.
+GitHub Actions baut bei jedem Push auf `main` das Image `ghcr.io/niclas3332/yourspotify-extended:latest`, bei Tags `vX.Y.Z` zusätzlich `:X.Y.Z`.

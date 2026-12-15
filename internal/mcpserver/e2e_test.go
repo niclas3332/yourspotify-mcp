@@ -21,14 +21,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/config"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
-	"yourspotify-mcp/internal/httpapi"
-	"yourspotify-mcp/internal/mcpserver"
-	"yourspotify-mcp/internal/oauth"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/config"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
+	"yourspotify-extended/internal/httpapi"
+	"yourspotify-extended/internal/mcpserver"
+	"yourspotify-extended/internal/oauth"
+	"yourspotify-extended/internal/spotify"
 )
 
 const redirectURI = "https://client.example/cb"

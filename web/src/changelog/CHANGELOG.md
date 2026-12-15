@@ -1,13 +1,13 @@
 # Release notes
 
-Newest version first. Each release also has a page on [GitHub](https://github.com/niclas3332/yourspotify-mcp/releases).
+Newest version first. Each release also has a page on [GitHub](https://github.com/niclas3332/YourSpotify-extended/releases).
 
 ## v1.3.0 · 2026-12-14
 
 ### New: API keys
 
 - Other programs (e.g. a music downloader) can read your backed up playlists and Liked Songs with an API key. Create and revoke keys in **Settings → API keys**.
-- Read API under `/api/ext/v1`: list of playlists, tracks of the newest version, start a backup ([guide](https://github.com/niclas3332/yourspotify-mcp/blob/main/docs/api-keys.md)).
+- Read API under `/api/ext/v1`: list of playlists, tracks of the newest version, start a backup ([guide](https://github.com/niclas3332/YourSpotify-extended/blob/main/docs/api-keys.md)).
 - Playlist backups now also store the ISRC of each track. All playlists are loaded once more on the first backup after the update; this creates no new versions.
 
 ### New: Optional telemetry
@@ -35,8 +35,8 @@ Migration `00009_api_keys` runs on start. No new required settings.
 
 ### New: Installation
 
-- [`compose.yaml`](https://github.com/niclas3332/yourspotify-mcp/blob/main/compose.yaml): app and PostgreSQL with one `docker compose up -d`.
-- [Install without Docker](https://github.com/niclas3332/yourspotify-mcp/blob/main/docs/install-without-docker.md) (build from source, systemd service).
+- [`compose.yaml`](https://github.com/niclas3332/YourSpotify-extended/blob/main/compose.yaml): app and PostgreSQL with one `docker compose up -d`.
+- [Install without Docker](https://github.com/niclas3332/YourSpotify-extended/blob/main/docs/install-without-docker.md) (build from source, systemd service).
 - Unraid template for Community Applications.
 - README for beginners with screenshots; common problems and developer notes in their own files.
 

@@ -2,7 +2,7 @@
 
 # Install without Docker
 
-This guide installs yourspotify-mcp directly on a Linux server (Debian/Ubuntu commands; other distributions work the same way with their package manager). The result is a single program file that runs as a systemd service, plus a PostgreSQL database.
+This guide installs yourspotify-extended directly on a Linux server (Debian/Ubuntu commands; other distributions work the same way with their package manager). The result is a single program file that runs as a systemd service, plus a PostgreSQL database.
 
 Easier: with Docker it is one command, see [README → Docker Compose](../README.md#steps-24-the-quick-way-docker-compose-recommended).
 
@@ -37,8 +37,8 @@ The app creates its tables itself on the first start, including the PostgreSQL e
 ## Step 2: Build the app
 
 ```sh
-git clone https://github.com/niclas3332/yourspotify-mcp.git
-cd yourspotify-mcp
+git clone https://github.com/niclas3332/YourSpotify-extended.git
+cd YourSpotify-extended
 
 # web UI (ends up inside the program file)
 cd web
@@ -47,24 +47,24 @@ npm run build
 cd ..
 
 # program file
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X yourspotify-mcp/internal/httpapi.Version=$(git describe --tags --always)" -o yourspotify-mcp ./cmd/app
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X yourspotify-extended/internal/httpapi.Version=$(git describe --tags --always)" -o yourspotify-extended ./cmd/app
 ```
 
-The result is the file `yourspotify-mcp`. To build for another system, set e.g. `GOOS=linux GOARCH=arm64` in front of `go build` (Raspberry Pi 4/5).
+The result is the file `yourspotify-extended`. To build for another system, set e.g. `GOOS=linux GOARCH=arm64` in front of `go build` (Raspberry Pi 4/5).
 
 ## Step 3: Install
 
 ```sh
 # system user without login
-sudo useradd --system --home /var/lib/yourspotify-mcp --shell /usr/sbin/nologin yourspotify
+sudo useradd --system --home /var/lib/yourspotify-extended --shell /usr/sbin/nologin yourspotify
 
 # program file
-sudo install -m 755 yourspotify-mcp /usr/local/bin/yourspotify-mcp
+sudo install -m 755 yourspotify-extended /usr/local/bin/yourspotify-extended
 ```
 
 ## Step 4: Settings
 
-The app reads its settings from environment variables. Create the file `/etc/yourspotify-mcp.env`:
+The app reads its settings from environment variables. Create the file `/etc/yourspotify-extended.env`:
 
 ```env
 DATABASE_URL=postgres://yourspotify:A_SECURE_PASSWORD@localhost:5432/yourspotify?sslmode=disable
@@ -74,7 +74,7 @@ SESSION_KEY=a_long_random_string
 BASE_URL=https://music.example.com
 TIMEZONE=Europe/Berlin
 HTTP_ADDR=127.0.0.1:8080
-IMPORT_DIR=/var/lib/yourspotify-mcp/imports
+IMPORT_DIR=/var/lib/yourspotify-extended/imports
 ```
 
 - `SESSION_KEY`: at least 32 characters, create one with `openssl rand -hex 32`.
@@ -85,25 +85,25 @@ IMPORT_DIR=/var/lib/yourspotify-mcp/imports
 The file contains your credentials, so only root may read it:
 
 ```sh
-sudo chown root:root /etc/yourspotify-mcp.env
-sudo chmod 600 /etc/yourspotify-mcp.env
+sudo chown root:root /etc/yourspotify-extended.env
+sudo chmod 600 /etc/yourspotify-extended.env
 ```
 
 ## Step 5: systemd service
 
-Create the file `/etc/systemd/system/yourspotify-mcp.service`:
+Create the file `/etc/systemd/system/yourspotify-extended.service`:
 
 ```ini
 [Unit]
-Description=yourspotify-mcp
+Description=yourspotify-extended
 After=network-online.target postgresql.service
 Wants=network-online.target
 
 [Service]
 User=yourspotify
-EnvironmentFile=/etc/yourspotify-mcp.env
-ExecStart=/usr/local/bin/yourspotify-mcp serve
-StateDirectory=yourspotify-mcp
+EnvironmentFile=/etc/yourspotify-extended.env
+ExecStart=/usr/local/bin/yourspotify-extended serve
+StateDirectory=yourspotify-extended
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30
@@ -112,17 +112,17 @@ TimeoutStopSec=30
 WantedBy=multi-user.target
 ```
 
-`StateDirectory` creates `/var/lib/yourspotify-mcp` for the user `yourspotify`; uploaded Spotify data exports are stored there until the import is done.
+`StateDirectory` creates `/var/lib/yourspotify-extended` for the user `yourspotify`; uploaded Spotify data exports are stored there until the import is done.
 
 Start the service and turn on autostart:
 
 ```sh
 sudo systemctl daemon-reload
-sudo systemctl enable --now yourspotify-mcp
-sudo systemctl status yourspotify-mcp
+sudo systemctl enable --now yourspotify-extended
+sudo systemctl status yourspotify-extended
 ```
 
-Logs: `sudo journalctl -u yourspotify-mcp -f`
+Logs: `sudo journalctl -u yourspotify-extended -f`
 
 ## Step 6: HTTPS with a reverse proxy
 
@@ -142,13 +142,15 @@ Open `BASE_URL` and continue with [README → Step 5](../README.md#step-5-log-in
 
 ## Update
 
+Installed before the rename to YourSpotify-extended? Then your folder, program file and service are still named `yourspotify-mcp`: use that name instead of `YourSpotify-extended`/`yourspotify-extended` in the commands below.
+
 ```sh
-cd yourspotify-mcp
+cd YourSpotify-extended
 git pull
 cd web && npm ci && npm run build && cd ..
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X yourspotify-mcp/internal/httpapi.Version=$(git describe --tags --always)" -o yourspotify-mcp ./cmd/app
-sudo install -m 755 yourspotify-mcp /usr/local/bin/yourspotify-mcp
-sudo systemctl restart yourspotify-mcp
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X yourspotify-extended/internal/httpapi.Version=$(git describe --tags --always)" -o yourspotify-extended ./cmd/app
+sudo install -m 755 yourspotify-extended /usr/local/bin/yourspotify-extended
+sudo systemctl restart yourspotify-extended
 ```
 
 Database changes run automatically on start.

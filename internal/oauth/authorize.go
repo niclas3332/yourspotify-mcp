@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/httpapi"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/httpapi"
 )
 
 // authzRequest are the parameters of /oauth/authorize.

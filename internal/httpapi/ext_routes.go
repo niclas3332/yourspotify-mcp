@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
 )
 
 // registerExt adds the API key management (settings page) and the read API

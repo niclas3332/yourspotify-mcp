@@ -1,4 +1,4 @@
-# yourspotify-mcp – Projektregeln
+# YourSpotify-extended – Projektregeln
 
 Go-Nachbau von your_spotify (Postgres, React/Vite-SPA im Binary eingebettet, MCP mit OAuth).
 Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
@@ -61,4 +61,4 @@ Die globalen Regeln aus `~/AGENTS.md` gelten zusätzlich.
 - CI (`.github/workflows/image.yml`): Push auf `main` baut `:latest` und `:<commit>` mit Version aus `git describe` (z. B. `1.2.0-2-gabc1234`, Anzeige „v1.2.0+2“); Tag `vX.Y.Z` baut `:X.Y.Z`, `:X.Y` und `:latest` (Anzeige „vX.Y.Z“). So gibt es immer eine Versionsnummer.
 - Versionshinweise: Vor jedem Release die neue Version oben in `web/src/changelog/CHANGELOG.md` **und** `CHANGELOG.de.md` eintragen (gleiche Versionen, neueste zuerst; `changelog.test.ts` prüft das). Die App zeigt sie beim Klick auf die Versionsnummer. Die GitHub-Release-Notes daraus übernehmen (Englisch, darunter Deutsch).
 - Tag erst pushen, wenn der Build für `main` fertig ist, sonst schreiben beide Läufe gleichzeitig `:latest`.
-- Unraid nutzt `:latest`; nach dem Build `update_container yourspotify-mcp`.
+- Unraid nutzt `:latest`; nach dem Build `update_container yourspotify-extended`.

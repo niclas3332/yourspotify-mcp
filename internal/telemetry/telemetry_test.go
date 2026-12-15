@@ -11,8 +11,8 @@ import (
 	"runtime"
 	"testing"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
 )
 
 // receiver is a fake endpoint that stores the bodies it gets.

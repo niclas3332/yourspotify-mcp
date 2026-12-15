@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/spotify"
-	"yourspotify-mcp/internal/tracker"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/spotify"
+	"yourspotify-extended/internal/tracker"
 )
 
 type localTrackIn struct {

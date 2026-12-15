@@ -11,8 +11,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"yourspotify-mcp/internal/playlists"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/playlists"
+	"yourspotify-extended/internal/spotify"
 )
 
 // artistNames returns the SQL expression for the comma separated artist

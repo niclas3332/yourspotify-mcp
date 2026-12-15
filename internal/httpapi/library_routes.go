@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/playlists"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/playlists"
 )
 
 // registerLibrary adds the routes for playlist backups, cleanup, rediscover

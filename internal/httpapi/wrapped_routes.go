@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"yourspotify-mcp/internal/wrapped"
+	"yourspotify-extended/internal/wrapped"
 )
 
 // wrappedSandboxFlags are the sandbox flags of the Wrapped content (CSP and

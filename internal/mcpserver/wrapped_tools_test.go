@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 func TestWrappedTools(t *testing.T) {

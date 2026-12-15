@@ -9,9 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
-	"yourspotify-mcp/internal/stats"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
+	"yourspotify-extended/internal/stats"
 )
 
 var ctx = context.Background()

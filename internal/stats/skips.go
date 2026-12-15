@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"yourspotify-mcp/internal/db"
+	"yourspotify-extended/internal/db"
 )
 
 // SkipReport is the answer of /api/skips.

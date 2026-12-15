@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"yourspotify-mcp/internal/auth"
-	"yourspotify-mcp/internal/db"
-	"yourspotify-mcp/internal/db/dbtest"
-	"yourspotify-mcp/internal/spotify"
+	"yourspotify-extended/internal/auth"
+	"yourspotify-extended/internal/db"
+	"yourspotify-extended/internal/db/dbtest"
+	"yourspotify-extended/internal/spotify"
 )
 
 var ctx = context.Background()
